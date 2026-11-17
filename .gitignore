@@ -1,0 +1,49 @@
+# Öffentliches Repo: nur explizit benannte Dateien committen (nie git add -A / .).
+# Diese Liste ist das Sicherheitsnetz für lokale Arbeitsdateien.
+# Bewusst gewollte Ausnahme? -> git add -f <datei>
+
+# Zugangsdaten / lokale Einstellungen
+.env
+.env.*
+*.key
+*.pem
+.claude/
+
+# Python / Werkzeuge
+__pycache__/
+*.pyc
+
+# Rohdaten, Datenbanken, Logs
+*.pdf
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.log
+*.bak*
+pdf_chunks*/
+evidence_sources/
+knowledge/
+design/
+
+# Lokale Diagnose- und Prüfskripte
+_*.js
+diagnose*.py
+check_*.py
+probe_*.py
+validate.py
+pipeline_test.py
+smart_split.py
+smart_split_2024.py
+smart_split_2026.py
+import_dimensions.py
+
+# Arbeitsnotizen und Zwischenstände
+*.txt
+!skill/requirements.txt
+haushalt_*_details.md
+suhl_*mapping.csv
+
+# Lokale Claude-/Arbeitsanweisungen (enthalten Server-Details)
+CLAUDE.md
+*.bundle
