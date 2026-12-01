@@ -15,7 +15,7 @@ monthlyRunningCost: 0
 - [ ] FINANZPLANUNG-Werte sind auf Produktebene in allen Jahrgängen unzuverlässig (z. B. 365500 Plan 0,2 Mio. €, Finanzplanung 9–12 Mio. €); nur Gesamtsummen plausibel — Ursache in den Pipelines prüfen
 - [ ] `PRODUKT_NAMEN` in generate_json.py teils falsch geraten (z. B. 547000 = ÖPNV, dort „Kassen- & Finanzverwaltung“; 123xxx = Verkehrsangelegenheiten, dort „Feuerwehr“) — gegen Produktrahmen/PDF prüfen
 - [x] Entscheidung öffentlicher Chat-Zugang: Chatbase-Agent mit Custom Action (nicht MCP: erst ab Basic-Plan, für ein einziges Werkzeug unnötig aufwendig) auf eigenen, schreibgeschützten Abfragedienst (`api/server.py`, gleicher Code und gleiche DB wie Orsi-Skill); Dienst gebaut und läuft (2026-12-01)
-- [ ] Chatbase-Bot freischalten: DNS-Eintrag, nginx-vHost, Chatbase-Konfiguration nach lokaler Anleitung; danach Testrunde, Datenschutzhinweis, Einbindung ins Dashboard
+- [ ] Chatbase-Bot freischalten (Abfragedienst ist seit 2026-12-01 öffentlich erreichbar, DNS und TLS erledigt): Chatbase-Konfiguration nach lokaler Anleitung; danach Testrunde, Datenschutzhinweis, Einbindung ins Dashboard
 - [x] Investitionsplan-Drilldown: 9. Tab "Investitionen" — Projekt-Ebene Eigenanteil vs.
       Fördermittel + Kostenentwicklungs-Ranking (Jahres-Prognose-Drift 2023–2026), auf
       Stadtrats-Anfrage. Committet + gepusht (445e070, 23525eb). Umfassender Validitäts-Pruflauf
