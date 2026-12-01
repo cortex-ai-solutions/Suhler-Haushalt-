@@ -1,101 +1,139 @@
 ---
 name: budget-suhl
-description: "Haushalt und Finanzen der Stadt Suhl (2021-2028): Ausgaben, Einnahmen, Teilplaene, Jahresvergleiche, Top-Ausgaben, Pflicht- vs. freiwillige Leistungen (Haushaltssatzung). Ausserdem: Stellenplan/Personalstellen (Planstellen, Beamte, Tarifbeschaeftigte, Besoldungsgruppen), Personalausgaben/Personalkosten/Personalquote, Haushaltssicherungskonzept HSK (Konsolidierungs-/Sparmassnahmen), Beteiligungen der Stadt (Gewinne/Verluste/Kennzahlen der staedtischen Gesellschaften wie Stadtwerke, GeWo, EBKDS, SNG), Bilanz (Ruecklagen, Rueckstellungen, Verbindlichkeiten, Forderungen, Eigenkapital, Bilanzuebersicht 2020/2021). Verwende diesen Skill bei jeder Frage zu Haushalt, Finanzen, Personal, Stellen, HSK, Beteiligungen oder Bilanz der Stadt Suhl."
+description: "Haushalt und Finanzen der Stadt Suhl (2021-2029): Ausgaben, Einnahmen, Jahresergebnis, Teilplaene, Jahresvergleiche, Entwicklung/Zeitreihen ueber mehrere Jahre ('letzte 4 Jahre', 'seit 2022'), einzelne Aufgabenbereiche (Feuerwehr, Kitas, Jugendhilfe, Hilfen zur Erziehung, Sozialhilfe, Kosten der Unterkunft, Asyl, Schulen, Bibliothek, Museum, Musikschule, VHS, Baeder, Sport, Tourismus, OePNV, Friedhof, Strassenreinigung, Gruenanlagen, Abfall), einzelne Steuern und Zuweisungen (Grundsteuer, Gewerbesteuer, Einkommensteuer-Anteil, Schluesselzuweisungen, Hundesteuer), Investitionsmassnahmen mit Foerdermitteln und Eigenanteil (z. B. Ottilienbad, Bruecken, Schulsanierungen), Schuldenstand/Verschuldung pro Kopf, Top-Ausgaben, Pflicht- vs. freiwillige Leistungen. Ausserdem: Stellenplan/Personalstellen, Personalausgaben/Personalquote, Haushaltssicherungskonzept HSK, Beteiligungen der Stadt (Stadtwerke, GeWo, EBKDS, SNG, CCS ...), Bilanz 2020/2021. Verwende diesen Skill bei jeder Frage zu Haushalt, Finanzen, Kosten eines Bereichs, Steuern, Investitionen, Foerdermitteln, Schulden, Personal, HSK, Beteiligungen oder Bilanz der Stadt Suhl."
 metadata: { "openclaw": { "emoji": "🏛️" } }
 ---
 
 # budget-suhl — Haushaltsplan Stadt Suhl
 
-Offizielle Haushaltsdaten der Stadt Suhl auf Basis der Haushaltssatzungen 2023-2025.
-Kommunale Doppik (ThuerKDG): Ergebnisplan (Ertraege/Aufwendungen) + Finanzplan (Ein-/Auszahlungen).
+Offizielle Haushaltsdaten der Stadt Suhl auf Basis der Haushaltsplaene 2023-2026.
+Kommunale Doppik (ThuerKDG): Ergebnishaushalt (Ertraege/Aufwendungen) +
+Finanzhaushalt (lfd. Verwaltungstaetigkeit und Investitionstaetigkeit).
+
+Die Ausgabe ist fertig formatiert (deutsche Zahlen, "35,281 Mio. €" = 35,3 Millionen).
+Hinweise und Warnungen am Ende der Ausgabe (Ist/Plan gemischt, Finanzplanung
+unzuverlaessig, Satzungswert) bitte sinngemaess an den Nutzer weitergeben.
+Wenn die Ausgabe "nichts Passendes gefunden" meldet: das ehrlich so sagen,
+keine Zahlen aus anderen Quellen ergaenzen.
 
 ## Befehle
 
-### Gesamthaushalt / Teilplan
+### Gesamthaushalt
 ```bash
-budget-suhl "Gesamthaushalt 2025"
-budget-suhl "Haushalt 2023"
-budget-suhl "Ausgaben fuer Soziales 2025"
-budget-suhl "Was kostet Kultur und Sport 2024?"
-budget-suhl "Kinder Jugend Familien 2025"
-budget-suhl "Ordnung und Sicherheit 2024"
+budget-suhl "Gesamthaushalt 2026"
+budget-suhl "Jahresergebnis 2025"
+budget-suhl "Haushalt 2024 vs 2026"
+budget-suhl "Haushalt 2028"            # Finanzplanung (mittelfristige Vorschau)
 ```
 
-### Jahresvergleich
+### Teilplaene
 ```bash
-budget-suhl "Soziales 2023 vs 2025"
-budget-suhl "Entwicklung Schulen 2023 vs 2025"
+budget-suhl "Was kostet Soziales 2026?"
+budget-suhl "Kultur und Sport 2024"
+budget-suhl "Soziales 2022 vs 2026"
+```
+
+### Entwicklung ueber mehrere Jahre (Zeitreihe: Ist-Ergebnisse + Planwerte)
+```bash
+budget-suhl "Entwicklung der Sozialkosten der letzten 4 Jahre"
+budget-suhl "Wie haben sich die Kita-Kosten seit 2022 entwickelt?"
+budget-suhl "Gewerbesteuer Entwicklung"
+budget-suhl "Entwicklung Haushalt seit 2021"
+budget-suhl "Entwicklung der Personalkosten"
+```
+
+### Aufgabenbereiche (Produktbereiche nach kommunalem Produktrahmen)
+```bash
+budget-suhl "Was kostet die Feuerwehr 2026?"
+budget-suhl "Ausgaben Kitas 2025"
+budget-suhl "Hilfen zur Erziehung 2026"
+budget-suhl "Kosten der Unterkunft 2024 vs 2026"
+budget-suhl "Bibliothek 2026"
+budget-suhl "OePNV Entwicklung"
+budget-suhl "Ist-Ergebnis Feuerwehr 2024"
+```
+
+### Einzelne Konten (Steuern, Zuweisungen, Zinsen, Energie)
+```bash
+budget-suhl "Grundsteuer 2026"
+budget-suhl "Schluesselzuweisungen 2026"
+budget-suhl "Gewerbesteuer 2024 vs 2026"
+```
+
+### Investitionen (Investitionsplan: Auszahlung, Foerdermittel, Eigenanteil, Kostenentwicklung)
+```bash
+budget-suhl "Welche Investitionen sind 2026 geplant?"
+budget-suhl "Wie hoch sind die Foerdermittel fuer das Ottilienbad?"
+budget-suhl "Was kostet die Bruecke ueber die Hasel?"
+budget-suhl "Investitionen Schulen"
+```
+
+### Schulden
+```bash
+budget-suhl "Wie hat sich der Schuldenstand entwickelt?"
+budget-suhl "Verschuldung pro Kopf 2024"
 ```
 
 ### Top-N / Steuerungskategorien
 ```bash
-budget-suhl "Top 5 Ausgaben 2025"
-budget-suhl "Die 10 groessten Ausgabeposten 2024"
-budget-suhl "Welche Ausgaben sind Pflichtaufgaben 2025"
-budget-suhl "Freiwillige Leistungen 2025"
+budget-suhl "Top 5 Ausgaben 2026"
+budget-suhl "Welche Ausgaben sind Pflichtaufgaben 2026"
+budget-suhl "Freiwillige Leistungen 2026"
 ```
 
 ### Stellenplan (Personalstellen / Headcount — NICHT Personalkosten)
 ```bash
 budget-suhl "Wie viele Planstellen hat Suhl 2025?"
-budget-suhl "Wie viele Beamte gibt es 2025?"
 budget-suhl "Stellenplan 2024 vs 2025"
-budget-suhl "Wie viele Stellen hat die Feuerwehr?"
-budget-suhl "Besoldungsgruppen Beamte 2025"
+budget-suhl "Wie viele Stellen hat TP 07?"
 ```
 
 ### Personalausgaben (Personalkosten in Euro — NICHT Stellenanzahl)
 ```bash
-budget-suhl "Finde alle Personalausgaben 2025"
 budget-suhl "Personalkosten 2023 vs 2025"
-budget-suhl "Wie hoch ist die Personalquote 2025?"
-budget-suhl "Dienstbezuege im Sozialdezernat 2025"
+budget-suhl "Wie hoch ist die Personalquote 2026?"
+budget-suhl "Entwicklung der Personalkosten"
 ```
 
 ### Haushaltssicherungskonzept (HSK)
 ```bash
 budget-suhl "HSK Uebersicht"
-budget-suhl "Wie viel hat Suhl durch das HSK gespart?"
 budget-suhl "Welche HSK-Massnahmen gibt es fuer Soziales?"
-budget-suhl "HSK Massnahmen aktiv"
 ```
 
-### Beteiligungen (staedtische Gesellschaften: Stadtwerke, GeWo, EBKDS, SNG, CCS, ...)
+### Beteiligungen (staedtische Gesellschaften)
 ```bash
 budget-suhl "Welche Gewinne erwirtschaften die Beteiligungen?"
-budget-suhl "Beteiligungen Uebersicht 2024"
 budget-suhl "Wie hat sich die GEWO entwickelt?"
-budget-suhl "Jahresergebnis SWSZ"
+budget-suhl "SWSZ Netz Jahresergebnis"
 ```
 
-### Bilanz (Ruecklagen, Verbindlichkeiten, Eigenkapital — Datenbasis nur 2020/2021)
+### Bilanz (nur 2020/2021)
 ```bash
 budget-suhl "Gibt es Rueckstellungen?"
-budget-suhl "Wie hoch sind die Verbindlichkeiten?"
 budget-suhl "Bilanzuebersicht 2021"
-budget-suhl "Eigenkapital der Stadt"
 ```
 
-### Verfuegbare Daten / JSON fuer Weiterverarbeitung
+### Sonstiges
 ```bash
+budget-suhl "hilfe"
 budget-suhl "Welche Jahre sind verfuegbar"
-budget-suhl --json "Gesamthaushalt 2025"
+budget-suhl --json "Gesamthaushalt 2026"
 ```
 
-## Haushaltliche Eckwerte 2025 (Ground Truth §1 Haushaltssatzung)
-- Ordentliche Ertraege:       136.395.290 EUR
-- Ordentliche Aufwendungen:   138.003.230 EUR
-- Jahresergebnis:              -1.607.940 EUR (geplantes Defizit)
-- Personalquote 2025 (Plan):   24,2 % der Aufwendungen (KK5)
+## Haushaltliche Eckwerte (Ground Truth § 1 Haushaltssatzung)
+- 2026: Ertraege 141.952.900 EUR, Aufwendungen 144.971.430 EUR, Jahresergebnis -3.018.530 EUR
+- 2025: Ertraege 136.395.290 EUR, Aufwendungen 138.003.230 EUR, Jahresergebnis -1.607.940 EUR
+- Personalquote 2026 (Plan): 25,4 % der Aufwendungen
 
-## Datenbasis
+## Datenbasis und Grenzen
 - Datenbank: /opt/omni-haushalt/suhl_haushalt.db (SQLite)
-- Haushalt: IST-Ergebnisse 2021-2023, Plan 2023-2025, Finanzplanung 2026-2028 —
-  12 Teilplaene, ~300 Produkte, kommunale Doppik ThuerKDG
-- Stellenplan: 2024 (Plan+Ist), 2025 (Plan) — 2023 noch nicht verfuegbar
-- HSK: 78 Massnahmen (9. Fortschreibung, Beschluss 2023-09-07)
-- Beteiligungen: 15 staedtische Gesellschaften, Kennzahlen 2021-2024
-- Bilanz: Bilanzpositionen nur fuer 2020/2021 verfuegbar (Aktiva/Passiva, 2 Ebenen)
+- Ist-Ergebnisse 2021-2024, Planansaetze 2023-2026, Finanzplanung 2027-2029
+- Planwerte 2025 stammen aus dem HH-Plan 2026 (die Extraktion des HH-Plans 2025
+  ist auf Produktebene fehlerhaft)
+- Finanzplanungsjahre nur auf Gesamtebene belastbar (Produkt-/Teilplanebene unzuverlaessig)
+- Investitionsplan: 113 Massnahmen aus den HH-Plaenen 2023-2026
+- Stellenplan 2024/2025, HSK (9. Fortschreibung), Beteiligungen 2021-2024, Bilanz 2020/2021
 
 ## Pflege-Hinweis
 Diese Datei ist im Projekt-Repo unter `skill/SKILL.md` versioniert und wird per
@@ -104,3 +142,5 @@ Diese Datei ist im Projekt-Repo unter `skill/SKILL.md` versioniert und wird per
 fuer eine Nutzerfrage in Betracht zieht — bei jeder Erweiterung von
 `budget_query.py` um neue Fragetypen muss diese Datei mit aktualisiert und
 neu hochgeladen werden, sonst "kennt" Orsi die neue Faehigkeit nicht.
+Zuletzt aktualisiert: 2026-12-01 (Zeitreihen, Produktbereiche, Konten,
+Investitionen, Schulden, deutsches Zahlenformat, Korrektur Planwerte 2025).

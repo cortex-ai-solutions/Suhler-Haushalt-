@@ -33,19 +33,42 @@ DB_PATH = os.environ.get(
     "/opt/omni-haushalt/suhl_haushalt.db"
 )
 
-# §1 Haushaltssatzung — offizielle Summen als Ground Truth
-# KK5 weicht in der DB um ~4,3% ab (Innere Leistungsverrechnungen 58xxxxx)
-# KK4/6/7 passen auf <0,2% — wir zeigen trotzdem immer den offiziellen Wert
+# §1 Haushaltssatzung — offizielle Summen des Ergebnishaushalts (Ertraege KK4 /
+# Aufwendungen KK5) als Ground Truth. Gilt nur fuer den PLAN_ANSATZ des jeweiligen
+# Jahres (identisch mit GT_BY_YEAR in generate_json.py).
+# KK5 2025 weicht in der DB um ~4,3% ab (bekanntes ETL-Problem) — deshalb zeigen
+# wir fuer Gesamtsummen immer den offiziellen Satzungswert.
+# KK6/KK7 bewusst OHNE Override: die Satzungen 2025/2026 weisen den Finanzhaushalt
+# unterschiedlich aus (gesamt vs. nur lfd. Verwaltungstaetigkeit); wir zeigen ihn
+# getrennt nach lfd. Verwaltungstaetigkeit und Investitionstaetigkeit aus der DB.
 GROUND_TRUTH = {
-    2025: {4: 136_395_290, 5: 138_003_230, 6: 136_365_830, 7: 135_802_480},
-    2024: {4: 130_353_020, 5: 133_802_080, 6: 124_398_580, 7: 123_750_200},
+    2023: {4: 129_315_250, 5: 129_724_490},
+    2024: {4: 130_353_020, 5: 133_802_080},
+    2025: {4: 136_395_290, 5: 138_003_230},
+    2026: {4: 141_952_900, 5: 144_971_430},
 }
+
+# Produkt '000000' = Gesamtfinanzplan: enthaelt die Ein-/Auszahlungen aus laufender
+# Verwaltungstaetigkeit (KK6/7, Konten 60-67/70-77). Auf Produktebene gibt es im
+# Finanzhaushalt nur Investitionskonten (68x/78x) und interne Verrechnungen (69x/79x).
+GESAMTFINANZPLAN_PRODUKT = "000000"
+# Interne Leistungsverrechnung: stehen sich in Ertrag (48x) und Aufwand (58x) bzw.
+# Ein-/Auszahlung (69x/79x) gleich hoch gegenueber und zaehlen nicht zur Satzungssumme.
+INTERNE_VERRECHNUNG_PREFIXE = ("48", "58", "69", "79")
+
+# Quelle des Planwerts je Jahr, wenn NICHT der PLAN_ANSATZ des eigenen HH-Plans.
+# 2025: Die ETL des HH-Plans 2025 (pipeline.py) hat in der Plan-Spalte auf Produkt-
+# ebene vertauschte Werte (z.B. Produkt 365500: 12,37 Mio. statt 0,2 Mio.) — das ist
+# die Ursache der seit langem bekannten KK5-Abweichung 2025 (+4,3 %). Der Ansatz 2025
+# aus dem HH-Plan 2026 (ANSATZ_VORJAHR) trifft die Satzung: Ertraege exakt,
+# Aufwendungen -8.970 EUR (gleiche Restabweichung wie 2026). Geprueft 2026-12-01.
+PLAN_QUELLE = {2025: "ANSATZ_VORJAHR"}
 
 # Werttyp-Labels fuer die Ausgabe
 WERT_TYP_LABELS = {
     "PLAN_ANSATZ":    "Planansatz",
     "IST_ERGEBNIS":   "Ist-Ergebnis",
-    "ANSATZ_VORJAHR": "Ansatz Vorjahr",
+    "ANSATZ_VORJAHR": "Planansatz",   # Ansatz des Jahres, ausgewiesen im Folgeplan
     "FINANZPLANUNG":  "Finanzplanung",
 }
 
@@ -187,6 +210,132 @@ BILANZ_KEYWORDS = {
     "vermoegen":            None,
 }
 
+# Produktbereiche nach kommunalem Produktrahmen (erste 3 Ziffern der Produktnummer).
+# Gegen die Kontenbezeichnungen in der DB geprueft (2026-12-01): z.B. 126 = Beamten-
+# bezuege Feuerwehr, 312 = KdU § 22 SGB II, 547 = Zuweisung an Beteiligungsunternehmen
+# (SNG). Bewusst NICHT die Namen aus generate_json.PRODUKT_NAMEN verwenden — die sind
+# teils geraten und falsch (z.B. 547000 dort "Kassen- & Finanzverwaltung").
+# Stichwort-Match: Token beginnt mit dem Stichwort (z.B. "kita" -> "kitas").
+PRODUKTBEREICHE = [
+    # (stichworte, prefixe, bezeichnung)
+    (("feuerwehr", "brandschutz"),                          ("126",), "Brandschutz / Feuerwehr"),
+    (("rettungsdienst",),                                   ("127",), "Rettungsdienst"),
+    (("katastrophenschutz",),                               ("128",), "Katastrophenschutz"),
+    (("ordnungsamt",),                                      ("122",), "Ordnungsangelegenheiten"),
+    (("kita", "kindertages", "kindergart", "krippe", "tagespflege"),
+                                                            ("361", "365"), "Kindertagesbetreuung"),
+    (("jugendarbeit", "jugendclub", "jugendzentr", "jugendhaus"),
+                                                            ("362", "366"), "Jugendarbeit und Jugendeinrichtungen"),
+    (("hilfe zur erziehung", "hilfen zur erziehung", "hze", "erziehungshilfe"),
+                                                            ("363",), "Hilfen zur Erziehung und sonstige Jugendhilfeleistungen"),
+    (("unterhaltsvorschuss",),                              ("341",), "Unterhaltsvorschuss"),
+    (("sozialhilfe", "sgb xii", "grundsicherung"),          ("311",), "Sozialhilfe / Grundsicherung (SGB XII)"),
+    (("unterkunft", "kdu", "buergergeld", "bürgergeld", "sgb ii", "hartz"),
+                                                            ("312",), "Grundsicherung für Arbeitsuchende / Kosten der Unterkunft (SGB II)"),
+    (("asyl", "fluechtling", "flüchtling", "gefluechtet", "geflüchtet"),
+                                                            ("313",), "Leistungen für Asylbewerber"),
+    (("grundschul",),                                       ("211",), "Grundschulen"),
+    (("gymnasi",),                                          ("217",), "Gymnasien"),
+    (("foerderschul", "förderschul"),                       ("221",), "Förderschulen"),
+    (("berufsschul", "berufliche schule", "berufsbildende"), ("231",), "Berufliche Schulen"),
+    (("schuelerbefoerderung", "schülerbeförderung", "schulbus"), ("241",), "Schülerbeförderung"),
+    (("museum", "museen"),                                  ("252",), "Museen"),
+    (("musikschul",),                                       ("263",), "Musikschule"),
+    (("volkshochschul", "vhs"),                             ("271",), "Volkshochschule"),
+    (("bibliothek", "buecherei", "bücherei"),               ("272",), "Bibliothek"),
+    (("tierpark", "zoo"),                                   ("253",), "Tierpark"),
+    (("schwimmbad", "hallenbad", "freibad", "baeder", "bäder", "sportstaett", "sportstätt", "sporthalle"),
+                                                            ("424",), "Sportstätten und Bäder"),
+    (("sportfoerderung", "sportförderung", "sportverein"),  ("421",), "Sportförderung"),
+    (("tourismus", "touristik"),                            ("575",), "Tourismus"),
+    (("oepnv", "öpnv", "nahverkehr", "busverkehr", "stadtbus", "busse"),
+                                                            ("547",), "ÖPNV"),
+    (("strassenreinigung", "straßenreinigung"),             ("545",), "Straßenreinigung"),
+    (("gemeindestrass", "gemeindestraß"),                   ("541",), "Gemeindestraßen"),
+    (("gruenanlage", "grünanlage", "gruenflaeche", "grünfläche", "parkanlage"),
+                                                            ("551",), "Öffentliches Grün / Landschaftsbau"),
+    (("friedhof", "friedhöf", "friedhoef", "bestattung"),    ("553",), "Friedhofs- und Bestattungswesen"),
+    (("muell", "müll", "abfallwirtschaft"),                 ("537",), "Abfallwirtschaft"),
+    (("klimaschutz",),                                      ("561",), "Umweltschutzmaßnahmen / Klimaschutz"),
+]
+
+# Einzelne Konten (Steuern, Zuweisungen, ...): Stichwort -> SQL-LIKE-Muster auf
+# konten.bezeichnung. Nur Ergebnishaushalt (KK4/KK5), sonst doppelte Zaehlung mit
+# den spiegelbildlichen Finanzkonten (6x/7x).
+KONTO_STICHWORTE = {
+    "grundsteuer":          "%grundsteuer%",
+    "gewerbesteuer":        "%gewerbesteuer%",
+    "hundesteuer":          "%hundesteuer%",
+    "zweitwohnung":         "%zweitwohnung%",
+    "vergnuegungssteuer":   "%vergn%steuer%",
+    "vergnügungssteuer":    "%vergn%steuer%",
+    "einkommensteuer":      "%einkommensteuer%",
+    "umsatzsteuer":         "%anteil an der umsatzsteuer%",
+    "schluesselzuweisung":  "%schl%sselzuweisung%",
+    "schlüsselzuweisung":   "%schl%sselzuweisung%",
+    "steuereinnahmen":      "%steuer%",
+    "zinsen":               "%zins%",
+    "energiekosten":        "%energie%",
+    "energie":              "%energie%",
+    "abschreibung":         "%abschreibung%",
+}
+
+# Investitionsplan (Tabellen investitionsmassnahmen*)
+INVESTITION_KEYWORDS = (
+    "investition", "investiv", "investier", "baumassnahme", "baumaßnahme",
+    "bauprojekt", "foerdermittel", "fördermittel", "foerderung", "förderung",
+    "foerderquote", "förderquote", "eigenanteil", "zuwendung",
+)
+
+# Schuldenstand (Tabelle schulden_entwicklung)
+SCHULDEN_KEYWORDS = ("schulden", "verschuldung", "schuldenstand", "kredit", "darlehen")
+
+# Zeitreihe ("Entwicklung", "Verlauf", "letzte N Jahre", "seit 2022")
+ZEITREIHE_KEYWORDS = (
+    "entwicklung", "entwickelt", "entwickeln", "verlauf", "zeitreihe", "trend",
+    "über die jahre", "ueber die jahre", "im zeitverlauf", "jahre hinweg",
+)
+
+# Woerter, die eine Gesamt-Haushaltsfrage signalisieren (Fallback auf Jahresueberblick
+# ist dann richtig). Substring-Match.
+GESAMT_SIGNALWOERTER = (
+    "haushalt", "gesamt", "insgesamt", "jahresergebnis", "ergebnis", "defizit",
+    "fehlbetrag", "ueberschuss", "überschuss", "summe", "überblick", "ueberblick",
+    "übersicht", "uebersicht", "ertr", "aufwend", "einnahm", "ausgab", "einzahl",
+    "auszahl", "finanz", "kosten", "budget", "etat", "stadt", "suhl",
+)
+
+# Fuellwoerter fuer die "unbekannter Begriff"-Erkennung (nur Woerter >= 5 Zeichen
+# relevant). Lieber zu viele als zu wenige: ein uebersehenes Fuellwort fuehrt nur zu
+# einer ehrlichen Rueckfrage, nicht zu falschen Zahlen.
+FUELLWOERTER = {
+    "kannst", "könntest", "koenntest", "bitte", "einmal", "zufällig", "zufaellig",
+    "deinen", "deinem", "deiner", "meinen", "unsere", "unserer", "unseren",
+    "suchen", "heraus", "raussuchen", "heraussuchen", "zeigen", "zeige", "nenne",
+    "nennen", "geben", "liste", "listen", "auflisten", "aufstellung", "darstellen",
+    "welche", "welcher", "welches", "wieviel", "wieviele", "viele", "hoch", "hoher",
+    "höhe", "hoehe", "wurde", "wurden", "werden", "worden", "wird", "haben", "hatte",
+    "hatten", "gibt", "gab", "geben", "jahre", "jahren", "jahres", "letzten", "letzen",
+    "letzte", "vergangenen", "aktuell", "aktuelle", "aktuellen", "derzeit", "heute",
+    "zwischen", "gegenüber", "gegenueber", "vergleich", "vergleiche", "entwicklung",
+    "verlauf", "seit", "bisher", "insgesamt", "geplant", "geplante", "geplanten",
+    "planung", "plan", "ansatz", "planansatz", "tatsächlich", "tatsaechlich",
+    "ergebnis", "rechnungsergebnis", "zahlen", "daten", "informationen", "infos",
+    "frage", "fragen", "wissen", "erfahren", "schauen", "nachschauen", "prüfen",
+    "pruefen", "berechnen", "rechne", "über", "ueber", "dieser", "diese", "dieses",
+    "diesem", "einen", "einem", "einer", "eines", "unter", "durch", "wegen", "damit",
+    "dafür", "dafuer", "davon", "darin", "etwa", "ungefähr", "ungefaehr", "genau",
+    "ausgegeben", "eingenommen", "gekostet", "kostet", "kosten", "betrag", "beträge",
+    "betraege", "euro", "millionen", "prozent", "anteil", "steigen", "gestiegen",
+    "sinken", "gesunken", "verändert", "veraendert", "veränderung", "veraenderung",
+    "bereich", "bereiche", "posten", "positionen", "stadtrat", "stadträte",
+    "buerger", "bürger", "verwaltung", "teilplan", "teilplaene", "teilpläne",
+    "produkt", "produkte", "konto", "konten", "ausgaben", "einnahmen", "aufwand",
+    "aufwendungen", "erträge", "ertraege", "brauche", "brauchen", "möchte",
+    "moechte", "würde", "wuerde", "würdest", "wuerdest", "sollte", "müssen",
+    "muessen", "stadt", "suhler", "suhl",
+}
+
 
 # ── DB-Zugriff ────────────────────────────────────────────────────────────────
 
@@ -208,17 +357,37 @@ def _exit_error(msg):
 
 # ── Hilfsfunktionen ───────────────────────────────────────────────────────────
 
+def _de(num_str):
+    """Python-Zahlformat (1,234.5) -> deutsch (1.234,5)."""
+    return num_str.replace(",", "\x00").replace(".", ",").replace("\x00", ".")
+
+
 def fmt_eur(v, mio_threshold=500_000):
+    """Deutsches Betragsformat: '35,281 Mio. €' / '1.900 €' / '650,00 €'.
+    (Bis 2026-12 stand hier '35.281 Mio. €' — auf Deutsch als 35 Mrd. lesbar.)"""
     if v is None:
         return "—"
     av = abs(v)
     sign = "-" if v < 0 else ""
-    av_fmt = abs(v)
     if av >= mio_threshold:
-        return f"{'-' if v < 0 else ''}{av_fmt / 1_000_000:.3f} Mio. €"
+        return f"{sign}{_de(f'{av / 1_000_000:,.3f}')} Mio. €"
     if av >= 1_000:
-        return f"{v:,.0f} €".replace(",", ".")
-    return f"{v:.2f} €"
+        return f"{sign}{_de(f'{av:,.0f}')} €"
+    return f"{sign}{_de(f'{av:.2f}')} €"
+
+
+def fmt_teur(v):
+    """T€-Werte (Beteiligungen, Schulden): '12.345 T€'."""
+    if v is None:
+        return "—"
+    return f"{_de(f'{v:,.0f}')} T€"
+
+
+def fmt_pct(p, signed=False):
+    if p is None:
+        return "—"
+    s = f"{p:+.1f}" if signed else f"{p:.1f}"
+    return f"{_de(s)} %"
 
 
 def fmt_stellen(v):
@@ -235,7 +404,7 @@ def fmt_diff(a, b):
     # abs(a) damit Vorzeichen des % immer dem Vorzeichen von d entspricht
     pct = d / abs(a) * 100
     sign = "+" if d >= 0 else ""
-    return f"{sign}{fmt_eur(d)} ({sign}{pct:.1f}%)"
+    return f"{sign}{fmt_eur(d)} ({fmt_pct(pct, signed=True)})"
 
 
 def get_available_years(con):
@@ -251,6 +420,8 @@ def get_best_wert_typ(year, con):
         (year,)
     ).fetchall()
     available = [r[0] for r in rows]
+    if PLAN_QUELLE.get(year) in available:
+        return PLAN_QUELLE[year]
     for preferred in ("PLAN_ANSATZ", "IST_ERGEBNIS", "ANSATZ_VORJAHR", "FINANZPLANUNG"):
         if preferred in available:
             return preferred
@@ -263,6 +434,52 @@ def get_default_year(con):
         "WHERE wert_typ='PLAN_ANSATZ' ORDER BY daten_jahr DESC LIMIT 1"
     ).fetchone()
     return rows[0] if rows else 2025
+
+
+_PLAN_JAHR_CACHE = {}
+
+
+def get_plan_jahr(con, year, wert_typ):
+    """Neuester HH-Plan, der (daten_jahr, wert_typ) enthaelt.
+
+    WICHTIG: FINANZPLANUNG-Werte (z.B. 2027) stehen in mehreren HH-Plaenen
+    (2025, 2026, ...). Ohne diesen Filter wurden sie bis 2026-12 aufsummiert
+    -> Jahressumme 2027 ca. dreifach. Analog zu kk_sum_y() in generate_json.py."""
+    key = (year, wert_typ)
+    if key not in _PLAN_JAHR_CACHE:
+        r = con.execute(
+            "SELECT MAX(haushaltsplan_jahr) FROM haushaltswerte WHERE daten_jahr=? AND wert_typ=?",
+            (year, wert_typ),
+        ).fetchone()
+        _PLAN_JAHR_CACHE[key] = r[0] if r else None
+    return _PLAN_JAHR_CACHE[key]
+
+
+def get_wert_typen(con, year):
+    """Alle Werttypen eines Jahres."""
+    return {r[0] for r in con.execute(
+        "SELECT DISTINCT wert_typ FROM haushaltswerte WHERE daten_jahr=?", (year,))}
+
+
+def get_plan_typ(con, year):
+    """Planwert eines Jahres: PLAN_ANSATZ, sonst ANSATZ_VORJAHR (Plan aus Folgeplan),
+    sonst FINANZPLANUNG. None, wenn nichts vorliegt."""
+    typen = get_wert_typen(con, year)
+    if PLAN_QUELLE.get(year) in typen:
+        return PLAN_QUELLE[year]
+    for wt in ("PLAN_ANSATZ", "ANSATZ_VORJAHR", "FINANZPLANUNG"):
+        if wt in typen:
+            return wt
+    return None
+
+
+def wants_ist(text):
+    # Bewusst kein nacktes "ist" — kommt in fast jeder Frage vor ("Wie hoch ist ...").
+    t = text.lower()
+    if re.search(r"\bist[- ]?(ergebnis\w*|wert\w*|zahl\w*|stand)\b", t):
+        return True
+    return any(w in t for w in ("tatsächlich", "tatsaechlich", "rechnungsergebnis",
+                                "jahresabschluss", "wirklich ausgegeben"))
 
 
 def has_stellenplan_tables(con):
@@ -305,8 +522,9 @@ def has_bilanz_tables(con):
         return False
 
 
-def resolve_ground_truth(year, kk_nr, db_summe):
-    if year in GROUND_TRUTH and kk_nr in GROUND_TRUTH[year]:
+def resolve_ground_truth(year, kk_nr, db_summe, wert_typ="PLAN_ANSATZ"):
+    plan_typ = PLAN_QUELLE.get(year, "PLAN_ANSATZ")
+    if wert_typ == plan_typ and year in GROUND_TRUTH and kk_nr in GROUND_TRUTH[year]:
         return GROUND_TRUTH[year][kk_nr], True
     return db_summe, False
 
@@ -320,6 +538,11 @@ def detect_years(text):
 def detect_teilplaene(text):
     t = text.lower()
     found = set()
+    # Explizite Nummer: "TP 07", "TP7", "Teilplan 9"
+    for m in re.finditer(r"\b(?:tp|teilplan)\s*0?(\d{1,2})\b", t):
+        nr = int(m.group(1))
+        if 1 <= nr <= 12:
+            found.add(f"{nr:02d}")
     # Laengere Keywords zuerst (Prioritaet: "zentrale dienste" vor "zentrale")
     for kw in sorted(TEILPLAN_KEYWORDS, key=len, reverse=True):
         if kw in t:
@@ -359,9 +582,87 @@ def detect_comparison(text):
     return any(w in t for w in ("vs", "versus", "vergleich", "vergleiche", "entwicklung", "gegenüber", "gegenueber"))
 
 
+def tokens(text):
+    return re.findall(r"[a-zäöüß]+", text.lower())
+
+
+def _kw_match(kw, text_lower, toks):
+    """Mehrwort-Stichwort: Substring. Einzelwort: ein Token beginnt damit."""
+    if " " in kw:
+        return kw in text_lower
+    return any(tok.startswith(kw) for tok in toks)
+
+
 def detect_stellenplan(text):
     t = text.lower()
-    return any(kw in t for kw in STELLENPLAN_KEYWORDS)
+    toks = tokens(text)
+    # "stelle"/"stellen" nur als eigenes Wort — sonst triggern "darstellen",
+    # "bereitstellen", "Aufwandsstelle" faelschlich den Stellenplan.
+    if any(tok in ("stelle", "stellen") for tok in toks):
+        return True
+    return any(kw in t for kw in STELLENPLAN_KEYWORDS if kw.strip() not in ("stelle", "stellen"))
+
+
+def detect_bereich(text):
+    """Produktbereich(e) nach Produktrahmen. Rueckgabe: Liste (prefixe, bezeichnung)."""
+    t = text.lower()
+    toks = tokens(text)
+    found = []
+    for stichworte, prefixe, bez in PRODUKTBEREICHE:
+        if any(_kw_match(kw, t, toks) for kw in stichworte):
+            found.append((prefixe, bez))
+    return found
+
+
+def detect_konto(text):
+    """Konto-Stichwort (Steuern, Zuweisungen, ...). Rueckgabe: (stichwort, like) oder None."""
+    t = text.lower()
+    toks = tokens(text)
+    for kw in sorted(KONTO_STICHWORTE, key=len, reverse=True):
+        if _kw_match(kw, t, toks):
+            return kw, KONTO_STICHWORTE[kw]
+    return None
+
+
+def detect_investition(text):
+    t = text.lower()
+    toks = tokens(text)
+    return any(_kw_match(kw, t, toks) for kw in INVESTITION_KEYWORDS)
+
+
+def detect_schulden(text):
+    toks = tokens(text)
+    # "schuldnerberatung" soll NICHT triggern -> Token muss mit Stichwort beginnen
+    return any(tok.startswith(kw) for kw in SCHULDEN_KEYWORDS for tok in toks
+               if not tok.startswith("schuldner"))
+
+
+def detect_zeitreihe(text):
+    """Zeitreihen-Wunsch. Rueckgabe: dict(n=..., seit=...) oder None."""
+    t = text.lower()
+    m = re.search(r"letzte[nrm]?\s+(\d{1,2})\s+jahr", t) or re.search(r"letzen\s+(\d{1,2})\s+jahr", t)
+    if m:
+        return {"n": int(m.group(1))}
+    m = re.search(r"(?:seit|ab)\s+(20\d{2})", t)
+    if m:
+        return {"seit": int(m.group(1))}
+    if any(kw in t for kw in ZEITREIHE_KEYWORDS):
+        return {}
+    return None
+
+
+def unbekannte_begriffe(text):
+    """Inhaltswoerter (>= 5 Zeichen), die weder Fuellwort noch Gesamt-Signal sind.
+    Grundlage fuer die ehrliche Antwort 'dazu finde ich nichts' statt eines
+    kommentarlosen Gesamtueberblicks."""
+    out = []
+    for tok in tokens(text):
+        if len(tok) < 5 or tok in FUELLWOERTER:
+            continue
+        if any(sig in tok for sig in GESAMT_SIGNALWOERTER):
+            continue
+        out.append(tok)
+    return out
 
 
 def detect_hsk(text):
@@ -378,22 +679,28 @@ def detect_beteiligungen(text, con):
     """Matcht auf generische Beteiligungs-Keywords ODER auf ein bekanntes
     Firmenkuerzel/-namensfragment aus der beteiligungen-Tabelle."""
     t = text.lower()
+    toks = set(tokens(text))
     if any(kw in t for kw in BETEILIGUNG_KEYWORDS):
         return True, None
     try:
         rows = con.execute("SELECT kuerzel, name FROM beteiligungen").fetchall()
     except Exception:
         return False, None
-    for r in rows:
+    # Erste Namenswoerter, die zu allgemein sind ("Suhler Sozialkosten",
+    # "staedtische Investitionen" -> frueher faelschlich SSB bzw. SNG).
+    zu_allgemein = {"suhler", "städtische", "staedtische", "stadt", "sport", "sport-",
+                    "institut", "eigenbetrieb", "kiv"}
+    # Laengere Kuerzel zuerst ("SWSZ_NETZ" vor "SWSZ")
+    for r in sorted(rows, key=lambda r: -len(r["kuerzel"] or "")):
         kuerzel = (r["kuerzel"] or "").lower()
         name = (r["name"] or "").lower()
-        if kuerzel and kuerzel == "stadt":
+        if kuerzel == "stadt":
             continue
-        if kuerzel and kuerzel in t:
+        # Kuerzel nur als ganzes Wort ("sw" steckte frueher in "auswirkung")
+        if kuerzel and (kuerzel in toks or ("_" in kuerzel and kuerzel.replace("_", " ") in t)):
             return True, r["kuerzel"]
-        # erstes Wort des Firmennamens (z.B. "Suhler" aus "Suhler Stadtbetrieb GmbH")
         first_word = name.split()[0] if name else ""
-        if len(first_word) >= 4 and first_word in t:
+        if len(first_word) >= 4 and first_word not in zu_allgemein and first_word in toks:
             return True, r["kuerzel"]
     return False, None
 
@@ -409,68 +716,261 @@ def detect_bilanz(text):
 # ── Query-Funktionen ──────────────────────────────────────────────────────────
 
 def query_jahressumme(con, year, wert_typ=None):
+    """Gesamthaushalt eines Jahres.
+
+    Ergebnishaushalt (KK4/5): Summe ohne interne Leistungsverrechnung (48x/58x),
+    beim PLAN_ANSATZ ersetzt durch den Satzungswert (GROUND_TRUTH), falls vorhanden.
+    Finanzhaushalt: lfd. Verwaltungstaetigkeit aus Produkt 000000 (Gesamtfinanzplan),
+    Investitionstaetigkeit aus Konten 68x/78x aller Produkte."""
     if wert_typ is None:
         wert_typ = get_best_wert_typ(year, con)
+    pj = get_plan_jahr(con, year, wert_typ)
 
     rows = con.execute("""
-        SELECT kk.nummer, kk.bezeichnung, SUM(h.betrag) AS summe
+        SELECT kk.nummer AS kk_nr, SUBSTR(k.konto_nummer,1,2) AS pre,
+               (p.produkt_nummer = ?) AS ist_gesamtfp, SUM(h.betrag) AS summe
         FROM haushaltswerte h
         JOIN konten k ON h.konto_id = k.id
         JOIN kontenklassen kk ON k.kontenklasse_id = kk.id
-        WHERE h.daten_jahr = ? AND h.wert_typ = ? AND kk.nummer IN (4,5,6,7)
-        GROUP BY kk.nummer ORDER BY kk.nummer
-    """, (year, wert_typ)).fetchall()
+        JOIN produkte p ON h.produkt_id = p.id
+        WHERE h.daten_jahr = ? AND h.wert_typ = ? AND h.haushaltsplan_jahr = ?
+          AND kk.nummer IN (4,5,6,7)
+        GROUP BY 1, 2, 3
+    """, (GESAMTFINANZPLAN_PRODUKT, year, wert_typ, pj)).fetchall()
+
+    db = {4: 0.0, 5: 0.0}
+    fin = {"lfd_ein": 0.0, "lfd_aus": 0.0, "inv_ein": 0.0, "inv_aus": 0.0}
+    for r in rows:
+        kk, pre, s = r["kk_nr"], r["pre"], (r["summe"] or 0.0)
+        if pre in INTERNE_VERRECHNUNG_PREFIXE:
+            continue
+        if kk in (4, 5):
+            db[kk] += s
+        elif pre == "68":
+            fin["inv_ein"] += s
+        elif pre == "78":
+            fin["inv_aus"] += s
+        elif r["ist_gesamtfp"]:
+            fin["lfd_ein" if kk == 6 else "lfd_aus"] += s
 
     kontenklassen = {}
-    for r in rows:
-        kk_nr = r["nummer"]
-        db_summe = r["summe"] or 0
-        summe, gt_override = resolve_ground_truth(year, kk_nr, db_summe)
-        kontenklassen[kk_nr] = {
-            "bezeichnung": r["bezeichnung"],
-            "summe": summe,
-            "db_summe": db_summe,
-            "gt_override": gt_override,
-        }
+    for kk_nr, bez in ((4, "Erträge"), (5, "Aufwendungen")):
+        summe, gt = resolve_ground_truth(year, kk_nr, db[kk_nr], wert_typ)
+        kontenklassen[kk_nr] = {"bezeichnung": bez, "summe": summe,
+                                "db_summe": db[kk_nr], "gt_override": gt}
 
-    return {"year": year, "wert_typ": wert_typ, "kontenklassen": kontenklassen}
+    return {"year": year, "wert_typ": wert_typ, "haushaltsplan_jahr": pj,
+            "kontenklassen": kontenklassen, "finanz": fin}
 
 
-def query_teilplan(con, tp_nrs, year, wert_typ=None):
+def _scope_where(scope):
+    """SQL-Filter fuer einen Abfrage-Scope (Teilplan, Produktbereich, Konto)."""
+    kind = scope["kind"]
+    if kind == "tp":
+        ph = ",".join("?" * len(scope["tp_nrs"]))
+        return f"t.nummer IN ({ph})", list(scope["tp_nrs"])
+    if kind == "bereich":
+        parts = " OR ".join("p.produkt_nummer LIKE ?" for _ in scope["prefixe"])
+        return (f"({parts}) AND LENGTH(p.produkt_nummer) = 6",
+                [f"{pre}%" for pre in scope["prefixe"]])
+    if kind == "konto":
+        return "LOWER(k.bezeichnung) LIKE ?", [scope["like"]]
+    raise ValueError(kind)
+
+
+def query_scope(con, scope, year, wert_typ=None):
+    """Ertraege/Aufwendungen (KK4/5) und Investitionen (68x/78x) fuer einen Scope,
+    gruppiert (Teilplan je TP, Produktbereich je Produkt, Konto je Konto).
+
+    Teilplan/Produktbereich: inkl. interner Leistungsverrechnung (wie im Dashboard —
+    sie verteilt reale Kosten zwischen Bereichen). Konto: nur KK4/5."""
     if wert_typ is None:
         wert_typ = get_best_wert_typ(year, con)
+    pj = get_plan_jahr(con, year, wert_typ)
+    where, params = _scope_where(scope)
+    kind = scope["kind"]
+    group_col = {"tp": "t.nummer", "bereich": "p.produkt_nummer", "konto": "k.konto_nummer"}[kind]
+    name_col = {"tp": "t.bezeichnung", "bereich": "t.nummer || ' ' || t.bezeichnung",
+                "konto": "k.bezeichnung"}[kind]
 
-    placeholders = ",".join("?" * len(tp_nrs))
     rows = con.execute(f"""
-        SELECT t.nummer AS tp_nr, t.bezeichnung AS tp_name,
-               kk.nummer AS kk_nr, kk.bezeichnung AS kk_name,
-               SUM(h.betrag) AS summe
+        SELECT {group_col} AS gruppe, MAX({name_col}) AS name,
+               SUM(CASE WHEN kk.nummer = 4 THEN h.betrag ELSE 0 END) AS ertraege,
+               SUM(CASE WHEN kk.nummer = 5 THEN h.betrag ELSE 0 END) AS aufwendungen,
+               SUM(CASE WHEN SUBSTR(k.konto_nummer,1,2) = '68' THEN h.betrag ELSE 0 END) AS inv_ein,
+               SUM(CASE WHEN SUBSTR(k.konto_nummer,1,2) = '78' THEN h.betrag ELSE 0 END) AS inv_aus
         FROM haushaltswerte h
         JOIN produkte p ON h.produkt_id = p.id
         JOIN teilplaene t ON p.teilplan_id = t.id
         JOIN konten k ON h.konto_id = k.id
         JOIN kontenklassen kk ON k.kontenklasse_id = kk.id
-        WHERE t.nummer IN ({placeholders})
-          AND h.daten_jahr = ? AND h.wert_typ = ?
-          AND kk.nummer IN (4,5,6,7)
-        GROUP BY t.nummer, kk.nummer ORDER BY t.nummer, kk.nummer
-    """, (*tp_nrs, year, wert_typ)).fetchall()
+        WHERE {where}
+          AND h.daten_jahr = ? AND h.wert_typ = ? AND h.haushaltsplan_jahr = ?
+          AND p.produkt_nummer != '000000'
+          {"AND kk.nummer IN (4,5)" if kind == "konto" else ""}
+        GROUP BY {group_col}
+        ORDER BY {group_col}
+    """, (*params, year, wert_typ, pj)).fetchall()
 
-    tps = {}
-    for r in rows:
-        nr = r["tp_nr"]
-        if nr not in tps:
-            tps[nr] = {"tp_name": r["tp_name"], "kontenklassen": {}}
-        tps[nr]["kontenklassen"][r["kk_nr"]] = {
-            "bezeichnung": r["kk_name"],
-            "summe": r["summe"] or 0,
-        }
-    return {"year": year, "wert_typ": wert_typ, "teilplaene": tps}
+    gruppen = [dict(r) for r in rows]
+    if kind == "konto":
+        gruppen = [g for g in gruppen if g["ertraege"] or g["aufwendungen"]]
+    total = {key: sum(g[key] or 0 for g in gruppen)
+             for key in ("ertraege", "aufwendungen", "inv_ein", "inv_aus")}
+    return {"year": year, "wert_typ": wert_typ, "haushaltsplan_jahr": pj,
+            "scope": scope, "gruppen": gruppen, "total": total}
+
+
+def query_teilplan(con, tp_nrs, year, wert_typ=None):
+    return query_scope(con, {"kind": "tp", "tp_nrs": tp_nrs}, year, wert_typ)
+
+
+def _werte_fuer(con, scope, year, wert_typ):
+    """(ertraege, aufwendungen, quelle) fuer Scope/Jahr/Werttyp."""
+    if scope["kind"] == "gesamt":
+        d = query_jahressumme(con, year, wert_typ)
+        k = d["kontenklassen"]
+        quelle = "Satzung" if k[5]["gt_override"] else None
+        return k[4]["summe"], k[5]["summe"], quelle
+    d = query_scope(con, scope, year, wert_typ)
+    return d["total"]["ertraege"], d["total"]["aufwendungen"], None
+
+
+def query_zeitreihe(con, scope, jahre):
+    """Je Jahr: Ist-Ergebnis (falls vorhanden) und Planwert. 'basis' = Ist, sonst Plan."""
+    punkte = []
+    for y in jahre:
+        typen = get_wert_typen(con, y)
+        plan_typ = get_plan_typ(con, y)
+        p = {"jahr": y, "plan_typ": plan_typ}
+        if plan_typ:
+            e, a, q = _werte_fuer(con, scope, y, plan_typ)
+            p.update(plan_ertraege=e, plan_aufwendungen=a, plan_quelle=q)
+        if "IST_ERGEBNIS" in typen:
+            e, a, _ = _werte_fuer(con, scope, y, "IST_ERGEBNIS")
+            p.update(ist_ertraege=e, ist_aufwendungen=a)
+        if "ist_aufwendungen" in p:
+            p.update(basis="Ist", ertraege=p["ist_ertraege"], aufwendungen=p["ist_aufwendungen"])
+        elif plan_typ:
+            p.update(basis=_wt_label(plan_typ), ertraege=p["plan_ertraege"],
+                     aufwendungen=p["plan_aufwendungen"])
+        else:
+            continue
+        punkte.append(p)
+    return {"scope": scope, "punkte": punkte}
+
+
+def zeitreihe_jahre(con, zr, years, default_year):
+    verfuegbar = set(get_available_years(con))
+    if len(years) >= 2:
+        von, bis = years[0], years[-1]
+    elif zr.get("seit"):
+        von, bis = zr["seit"], default_year
+    elif zr.get("n"):
+        von, bis = default_year - zr["n"] + 1, default_year
+    elif len(years) == 1:
+        von, bis = min(years[0], default_year), max(years[0], default_year)
+    else:
+        ist_jahre = [y for y in verfuegbar if "IST_ERGEBNIS" in get_wert_typen(con, y)]
+        von, bis = (min(ist_jahre) if ist_jahre else default_year - 3), default_year
+    return [y for y in range(von, bis + 1) if y in verfuegbar]
+
+
+def query_investitionen(con, suchtokens=None, tp_nrs=None, limit=15):
+    """Investitionsmassnahmen aus dem Investitionsplan (neueste Edition je Massnahme).
+
+    Foerderung = Einzahlungskonten 681x (Investitionszuwendungen), wie im Dashboard.
+    Eigenanteil = Auszahlungen - Einzahlungen. Suche: ASCII-normalisiert, da die
+    PDF-Extraktion Umlaute teils als 'ue' speichert."""
+    try:
+        aktuell = con.execute("SELECT MAX(hh_plan_jahr) FROM investitionsmassnahmen_editionen").fetchone()[0]
+    except Exception:
+        return None
+    produkt_tp = {r[0]: r[1] for r in con.execute(
+        "SELECT p.produkt_nummer, t.nummer FROM produkte p JOIN teilplaene t ON p.teilplan_id=t.id")}
+
+    eds = con.execute("""
+        SELECT e.*, m.investitionsnummer
+        FROM investitionsmassnahmen_editionen e
+        JOIN investitionsmassnahmen m ON e.massnahme_id = m.id
+        ORDER BY e.massnahme_id, e.hh_plan_jahr
+    """).fetchall()
+    konten = {}
+    for k in con.execute("SELECT * FROM investitionsmassnahmen_konten"):
+        konten.setdefault(k["edition_id"], []).append(dict(k))
+
+    by_m = {}
+    for e in eds:
+        by_m.setdefault(e["massnahme_id"], []).append(dict(e))
+
+    def norm(s):
+        s = (s or "").lower()
+        for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+            s = s.replace(a, b)
+        return s
+
+    such = [norm(tk) for tk in (suchtokens or [])]
+    out = []
+    for mid, editionen in by_m.items():
+        letzte = editionen[-1]
+        if not such and letzte["hh_plan_jahr"] != aktuell:
+            continue  # abgeschlossene Massnahmen nur bei gezielter Suche
+        treffer = sum(1 for s in such if s in norm(letzte["bezeichnung"]))
+        if such and not treffer:
+            continue
+        kl = konten.get(letzte["id"], [])
+        foerd_ansatz = sum(k["ansatz"] or 0 for k in kl
+                           if k["richtung"] == "EINZAHLUNG" and k["konto_nummer"].startswith("681"))
+        foerd_gesamt = sum(k["gesamt"] or 0 for k in kl
+                           if k["richtung"] == "EINZAHLUNG" and k["konto_nummer"].startswith("681"))
+        aus_k = [k for k in kl if k["richtung"] == "AUSZAHLUNG"]
+        tp = produkt_tp.get(max(aus_k, key=lambda k: k["gesamt"] or 0)["produkt_nummer"]) if aus_k else None
+        if tp_nrs and tp not in tp_nrs:
+            continue
+        out.append({
+            "investitionsnummer": letzte["investitionsnummer"],
+            "bezeichnung": letzte["bezeichnung"],
+            "tp_nr": tp,
+            "edition": letzte["hh_plan_jahr"],
+            "gesperrt": bool(letzte["gesperrt"]),
+            "aus_ansatz": letzte["aus_ansatz"] or 0,
+            "ein_ansatz": letzte["ein_ansatz"] or 0,
+            "foerderung_ansatz": foerd_ansatz,
+            "aus_gesamt": letzte["aus_gesamt"] or 0,
+            "ein_gesamt": letzte["ein_gesamt"] or 0,
+            "foerderung_gesamt": foerd_gesamt,
+            "erlaeuterung": letzte["erlaeuterung"] or "",
+            "treffer": treffer,
+            "verlauf": [{"edition": e["hh_plan_jahr"], "aus_gesamt": e["aus_gesamt"] or 0,
+                         "ein_gesamt": e["ein_gesamt"] or 0} for e in editionen],
+        })
+    if such and out:
+        # Bei mehreren Suchwoertern nur die am besten passenden Massnahmen behalten
+        # ("Bruecke ueber die Hasel" -> nicht jede Bruecke und nicht jedes Hasel-Projekt)
+        best = max(m["treffer"] for m in out)
+        out = [m for m in out if m["treffer"] == best]
+    out.sort(key=lambda m: m["aus_ansatz"], reverse=True)
+    summe = {"aus_ansatz": sum(m["aus_ansatz"] for m in out),
+             "ein_ansatz": sum(m["ein_ansatz"] for m in out),
+             "foerderung_ansatz": sum(m["foerderung_ansatz"] for m in out)}
+    return {"aktuell": aktuell, "suche": suchtokens, "tp_nrs": tp_nrs, "anzahl": len(out),
+            "summe": summe, "massnahmen": out[:limit] if not such else out}
+
+
+def query_schulden(con):
+    try:
+        rows = con.execute(
+            "SELECT jahr, schuldenstand_teur, einwohner, prokopf_eur, ist_prognose "
+            "FROM schulden_entwicklung ORDER BY jahr").fetchall()
+    except Exception:
+        return None
+    return [dict(r) for r in rows]
 
 
 def query_topn(con, n, year, kk=5, wert_typ=None):
     if wert_typ is None:
         wert_typ = get_best_wert_typ(year, con)
+    pj = get_plan_jahr(con, year, wert_typ)
 
     rows = con.execute("""
         SELECT p.produkt_nummer, p.bezeichnung AS prod_name,
@@ -484,10 +984,10 @@ def query_topn(con, n, year, kk=5, wert_typ=None):
         JOIN konten k ON h.konto_id = k.id
         JOIN kontenklassen kk ON k.kontenklasse_id = kk.id
         LEFT JOIN steuerungs_kategorien sk ON p.steuerungs_kategorie_id = sk.id
-        WHERE h.daten_jahr = ? AND h.wert_typ = ? AND kk.nummer = ?
+        WHERE h.daten_jahr = ? AND h.wert_typ = ? AND h.haushaltsplan_jahr = ? AND kk.nummer = ?
           AND p.produkt_nummer != '000000'
         GROUP BY p.id ORDER BY summe DESC LIMIT ?
-    """, (year, wert_typ, kk, n)).fetchall()
+    """, (year, wert_typ, pj, kk, n)).fetchall()
 
     return {
         "year": year, "wert_typ": wert_typ, "kk": kk, "n": n,
@@ -510,6 +1010,7 @@ def query_vergleich_gesamt(con, year_a, year_b):
 def query_steuerung(con, sk_code, year, wert_typ=None):
     if wert_typ is None:
         wert_typ = get_best_wert_typ(year, con)
+    pj = get_plan_jahr(con, year, wert_typ)
 
     rows = con.execute("""
         SELECT p.produkt_nummer, p.bezeichnung AS prod_name,
@@ -523,10 +1024,10 @@ def query_steuerung(con, sk_code, year, wert_typ=None):
         JOIN konten k ON h.konto_id = k.id
         JOIN kontenklassen kk ON k.kontenklasse_id = kk.id
         JOIN steuerungs_kategorien sk ON p.steuerungs_kategorie_id = sk.id
-        WHERE sk.code = ? AND h.daten_jahr = ? AND h.wert_typ = ? AND kk.nummer = 5
-          AND p.produkt_nummer != '000000'
+        WHERE sk.code = ? AND h.daten_jahr = ? AND h.wert_typ = ? AND h.haushaltsplan_jahr = ?
+          AND kk.nummer = 5 AND p.produkt_nummer != '000000'
         GROUP BY p.id ORDER BY summe DESC
-    """, (sk_code, year, wert_typ)).fetchall()
+    """, (sk_code, year, wert_typ, pj)).fetchall()
 
     total = sum(r["summe"] or 0 for r in rows)
     return {
@@ -718,13 +1219,14 @@ def query_personalausgaben(con, year, wert_typ=None, tp_nrs=None):
     """Personalaufwand (Konten 501xxxx-507xxxx, KK5) mit Kontengruppen-Aufschlüsselung."""
     if wert_typ is None:
         wert_typ = get_best_wert_typ(year, con)
+    pj = get_plan_jahr(con, year, wert_typ)
 
-    where = ("WHERE h.daten_jahr=? AND h.wert_typ=? AND ("
+    where = ("WHERE h.daten_jahr=? AND h.wert_typ=? AND h.haushaltsplan_jahr=? AND ("
              "k.konto_nummer LIKE '501%' OR k.konto_nummer LIKE '502%' OR "
              "k.konto_nummer LIKE '503%' OR k.konto_nummer LIKE '504%' OR "
              "k.konto_nummer LIKE '505%' OR k.konto_nummer LIKE '506%' OR "
              "k.konto_nummer LIKE '507%')")
-    params = [year, wert_typ]
+    params = [year, wert_typ, pj]
     if tp_nrs:
         ph = ",".join("?" * len(tp_nrs))
         where += f" AND t.nummer IN ({ph})"
@@ -747,8 +1249,8 @@ def query_personalausgaben(con, year, wert_typ=None, tp_nrs=None):
 
     kk5_join = ("FROM haushaltswerte h JOIN konten k ON h.konto_id=k.id "
                 "JOIN kontenklassen kk ON k.kontenklasse_id=kk.id")
-    kk5_where = "WHERE kk.nummer=5 AND h.daten_jahr=? AND h.wert_typ=?"
-    kk5_params = [year, wert_typ]
+    kk5_where = "WHERE kk.nummer=5 AND h.daten_jahr=? AND h.wert_typ=? AND h.haushaltsplan_jahr=?"
+    kk5_params = [year, wert_typ, pj]
     if tp_nrs:
         kk5_join += " JOIN produkte p2 ON h.produkt_id=p2.id JOIN teilplaene t2 ON p2.teilplan_id=t2.id"
         ph = ",".join("?" * len(tp_nrs))
@@ -853,81 +1355,318 @@ def _wt_label(wt):
     return WERT_TYP_LABELS.get(wt, wt)
 
 
+def _jahr_label(year, wt, pj=None):
+    s = f"{year} ({_wt_label(wt)}"
+    if wt in ("FINANZPLANUNG", "ANSATZ_VORJAHR", "IST_ERGEBNIS") and pj:
+        s += f", lt. HH-Plan {pj}"
+    return s + ")"
+
+
 def format_jahressumme(data, query_text):
     year = data["year"]
     wt = data["wert_typ"]
     kks = data["kontenklassen"]
-    lines = [f'Anfrage: {query_text}', "", f"Stadt Suhl — Haushalt {year} ({_wt_label(wt)})", _hr()]
+    fin = data["finanz"]
+    lines = [f'Anfrage: {query_text}', "",
+             f"Stadt Suhl — Gesamthaushalt {_jahr_label(year, wt, data.get('haushaltsplan_jahr'))}",
+             _hr()]
 
-    e4 = kks.get(4, {}).get("summe", 0)
-    e5 = kks.get(5, {}).get("summe", 0)
-    saldo = e4 - e5
-    gt5 = kks.get(5, {}).get("gt_override", False)
+    e4 = kks[4]["summe"]
+    e5 = kks[5]["summe"]
+    gt = kks[4]["gt_override"] or kks[5]["gt_override"]
+    stern = "  *" if gt else ""
 
     lines += [
         "",
-        "Ergebnisplan:",
-        f"  Ertraege     (KK4):  {fmt_eur(e4):>22}",
-        f"  Aufwendungen (KK5):  {fmt_eur(e5):>22}{'  *' if gt5 else ''}",
-        f"  {'─'*40}",
-        f"  Jahresergebnis:      {fmt_eur(saldo):>22}",
+        "Ergebnishaushalt:",
+        f"  Erträge:              {fmt_eur(e4):>20}{stern}",
+        f"  Aufwendungen:         {fmt_eur(e5):>20}{stern}",
+        f"  {'─'*42}",
+        f"  Jahresergebnis:       {fmt_eur(e4 - e5):>20}",
     ]
-
-    if 6 in kks or 7 in kks:
-        e6 = kks.get(6, {}).get("summe", 0)
-        e7 = kks.get(7, {}).get("summe", 0)
-        fsal = e6 - e7
+    if fin["lfd_ein"] or fin["lfd_aus"] or fin["inv_ein"] or fin["inv_aus"]:
         lines += [
             "",
-            "Finanzplan:",
-            f"  Einzahlungen (KK6): {fmt_eur(e6):>22}",
-            f"  Auszahlungen (KK7): {fmt_eur(e7):>22}",
-            f"  {'─'*40}",
-            f"  Finanzmittelsaldo:  {fmt_eur(fsal):>22}",
+            "Finanzhaushalt:",
+            f"  Einzahlungen lfd. Verwaltung:  {fmt_eur(fin['lfd_ein']):>18}",
+            f"  Auszahlungen lfd. Verwaltung:  {fmt_eur(fin['lfd_aus']):>18}",
+            f"  Saldo lfd. Verwaltung:         {fmt_eur(fin['lfd_ein'] - fin['lfd_aus']):>18}",
+            f"  Investitionen – Einzahlungen:  {fmt_eur(fin['inv_ein']):>18}",
+            f"  Investitionen – Auszahlungen:  {fmt_eur(fin['inv_aus']):>18}",
+            f"  Saldo Investitionstätigkeit:   {fmt_eur(fin['inv_ein'] - fin['inv_aus']):>18}",
         ]
-
-    if gt5:
-        lines.append("")
-        lines.append("* Gem. Haushaltssatzung §1 (offizielle Planwerte).")
-        lines.append("  DB-Rohsumme weicht durch interne Verrechnungen (58xxxxx) ab.")
-
+    lines.append("")
+    if gt:
+        lines.append("* Offizieller Wert lt. § 1 Haushaltssatzung.")
+    else:
+        lines.append("Summen ohne interne Leistungsverrechnungen (Konten 48/58).")
+    if wt == "FINANZPLANUNG":
+        lines.append("Hinweis: Finanzplanung = mittelfristige Vorschau, kein beschlossener Haushalt.")
     return "\n".join(lines)
 
 
 def format_teilplan(data, query_text):
     year = data["year"]
     wt = data["wert_typ"]
-    tps = data["teilplaene"]
     lines = [f'Anfrage: {query_text}', "", _hr()]
 
-    for tp_nr, tp in sorted(tps.items()):
-        kks = tp["kontenklassen"]
-        e4 = kks.get(4, {}).get("summe", 0)
-        e5 = kks.get(5, {}).get("summe", 0)
-        e6 = kks.get(6, {}).get("summe", 0)
-        e7 = kks.get(7, {}).get("summe", 0)
-        saldo = e4 - e5
-
+    for g in data["gruppen"]:
+        e4, e5 = g["ertraege"] or 0, g["aufwendungen"] or 0
         lines += [
-            f"Teilplan {tp_nr} — {tp['tp_name']}",
-            f"Haushaltsjahr {year} ({_wt_label(wt)})",
+            f"Teilplan {g['gruppe']} — {g['name']}",
+            f"Haushaltsjahr {_jahr_label(year, wt, data.get('haushaltsplan_jahr'))}",
             "",
-            "  Ergebnisplan:",
-            f"    Ertraege     (KK4):  {fmt_eur(e4):>20}",
-            f"    Aufwendungen (KK5):  {fmt_eur(e5):>20}",
-            f"    {'─'*36}",
-            f"    Saldo:               {fmt_eur(saldo):>20}",
+            f"    Erträge:            {fmt_eur(e4):>20}",
+            f"    Aufwendungen:       {fmt_eur(e5):>20}",
+            f"    {'─'*40}",
+            f"    Saldo (Zuschussbedarf, wenn negativ): {fmt_eur(e4 - e5)}",
         ]
-        if e6 or e7:
+        if g["inv_ein"] or g["inv_aus"]:
             lines += [
-                "",
-                "  Finanzplan:",
-                f"    Einzahlungen (KK6): {fmt_eur(e6):>20}",
-                f"    Auszahlungen (KK7): {fmt_eur(e7):>20}",
+                f"    Investitionen: Auszahlungen {fmt_eur(g['inv_aus'])}, "
+                f"Einzahlungen (v. a. Fördermittel) {fmt_eur(g['inv_ein'])}",
             ]
         lines.append("")
-
+    if len(data["gruppen"]) > 1:
+        t = data["total"]
+        lines += [f"Zusammen: Erträge {fmt_eur(t['ertraege'])}, Aufwendungen {fmt_eur(t['aufwendungen'])}, "
+                  f"Saldo {fmt_eur(t['ertraege'] - t['aufwendungen'])}", ""]
+    lines.append("Teilplan-Summen inkl. interner Leistungsverrechnung (wie im Dashboard).")
     return "\n".join(lines)
+
+
+def format_bereich(data, query_text):
+    sc = data["scope"]
+    year, wt = data["year"], data["wert_typ"]
+    t = data["total"]
+    lines = [
+        f'Anfrage: {query_text}', "",
+        f"{sc['label']} — Stadt Suhl {_jahr_label(year, wt, data.get('haushaltsplan_jahr'))}",
+        f"(Produktbereich{'e' if len(sc['prefixe']) > 1 else ''} {', '.join(sc['prefixe'])} "
+        f"nach kommunalem Produktrahmen)",
+        _hr(), "",
+        f"  Erträge:       {fmt_eur(t['ertraege']):>20}",
+        f"  Aufwendungen:  {fmt_eur(t['aufwendungen']):>20}",
+        f"  Saldo:         {fmt_eur(t['ertraege'] - t['aufwendungen']):>20}",
+    ]
+    if t["inv_aus"] or t["inv_ein"]:
+        lines.append(f"  Investitionen: Auszahlungen {fmt_eur(t['inv_aus'])}, Einzahlungen {fmt_eur(t['inv_ein'])}")
+    if not data["gruppen"]:
+        lines += ["", "  Für dieses Jahr liegen zu diesem Bereich keine Werte vor."]
+        return "\n".join(lines)
+    lines += ["", f"  {'Produkt':<8} {'Teilplan':<38} {'Aufwendungen':>16} {'Erträge':>16}", f"  {'─'*80}"]
+    for g in sorted(data["gruppen"], key=lambda g: -(g["aufwendungen"] or 0)):
+        lines.append(f"  {g['gruppe']:<8} {g['name'][:38]:<38} {fmt_eur(g['aufwendungen']):>16} {fmt_eur(g['ertraege']):>16}")
+    return "\n".join(lines)
+
+
+def format_konto(data, query_text):
+    sc = data["scope"]
+    year, wt = data["year"], data["wert_typ"]
+    t = data["total"]
+    lines = [
+        f'Anfrage: {query_text}', "",
+        f"Konten mit „{sc['label']}“ — Stadt Suhl {_jahr_label(year, wt, data.get('haushaltsplan_jahr'))}",
+        _hr(), "",
+    ]
+    if not data["gruppen"]:
+        lines.append("  Keine Buchungen zu diesem Begriff gefunden.")
+        return "\n".join(lines)
+    lines += [f"  {'Konto':<9} {'Bezeichnung':<50} {'Betrag':>16}  Art", f"  {'─'*86}"]
+    for g in sorted(data["gruppen"], key=lambda g: -abs((g["ertraege"] or 0) + (g["aufwendungen"] or 0))):
+        if g["ertraege"]:
+            lines.append(f"  {g['gruppe']:<9} {g['name'][:50]:<50} {fmt_eur(g['ertraege']):>16}  Ertrag")
+        if g["aufwendungen"]:
+            lines.append(f"  {g['gruppe']:<9} {g['name'][:50]:<50} {fmt_eur(g['aufwendungen']):>16}  Aufwand")
+    lines += ["", f"  Summe Erträge: {fmt_eur(t['ertraege'])}   Summe Aufwendungen: {fmt_eur(t['aufwendungen'])}"]
+    return "\n".join(lines)
+
+
+def _scope_titel(scope):
+    k = scope["kind"]
+    if k == "gesamt":
+        return "Stadt Suhl gesamt"
+    if k == "tp":
+        return "Teilplan " + ", ".join(scope["tp_nrs"]) + (f" ({scope['label']})" if scope.get("label") else "")
+    if k == "bereich":
+        return f"{scope['label']} (Produkte {', '.join(scope['prefixe'])}xxx)"
+    return f"Konten „{scope['label']}“"
+
+
+def format_zeitreihe(data, query_text):
+    pk = data["punkte"]
+    lines = [f'Anfrage: {query_text}', "", f"Entwicklung — {_scope_titel(data['scope'])}", _hr(), ""]
+    if not pk:
+        lines.append("  Keine Daten für den gewünschten Zeitraum.")
+        return "\n".join(lines)
+    lines += [f"  {'Jahr':<6} {'Aufwendungen':>16} {'Erträge':>16} {'Saldo':>16}   Grundlage", f"  {'─'*80}"]
+    for p in pk:
+        lines.append(f"  {p['jahr']:<6} {fmt_eur(p['aufwendungen']):>16} {fmt_eur(p['ertraege']):>16} "
+                     f"{fmt_eur(p['ertraege'] - p['aufwendungen']):>16}   {p['basis']}")
+    erst, letzt = pk[0], pk[-1]
+    if len(pk) >= 2 and erst["aufwendungen"]:
+        d = letzt["aufwendungen"] - erst["aufwendungen"]
+        pct = d / abs(erst["aufwendungen"]) * 100
+        jahre = letzt["jahr"] - erst["jahr"]
+        cagr = ((letzt["aufwendungen"] / erst["aufwendungen"]) ** (1 / jahre) - 1) * 100 \
+            if jahre and erst["aufwendungen"] > 0 and letzt["aufwendungen"] > 0 else None
+        lines += ["", f"  Aufwendungen {erst['jahr']} → {letzt['jahr']}: {'+' if d >= 0 else ''}{fmt_eur(d)} "
+                      f"({fmt_pct(pct, signed=True)}"
+                      + (f", Ø {fmt_pct(cagr, signed=True)} pro Jahr)" if cagr is not None else ")")]
+    vergleich = [p for p in pk if p["basis"] == "Ist" and p.get("plan_aufwendungen") is not None]
+    if vergleich:
+        lines += ["", "  Zum Vergleich – geplante Aufwendungen in den Ist-Jahren:"]
+        for p in vergleich:
+            diff = p["ist_aufwendungen"] - p["plan_aufwendungen"]
+            lines.append(f"    {p['jahr']}: Plan {fmt_eur(p['plan_aufwendungen'])}, Ist {fmt_eur(p['ist_aufwendungen'])} "
+                         f"({'+' if diff >= 0 else ''}{fmt_eur(diff)})")
+    basen = {p["basis"] for p in pk}
+    if len(basen) > 1:
+        lines += ["", "  Achtung: Die Reihe mischt Ist-Ergebnisse (abgeschlossene Jahre) und Planwerte "
+                      "(laufende/künftige Jahre)."]
+    if data["scope"]["kind"] in ("tp", "bereich"):
+        lines.append("  Werte inkl. interner Leistungsverrechnung.")
+    return "\n".join(lines)
+
+
+def format_vergleich_gesamt(data, query_text):
+    ya, yb = data["year_a"], data["year_b"]
+    a, b = data["a"], data["b"]
+    lines = [
+        f'Anfrage: {query_text}', "",
+        f"Stadt Suhl — {_jahr_label(ya, a['wert_typ'])} vs. {_jahr_label(yb, b['wert_typ'])}",
+        "",
+        f"  {'Posten':<30} {str(ya):>16} {str(yb):>16} {'Veränderung':>26}",
+        f"  {'─'*90}",
+    ]
+    zeilen = [
+        ("Erträge", a["kontenklassen"][4]["summe"], b["kontenklassen"][4]["summe"]),
+        ("Aufwendungen", a["kontenklassen"][5]["summe"], b["kontenklassen"][5]["summe"]),
+        ("Jahresergebnis", a["kontenklassen"][4]["summe"] - a["kontenklassen"][5]["summe"],
+         b["kontenklassen"][4]["summe"] - b["kontenklassen"][5]["summe"]),
+        ("Saldo lfd. Verwaltung", a["finanz"]["lfd_ein"] - a["finanz"]["lfd_aus"],
+         b["finanz"]["lfd_ein"] - b["finanz"]["lfd_aus"]),
+        ("Investitionsauszahlungen", a["finanz"]["inv_aus"], b["finanz"]["inv_aus"]),
+    ]
+    for label, va, vb in zeilen:
+        lines.append(f"  {label:<30} {fmt_eur(va):>16} {fmt_eur(vb):>16} {fmt_diff(va, vb) or '—':>26}")
+    return "\n".join(lines)
+
+
+def format_vergleich_scope(data, query_text):
+    """Vergleich zweier Jahre fuer Teilplan oder Produktbereich."""
+    ya, yb = data["year_a"], data["year_b"]
+    a, b = data["a"], data["b"]
+    lines = [f'Anfrage: {query_text}', "",
+             f"{_scope_titel(a['scope'])} — {_jahr_label(ya, a['wert_typ'])} vs. {_jahr_label(yb, b['wert_typ'])}",
+             _hr()]
+    ga = {g["gruppe"]: g for g in a["gruppen"]}
+    gb = {g["gruppe"]: g for g in b["gruppen"]}
+    kind = a["scope"]["kind"]
+    keys = sorted(set(ga) | set(gb)) if kind == "tp" else ["__total__"]
+    for key in keys:
+        if key == "__total__":
+            ta, tb, titel = a["total"], b["total"], a["scope"]["label"]
+        else:
+            ta = ga.get(key) or {"ertraege": 0, "aufwendungen": 0}
+            tb = gb.get(key) or {"ertraege": 0, "aufwendungen": 0}
+            titel = f"Teilplan {key} — {(ga.get(key) or gb.get(key))['name']}"
+        sa = (ta["ertraege"] or 0) - (ta["aufwendungen"] or 0)
+        sb = (tb["ertraege"] or 0) - (tb["aufwendungen"] or 0)
+        lines += [
+            "", titel,
+            f"  {'Posten':<16} {str(ya):>16} {str(yb):>16} {'Veränderung':>26}",
+            f"  {'─'*78}",
+            f"  {'Erträge':<16} {fmt_eur(ta['ertraege']):>16} {fmt_eur(tb['ertraege']):>16} {fmt_diff(ta['ertraege'], tb['ertraege']) or '—':>26}",
+            f"  {'Aufwendungen':<16} {fmt_eur(ta['aufwendungen']):>16} {fmt_eur(tb['aufwendungen']):>16} {fmt_diff(ta['aufwendungen'], tb['aufwendungen']) or '—':>26}",
+            f"  {'Saldo':<16} {fmt_eur(sa):>16} {fmt_eur(sb):>16} {fmt_diff(sa, sb) or '—':>26}",
+        ]
+    return "\n".join(lines)
+
+
+def format_investitionen(data, query_text):
+    lines = [f'Anfrage: {query_text}', ""]
+    if data["suche"]:
+        lines.append(f"Investitionsmaßnahmen — Suche: {', '.join(data['suche'])} ({data['anzahl']} Treffer)")
+    else:
+        tp = f", Teilplan {'/'.join(data['tp_nrs'])}" if data["tp_nrs"] else ""
+        lines.append(f"Investitionsmaßnahmen im HH-Plan {data['aktuell']}{tp} — {data['anzahl']} Maßnahmen, "
+                     f"größte nach Auszahlung {data['aktuell']}")
+    lines += [_hr(), ""]
+    ms = data["massnahmen"]
+    if not ms:
+        lines.append("  Keine passende Investitionsmaßnahme gefunden.")
+        return "\n".join(lines)
+
+    if data["suche"] and len(ms) <= 3:
+        for m in ms:
+            eig = m["aus_gesamt"] - m["ein_gesamt"]
+            lines += [
+                f"{m['bezeichnung']}  (Inv.-Nr. {m['investitionsnummer']}, TP {m['tp_nr'] or '?'}"
+                f"{', gesperrt' if m['gesperrt'] else ''})",
+                f"  Stand HH-Plan {m['edition']}:",
+                f"    Auszahlung {m['edition']} (Ansatz):        {fmt_eur(m['aus_ansatz']):>18}",
+                f"    Einzahlung {m['edition']} (Ansatz):        {fmt_eur(m['ein_ansatz']):>18}",
+                f"      davon Fördermittel (Konten 681):  {fmt_eur(m['foerderung_ansatz']):>18}",
+                f"    Gesamtkosten über die Laufzeit:     {fmt_eur(m['aus_gesamt']):>18}",
+                f"    Fördermittel über die Laufzeit:     {fmt_eur(m['foerderung_gesamt']):>18}",
+                f"    Eigenanteil über die Laufzeit:      {fmt_eur(eig):>18}"
+                + (f"  ({fmt_pct(eig / m['aus_gesamt'] * 100)} der Gesamtkosten)" if m["aus_gesamt"] else ""),
+            ]
+            if len(m["verlauf"]) > 1:
+                lines.append("  Gesamtkosten in den einzelnen HH-Plänen (Kostenentwicklung):")
+                for v in m["verlauf"]:
+                    lines.append(f"    HH-Plan {v['edition']}: {fmt_eur(v['aus_gesamt'])}")
+            if m["erlaeuterung"]:
+                erl = " ".join(m["erlaeuterung"].split())
+                lines.append(f"  Erläuterung: {erl[:400]}{'…' if len(erl) > 400 else ''}")
+            lines.append("")
+        lines.append("Gesamtkosten = bisher bereitgestellt + Planungszeitraum (lt. Investitionsplan).")
+        return "\n".join(lines)
+
+    s = data["summe"]
+    lines += [
+        f"  Summe Auszahlungen {data['aktuell']}: {fmt_eur(s['aus_ansatz'])}, "
+        f"Einzahlungen {fmt_eur(s['ein_ansatz'])}, davon Fördermittel {fmt_eur(s['foerderung_ansatz'])}",
+        "",
+        f"  {'Maßnahme':<52} {'TP':>3} {'Auszahlung':>15} {'Förderung':>15} {'Eigenanteil':>15}",
+        f"  {'─'*104}",
+    ]
+    for m in ms:
+        name = m["bezeichnung"] if len(m["bezeichnung"]) <= 51 else m["bezeichnung"][:50] + "…"
+        lines.append(f"  {name:<52} {m['tp_nr'] or '?':>3} {fmt_eur(m['aus_ansatz']):>15} "
+                     f"{fmt_eur(m['foerderung_ansatz']):>15} {fmt_eur(m['aus_ansatz'] - m['ein_ansatz']):>15}")
+    if data["anzahl"] > len(ms):
+        lines.append(f"  ... und {data['anzahl'] - len(ms)} weitere Maßnahmen")
+    lines += ["", "Werte = Ansatz des aktuellen Haushaltsjahres. Für eine einzelne Maßnahme nach ihrem Namen fragen "
+                  "(z. B. „Fördermittel Ottilienbad“)."]
+    return "\n".join(lines)
+
+
+def format_schulden(rows, query_text):
+    lines = [f'Anfrage: {query_text}', "", "Schuldenstand Stadt Suhl (Kredite, Kernhaushalt)", _hr(), "",
+             f"  {'Jahr':<6} {'Schuldenstand':>16} {'pro Einwohner':>15}", f"  {'─'*42}"]
+    for r in rows:
+        prog = "  (Prognose)" if r["ist_prognose"] else ""
+        # (keine verschachtelten gleichen Quotes in f-Strings — Server-Python < 3.12)
+        pk = (_de(format(r["prokopf_eur"], ",.0f")) + " €") if r["prokopf_eur"] is not None else "—"
+        lines.append(f"  {r['jahr']:<6} {fmt_teur(r['schuldenstand_teur']):>16} {pk:>15}{prog}")
+    if len(rows) >= 2:
+        a, b = rows[0], rows[-1]
+        lines += ["", f"  Abbau {a['jahr']}–{b['jahr']}: {fmt_teur(a['schuldenstand_teur'] - b['schuldenstand_teur'])} "
+                      f"({fmt_pct((b['schuldenstand_teur'] - a['schuldenstand_teur']) / a['schuldenstand_teur'] * 100, signed=True)})"]
+    lines.append("  Quelle: HH-Plan 2025, Übersicht Schuldenentwicklung. Keine Neuverschuldung seit 2013.")
+    return "\n".join(lines)
+
+
+def format_unbekannt(begriffe, query_text):
+    b = ", ".join(f"„{x}“" for x in begriffe)
+    return (f"Anfrage: {query_text}\n\n"
+            f"Zu {b} habe ich in den Haushaltsdaten der Stadt Suhl nichts Passendes gefunden.\n"
+            "Ich kann Teilpläne (z. B. Soziales, Kultur, Schulen), Produktbereiche (z. B. Feuerwehr, Kitas, "
+            "Bibliothek, ÖPNV), einzelne Konten (z. B. Grundsteuer, Gewerbesteuer), Investitionsmaßnahmen, "
+            "Schulden, Personal, HSK, Beteiligungen und die Bilanz abfragen.\n"
+            "Tipp: 'hilfe' zeigt Beispielfragen.")
 
 
 def format_topn(data, query_text):
@@ -949,71 +1688,6 @@ def format_topn(data, query_text):
         if item.get("rechtsgrundlage"):
             rg = item["rechtsgrundlage"][:120] + ("…" if len(item["rechtsgrundlage"]) > 120 else "")
             lines.append(f"       Rechtsgrundlage: {rg}")
-
-    return "\n".join(lines)
-
-
-def format_vergleich_gesamt(data, query_text):
-    ya = data["year_a"]
-    yb = data["year_b"]
-    a_kks = data["a"]["kontenklassen"]
-    b_kks = data["b"]["kontenklassen"]
-    wta = data["a"]["wert_typ"]
-    wtb = data["b"]["wert_typ"]
-
-    lines = [
-        f'Anfrage: {query_text}', "",
-        f"Stadt Suhl — Jahresvergleich {ya} vs. {yb}",
-        f"({'─' * 12} {_wt_label(wta)} vs. {_wt_label(wtb)} {'─' * 12})",
-        "",
-        f"  {'Posten':<22} {str(ya):>16} {str(yb):>16} {'Veraenderung':>22}",
-        f"  {'─'*80}",
-    ]
-
-    for kk_nr, label in ((4, "Ertraege (KK4)"), (5, "Aufwendungen (KK5)"),
-                          (6, "Einzahlungen (KK6)"), (7, "Auszahlungen (KK7)")):
-        va = a_kks.get(kk_nr, {}).get("summe", 0)
-        vb = b_kks.get(kk_nr, {}).get("summe", 0)
-        diff = fmt_diff(va, vb) if va else "—"
-        lines.append(f"  {label:<22} {fmt_eur(va):>16} {fmt_eur(vb):>16} {diff:>22}")
-
-    saldo_a = a_kks.get(4, {}).get("summe", 0) - a_kks.get(5, {}).get("summe", 0)
-    saldo_b = b_kks.get(4, {}).get("summe", 0) - b_kks.get(5, {}).get("summe", 0)
-    lines.append(f"  {'─'*80}")
-    lines.append(f"  {'Jahresergebnis':<22} {fmt_eur(saldo_a):>16} {fmt_eur(saldo_b):>16} {fmt_diff(saldo_a, saldo_b):>22}")
-
-    return "\n".join(lines)
-
-
-def format_vergleich_tp(data, query_text):
-    ya = data["year_a"]
-    yb = data["year_b"]
-    a_tps = data["a"]["teilplaene"]
-    b_tps = data["b"]["teilplaene"]
-
-    lines = [f'Anfrage: {query_text}', "", _hr()]
-
-    all_tp_nrs = sorted(set(list(a_tps.keys()) + list(b_tps.keys())))
-    for tp_nr in all_tp_nrs:
-        tp_name = (a_tps.get(tp_nr) or b_tps.get(tp_nr) or {}).get("tp_name", f"TP {tp_nr}")
-        a_kks = (a_tps.get(tp_nr) or {}).get("kontenklassen", {})
-        b_kks = (b_tps.get(tp_nr) or {}).get("kontenklassen", {})
-
-        lines += [
-            f"Teilplan {tp_nr} — {tp_name}",
-            f"  {'Posten':<22} {str(ya):>14} {str(yb):>14} {'Veraenderung':>20}",
-            f"  {'─'*74}",
-        ]
-        for kk_nr, label in ((4, "Ertraege (KK4)"), (5, "Aufwendungen (KK5)")):
-            va = a_kks.get(kk_nr, {}).get("summe", 0)
-            vb = b_kks.get(kk_nr, {}).get("summe", 0)
-            diff = fmt_diff(va, vb) if va else "—"
-            lines.append(f"  {label:<22} {fmt_eur(va):>14} {fmt_eur(vb):>14} {diff:>20}")
-        saldo_a = a_kks.get(4, {}).get("summe", 0) - a_kks.get(5, {}).get("summe", 0)
-        saldo_b = b_kks.get(4, {}).get("summe", 0) - b_kks.get(5, {}).get("summe", 0)
-        lines.append(f"  {'─'*74}")
-        lines.append(f"  {'Saldo':<22} {fmt_eur(saldo_a):>14} {fmt_eur(saldo_b):>14} {fmt_diff(saldo_a, saldo_b):>20}")
-        lines.append("")
 
     return "\n".join(lines)
 
@@ -1058,8 +1732,8 @@ def format_stellenplan(data, query_text):
     year = data["year"]
     wt   = data["wert_typ"]
     g, b, t = data["gesamt"], data["beamte"], data["tarif"]
-    pct_b = f"{b/g*100:.1f}%" if g else "—"
-    pct_t = f"{t/g*100:.1f}%" if g else "—"
+    pct_b = fmt_pct(b / g * 100) if g else "—"
+    pct_t = fmt_pct(t / g * 100) if g else "—"
 
     lines = [
         f"Anfrage: {query_text}", "",
@@ -1252,16 +1926,16 @@ def format_personalausgaben_vergleich(data_a, data_b, query_text):
 
     lines = [
         f"Anfrage: {query_text}", "",
-        f"Personalausgaben Stadt Suhl — {ya} vs. {yb}",
+        f"Personalausgaben Stadt Suhl — {ya} ({_wt_label(data_a['wert_typ'])}) vs. {yb} ({_wt_label(data_b['wert_typ'])})",
         _hr(), "",
-        f"  {'Kennzahl':<32} {str(ya):>16} {str(yb):>16} {'Veraenderung':>20}",
+        f"  {'Kennzahl':<32} {str(ya):>16} {str(yb):>16} {'Veränderung':>20}",
         f"  {'─'*88}",
         f"  {'Gesamt Personalaufwand':<32} {fmt_eur(data_a['gesamt']):>16} "
         f"{fmt_eur(data_b['gesamt']):>16} {fmt_diff(data_a['gesamt'], data_b['gesamt']):>20}",
     ]
     ga_by = {g["code"]: g for g in data_a["by_gruppe"]}
     gb_by = {g["code"]: g for g in data_b["by_gruppe"]}
-    lines += ["", f"  {'Kontengruppe':<32} {str(ya):>16} {str(yb):>16} {'Veraenderung':>20}", f"  {'─'*88}"]
+    lines += ["", f"  {'Kontengruppe':<32} {str(ya):>16} {str(yb):>16} {'Veränderung':>20}", f"  {'─'*88}"]
     for code, label in PERSONAL_GRUPPEN_LABELS.items():
         va = ga_by.get(code, {}).get("betrag", 0)
         vb = gb_by.get(code, {}).get("betrag", 0)
@@ -1290,9 +1964,9 @@ def format_beteiligungen(data, query_text):
             f"  {'─'*66}",
         ]
         for j in data["jahre"]:
-            umsatz = f"{j['umsatz_teur']:.0f} T€" if j["umsatz_teur"] is not None else "—"
-            erg = f"{j['jahresergebnis_teur']:.0f} T€" if j["jahresergebnis_teur"] is not None else "—"
-            nach_eav = f"{j['jahresergebnis_nach_eav_teur']:.0f} T€" if j["jahresergebnis_nach_eav_teur"] is not None else "—"
+            umsatz = fmt_teur(j['umsatz_teur'])
+            erg = fmt_teur(j['jahresergebnis_teur'])
+            nach_eav = fmt_teur(j['jahresergebnis_nach_eav_teur'])
             ma = str(j["mitarbeiter"]) if j["mitarbeiter"] is not None else "—"
             lines.append(f"  {j['jahr']:<6} {umsatz:>14} {erg:>16} {nach_eav:>14} {ma:>12}")
         return "\n".join(lines)
@@ -1315,8 +1989,8 @@ def format_beteiligungen(data, query_text):
     ]
     for f in firmen:
         name = f["name"] if len(f["name"]) <= 37 else f["name"][:36] + "…"
-        umsatz = f"{f['umsatz_teur']:.0f} T€" if f["umsatz_teur"] is not None else "—"
-        erg = f"{f['jahresergebnis_teur']:.0f} T€" if f["jahresergebnis_teur"] is not None else "—"
+        umsatz = fmt_teur(f['umsatz_teur'])
+        erg = fmt_teur(f['jahresergebnis_teur'])
         lines.append(f"  {name:<38} {f['jahr']:>6} {umsatz:>12} {erg:>16}")
 
     gewinner = [f for f in firmen if (f["jahresergebnis_teur"] or 0) > 0]
@@ -1392,80 +2066,88 @@ def format_verfuegbare_jahre(con, query_text):
 def format_hilfe(query_text):
     return """Anfrage: {q}
 
-Ich kann den Haushaltsplan der Stadt Suhl beantworten.
+Ich beantworte Fragen zum Haushalt der Stadt Suhl (Daten 2021–2029:
+Ist-Ergebnisse 2021–2024, Planansätze 2023–2026, Finanzplanung 2027–2029).
 
-Beispiel-Abfragen:
-  "Gesamthaushalt 2025"
-  "Aufwendungen fuer Soziales 2025"
-  "Top 5 Ausgaben 2025"
-  "Kultur und Sport 2024"
-  "Soziales 2023 vs 2025"   (Jahresvergleich)
-  "Welche Ausgaben sind Pflichtaufgaben?"
-  "Freiwillige Leistungen 2025"
-  "Welche Jahre sind verfuegbar?"
+Gesamthaushalt:
+  "Gesamthaushalt 2026"  /  "Jahresergebnis 2025"  /  "Haushalt 2024 vs 2026"
 
-Verfuegbare Teilplaene (Stichworte):
-  verwaltung, kultur, tourismus, sport, personal, strasse, verkehr,
-  ordnung, sicherheit, feuerwehr, umwelt, sozial, gesundheit,
-  schule, kinder, jugend, kita, famili, einrichtung
+Teilpläne (Stichworte: verwaltung, kultur, sport, personal, finanzverwaltung,
+strasse, ordnung, umwelt, sozial, gesundheit, schule, kinder, jugend):
+  "Was kostet Soziales 2026?"
+  "Soziales 2022 vs 2026"
 
-Verfuegbare Jahre: 2021-2028 (IST 2021-2023, Plan 2023-2025, FP 2026-2028)
+Entwicklung über mehrere Jahre:
+  "Entwicklung der Sozialkosten der letzten 4 Jahre"
+  "Wie haben sich die Kita-Kosten seit 2022 entwickelt?"
+  "Grundsteuer Entwicklung"
 
-Stellenplan (Personalstellen / Headcount):
-  "Wie viele Planstellen hat Suhl 2025?"
-  "Wie viele Beamte gibt es 2025?"
-  "Stellenplan 2024 vs 2025"
-  "Wie viele Stellen hat die Feuerwehr?"
-  "Besoldungsgruppen Beamte 2025"
+Produktbereiche (nach kommunalem Produktrahmen):
+  Feuerwehr, Rettungsdienst, Kitas, Jugendarbeit, Hilfen zur Erziehung,
+  Sozialhilfe/Grundsicherung, Kosten der Unterkunft, Asyl, Grund-/Förder-/
+  Berufsschulen, Gymnasien, Schülerbeförderung, Museum, Musikschule, VHS,
+  Bibliothek, Tierpark, Bäder/Sportstätten, Sportförderung, Tourismus, ÖPNV,
+  Straßenreinigung, Grünanlagen, Friedhof, Abfall, Klimaschutz
+  "Was kostet die Feuerwehr 2026?"  /  "Ausgaben Kitas 2025"
 
-Haushaltssicherungskonzept (HSK):
-  "HSK Übersicht"
-  "Wie viel hat Suhl durch das HSK gespart?"
-  "Welche HSK-Maßnahmen gibt es fuer Soziales?"
-  "HSK Massnahmen aktiv"
-  "HSK Massnahmen Aufwand"
-  "HSK Massnahmen Kultur"
+Einzelne Konten:
+  "Grundsteuer 2026"  /  "Gewerbesteuer 2024 vs 2026"  /  "Schlüsselzuweisungen"
 
-Personalausgaben (Personalkosten in €, nicht Stellenanzahl):
-  "Finde alle Personalausgaben 2025"
-  "Personalkosten 2023 vs 2025"
-  "Wie hoch ist die Personalquote 2025?"
-  "Dienstbezüge im Sozialdezernat 2025"
+Investitionen (Investitionsplan, Eigenanteil vs. Fördermittel):
+  "Welche Investitionen sind 2026 geplant?"
+  "Fördermittel für das Ottilienbad"  /  "Investitionen Schulen"
 
-Beteiligungen (städtische Gesellschaften):
-  "Welche Gewinne erwirtschaften die Beteiligungen?"
-  "Beteiligungen Übersicht 2024"
-  "Wie hat sich die GEWO entwickelt?"
-  "Jahresergebnis SWSZ"
+Schulden:
+  "Wie hat sich der Schuldenstand entwickelt?"
 
-Bilanz (nur 2020/2021 verfügbar):
-  "Gibt es Rückstellungen?"
-  "Wie hoch sind die Verbindlichkeiten?"
-  "Bilanzübersicht 2021"
-  "Eigenkapital der Stadt"
+Weitere: Top-N ("Top 5 Ausgaben 2026"), Pflicht/freiwillig ("Freiwillige
+Leistungen 2026"), Stellenplan ("Wie viele Stellen hat TP 09?"), Personal-
+ausgaben ("Personalkosten 2023 vs 2025"), HSK ("HSK Übersicht"),
+Beteiligungen ("Wie hat sich die GEWO entwickelt?"), Bilanz 2020/2021
+("Gibt es Rückstellungen?").
 """.format(q=query_text)
 
 
 # ── Haupt-Dispatcher ──────────────────────────────────────────────────────────
 
+FP_WARNUNG = ("\nACHTUNG: Finanzplanungswerte (Jahre nach dem aktuellen Haushaltsjahr) sind in den "
+              "Quelldaten auf Teilplan-/Produktebene unzuverlässig (bei der PDF-Extraktion teils "
+              "zwischen Produkten verschoben). Nur die Gesamtsummen sind belastbar.")
+
+
+def _ergebnis(typ, text, data=None):
+    if isinstance(data, dict):
+        sc = data.get("scope") or (data.get("a") or {}).get("scope")
+        wts = {data.get("wert_typ"), (data.get("a") or {}).get("wert_typ"), (data.get("b") or {}).get("wert_typ")}
+        wts |= {p.get("plan_typ") for p in data.get("punkte", []) if p.get("basis") == "Finanzplanung"}
+        if sc and sc.get("kind") != "gesamt" and "FINANZPLANUNG" in wts:
+            text += "\n" + FP_WARNUNG
+    r = {"type": typ, "text": text}
+    if data is not None:
+        r["data"] = data
+    return r, None
+
+
 def dispatch(query_text, json_mode, con):
     t = query_text.lower().strip()
 
-    # Hilfe
-    if any(w in t for w in ("hilfe", "help", "was kannst", "was kann")):
-        return {"type": "hilfe", "text": format_hilfe(query_text)}, None
+    # Hilfe — nur als eigenstaendige Anfrage ("Hilfen zur Erziehung" ist KEINE Hilfe-Anfrage)
+    if tokens(t) in (["hilfe"], ["help"]) or any(w in t for w in (
+            "was kannst du", "was kann der skill", "was kann ich fragen", "welche fragen")):
+        return _ergebnis("hilfe", format_hilfe(query_text))
 
     # Verfuegbare Jahre
-    if any(w in t for w in ("verfuegbar", "welche jahre", "welche daten", "datenstand")):
-        text = format_verfuegbare_jahre(con, query_text)
-        return {"type": "jahre", "text": text}, None
+    if any(w in t for w in ("verfuegbar", "verfügbar", "welche jahre", "welche daten", "datenstand")):
+        return _ergebnis("jahre", format_verfuegbare_jahre(con, query_text))
 
     years = detect_years(query_text)
     tp_nrs = detect_teilplaene(query_text)
     topn = detect_topn(query_text)
-    is_comparison = detect_comparison(query_text)
+    zr = detect_zeitreihe(query_text)
+    is_comparison = detect_comparison(query_text) and zr is None
     sk_code = detect_sk(query_text)
     kk = detect_kk(query_text)
+    default_year = get_default_year(con)
 
     # HSK — Haushaltssicherungskonzept
     if detect_hsk(query_text) and has_hsk_tables(con):
@@ -1499,108 +2181,168 @@ def dispatch(query_text, json_mode, con):
             data = query_hsk_uebersicht(con)
             text = format_hsk_uebersicht(data, query_text)
 
-        return {"type": "hsk", "text": text}, None
+        return _ergebnis("hsk", text)
 
     # Stellenplan (Headcount) — VOR Jahresvergleich, damit "Stellenplan 2024 vs 2025"
     # nicht in den allgemeinen Finanz-Vergleich fällt
     if detect_stellenplan(query_text) and has_stellenplan_tables(con):
-        if is_comparison and len(years) >= 2:
+        if (is_comparison or zr is not None) and len(years) >= 2:
             ya, yb = years[0], years[-1]
             data_a = query_stellenplan(con, ya, "PLAN_ANSATZ", tp_nrs or None)
             data_b = query_stellenplan(con, yb, "PLAN_ANSATZ", tp_nrs or None)
             text = format_stellenplan_vergleich(data_a, data_b, query_text)
-            return {"type": "stellenplan_vergleich", "text": text,
-                    "data": {"a": data_a, "b": data_b}}, None
-        else:
-            sp_year = years[0] if years else 2025
-            sp_wt = "IST" if "ist" in query_text.lower() and sp_year == 2024 else "PLAN_ANSATZ"
-            data = query_stellenplan(con, sp_year, sp_wt, tp_nrs or None)
-            if data["gesamt"] == 0:
-                avail = get_stellenplan_years(con)
-                text = (f"Fuer {sp_year} ({sp_wt}) liegen keine Stellenplan-Daten vor.\n"
-                        f"Verfuegbare Jahre im Stellenplan: {', '.join(str(y) for y in avail)}")
-                return {"type": "stellenplan_leer", "text": text}, None
-            text = format_stellenplan(data, query_text)
-            return {"type": "stellenplan", "data": data, "text": text}, None
+            return _ergebnis("stellenplan_vergleich", text, {"a": data_a, "b": data_b})
+        sp_year = years[0] if years else 2025
+        sp_wt = "IST" if wants_ist(query_text) and sp_year == 2024 else "PLAN_ANSATZ"
+        data = query_stellenplan(con, sp_year, sp_wt, tp_nrs or None)
+        if data["gesamt"] == 0:
+            avail = get_stellenplan_years(con)
+            text = (f"Fuer {sp_year} ({sp_wt}) liegen keine Stellenplan-Daten vor.\n"
+                    f"Verfuegbare Jahre im Stellenplan: {', '.join(str(y) for y in avail)}")
+            return _ergebnis("stellenplan_leer", text)
+        return _ergebnis("stellenplan", format_stellenplan(data, query_text), data)
 
     # Personalausgaben (Personalkosten in €) — eigener Branch VOR dem generischen
-    # Teilplan-Fallback, damit "Personalausgaben 2025" nicht in den generischen
-    # Teilplan-Pfad laeuft. Zusaetzlich: TP-Erkennung fuer diesen Branch auf dem
-    # von PERSONALAUSGABEN_KEYWORDS bereinigten Text, da "personal" sonst als
-    # Teilstring von "personalausgaben"/"personalkosten" faelschlich TP03
-    # (Personal/Zentrale Dienste) triggert (der globale tp_nrs waere hier falsch)
+    # Teilplan-Fallback. TP-Erkennung auf bereinigtem Text, da "personal" sonst als
+    # Teilstring von "personalausgaben" faelschlich TP03 triggert.
     if detect_personalausgaben(query_text):
         t_clean = t
         for kw in PERSONALAUSGABEN_KEYWORDS:
             t_clean = t_clean.replace(kw, " ")
-        pa_tp_nrs = detect_teilplaene(t_clean)
+        pa_tp_nrs = detect_teilplaene(t_clean) or None
 
+        if zr is not None:
+            jahre = zeitreihe_jahre(con, zr, years, default_year)
+            reihe = []
+            for y in jahre:
+                wt = "IST_ERGEBNIS" if "IST_ERGEBNIS" in get_wert_typen(con, y) else get_plan_typ(con, y)
+                d = query_personalausgaben(con, y, wert_typ=wt, tp_nrs=pa_tp_nrs)
+                reihe.append({"jahr": y, "wert_typ": wt, "gesamt": d["gesamt"],
+                              "quote": d["personalquote_pct"]})
+            lines = [f"Anfrage: {query_text}", "",
+                     "Personalaufwand Stadt Suhl — Entwicklung"
+                     + (f" (Teilplan {'/'.join(pa_tp_nrs)})" if pa_tp_nrs else ""), _hr(), "",
+                     f"  {'Jahr':<6} {'Personalaufwand':>18} {'Personalquote':>14}   Grundlage", f"  {'─'*56}"]
+            for r in reihe:
+                lines.append(f"  {r['jahr']:<6} {fmt_eur(r['gesamt']):>18} {fmt_pct(r['quote']):>14}   {_wt_label(r['wert_typ'])}")
+            return _ergebnis("personalausgaben_zeitreihe", "\n".join(lines), reihe)
         if is_comparison and len(years) >= 2:
             ya, yb = years[0], years[-1]
-            data_a = query_personalausgaben(con, ya, tp_nrs=pa_tp_nrs or None)
-            data_b = query_personalausgaben(con, yb, tp_nrs=pa_tp_nrs or None)
+            data_a = query_personalausgaben(con, ya, tp_nrs=pa_tp_nrs)
+            data_b = query_personalausgaben(con, yb, tp_nrs=pa_tp_nrs)
             text = format_personalausgaben_vergleich(data_a, data_b, query_text)
-            return {"type": "personalausgaben_vergleich", "text": text,
-                    "data": {"a": data_a, "b": data_b}}, None
-        else:
-            pa_year = years[0] if years else get_default_year(con)
-            data = query_personalausgaben(con, pa_year, tp_nrs=pa_tp_nrs or None)
-            text = format_personalausgaben(data, query_text)
-            return {"type": "personalausgaben", "data": data, "text": text}, None
+            return _ergebnis("personalausgaben_vergleich", text, {"a": data_a, "b": data_b})
+        pa_year = years[0] if years else default_year
+        data = query_personalausgaben(con, pa_year, tp_nrs=pa_tp_nrs)
+        return _ergebnis("personalausgaben", format_personalausgaben(data, query_text), data)
 
     # Beteiligungen (staedtische Gesellschaften)
     bet_match, bet_kuerzel = detect_beteiligungen(query_text, con)
     if bet_match and has_beteiligungen_tables(con):
         bet_year = years[0] if (years and not bet_kuerzel) else None
         data = query_beteiligungen(con, bet_year, bet_kuerzel)
-        text = format_beteiligungen(data, query_text)
-        return {"type": "beteiligungen", "data": data, "text": text}, None
+        return _ergebnis("beteiligungen", format_beteiligungen(data, query_text), data)
+
+    # Schulden (vor Bilanz: "Verbindlichkeiten" bleibt Bilanz, "Schulden" hierher)
+    if detect_schulden(query_text):
+        rows = query_schulden(con)
+        if rows:
+            if years:
+                rows = [r for r in rows if years[0] <= r["jahr"] <= max(years[-1], years[0])] or rows
+            return _ergebnis("schulden", format_schulden(rows, query_text), rows)
 
     # Bilanz / Rueckstellungen
     bilanz_match, bilanz_suchbegriff = detect_bilanz(query_text)
     if bilanz_match and has_bilanz_tables(con):
         bil_year = years[0] if years else None
         data = query_bilanz_position(con, bilanz_suchbegriff, bil_year)
-        text = format_bilanz_position(data, query_text)
-        return {"type": "bilanz", "data": data, "text": text}, None
+        return _ergebnis("bilanz", format_bilanz_position(data, query_text), data)
 
-    # Jahresvergleich (Finanz)
-    if is_comparison and len(years) >= 2:
-        year_a, year_b = years[0], years[-1]
-        if tp_nrs:
-            data = query_vergleich_tp(con, tp_nrs, year_a, year_b)
-            text = format_vergleich_tp(data, query_text)
+    # Investitionen (Investitionsplan) — per Stichwort oder Massnahmen-Name
+    unbekannt = unbekannte_begriffe(query_text)
+    such = [w for w in unbekannt if not any(w.startswith(kw) for kw in INVESTITION_KEYWORDS)]
+    if detect_investition(query_text):
+        data = query_investitionen(con, such or None, tp_nrs or None)
+        if data is not None:
+            if such and not data["massnahmen"]:
+                data = query_investitionen(con, None, tp_nrs or None)  # Suchwort unpassend -> Liste
+            return _ergebnis("investitionen", format_investitionen(data, query_text), data)
+
+    # ── Scope bestimmen: Produktbereich > Konto > Teilplan > Gesamt ──────────
+    bereiche = detect_bereich(query_text)
+    konto = detect_konto(query_text)
+    if bereiche:
+        prefixe = tuple(p for pre, _ in bereiche for p in pre)
+        scope = {"kind": "bereich", "prefixe": prefixe, "label": " + ".join(b for _, b in bereiche)}
+    elif konto:
+        scope = {"kind": "konto", "like": konto[1], "label": konto[0]}
+    elif tp_nrs:
+        names = [r[0] for r in con.execute(
+            f"SELECT bezeichnung FROM teilplaene WHERE nummer IN ({','.join('?' * len(tp_nrs))}) ORDER BY nummer",
+            tp_nrs)]
+        scope = {"kind": "tp", "tp_nrs": tp_nrs, "label": " / ".join(names)}
+    else:
+        scope = {"kind": "gesamt"}
+
+    # Kein erkannter Bereich, aber unbekannte Inhaltswoerter -> erst Investitions-
+    # Massnahmen und Kontonamen durchsuchen, sonst ehrlich "nicht gefunden".
+    if scope["kind"] == "gesamt" and not sk_code and not topn and unbekannt:
+        inv = query_investitionen(con, unbekannt, None)
+        if inv and inv["massnahmen"]:
+            return _ergebnis("investitionen", format_investitionen(inv, query_text), inv)
+        for wort in unbekannt:
+            if len(wort) < 6:
+                continue
+            probe = {"kind": "konto", "like": f"%{wort}%", "label": wort}
+            d = query_scope(con, probe, default_year)
+            if d["gruppen"] and len(d["gruppen"]) <= 40:
+                scope = probe
+                break
         else:
-            data = query_vergleich_gesamt(con, year_a, year_b)
-            text = format_vergleich_gesamt(data, query_text)
-        return {"type": "vergleich", "data": data, "text": text}, None
+            return _ergebnis("unbekannt", format_unbekannt(unbekannt, query_text), {"begriffe": unbekannt})
 
-    # Jahr bestimmen
-    year = years[0] if years else get_default_year(con)
+    # Zeitreihe
+    if zr is not None:
+        jahre = zeitreihe_jahre(con, zr, years, default_year)
+        data = query_zeitreihe(con, scope, jahre)
+        return _ergebnis("zeitreihe", format_zeitreihe(data, query_text), data)
+
+    # Jahresvergleich
+    if is_comparison and len(years) >= 2:
+        ya, yb = years[0], years[-1]
+        if scope["kind"] == "gesamt":
+            data = {"year_a": ya, "year_b": yb,
+                    "a": query_jahressumme(con, ya), "b": query_jahressumme(con, yb)}
+            return _ergebnis("vergleich", format_vergleich_gesamt(data, query_text), data)
+        data = {"year_a": ya, "year_b": yb,
+                "a": query_scope(con, scope, ya), "b": query_scope(con, scope, yb)}
+        return _ergebnis("vergleich", format_vergleich_scope(data, query_text), data)
+
+    year = years[0] if years else default_year
+    ist_wt = "IST_ERGEBNIS" if wants_ist(query_text) and "IST_ERGEBNIS" in get_wert_typen(con, year) else None
 
     # Steuerungskategorie
     if sk_code:
-        data = query_steuerung(con, sk_code, year)
-        text = format_steuerung(data, query_text)
-        return {"type": "steuerung", "data": data, "text": text}, None
+        data = query_steuerung(con, sk_code, year, ist_wt)
+        return _ergebnis("steuerung", format_steuerung(data, query_text), data)
 
     # Top-N
     if topn:
-        kk_use = kk if kk else 5
-        data = query_topn(con, topn, year, kk_use)
-        text = format_topn(data, query_text)
-        return {"type": "topn", "data": data, "text": text}, None
+        data = query_topn(con, topn, year, kk if kk else 5, ist_wt)
+        return _ergebnis("topn", format_topn(data, query_text), data)
 
-    # Teilplan-Abfrage
-    if tp_nrs:
-        data = query_teilplan(con, tp_nrs, year)
-        text = format_teilplan(data, query_text)
-        return {"type": "teilplan", "data": data, "text": text}, None
+    if scope["kind"] == "bereich":
+        data = query_scope(con, scope, year, ist_wt)
+        return _ergebnis("bereich", format_bereich(data, query_text), data)
+    if scope["kind"] == "konto":
+        data = query_scope(con, scope, year, ist_wt)
+        return _ergebnis("konto", format_konto(data, query_text), data)
+    if scope["kind"] == "tp":
+        data = query_scope(con, scope, year, ist_wt)
+        return _ergebnis("teilplan", format_teilplan(data, query_text), data)
 
-    # Jahressumme (Fallback)
-    data = query_jahressumme(con, year)
-    text = format_jahressumme(data, query_text)
-    return {"type": "jahressumme", "data": data, "text": text}, None
+    data = query_jahressumme(con, year, ist_wt)
+    return _ergebnis("jahressumme", format_jahressumme(data, query_text), data)
 
 
 # ── Einstiegspunkt ────────────────────────────────────────────────────────────

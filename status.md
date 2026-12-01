@@ -4,11 +4,17 @@
 ## Meta
 id: haushalt-suhl
 status: dev
-lastUpdate: 2026-11-11
+lastUpdate: 2026-12-01
 monthlyRevenue: 0
 monthlyRunningCost: 0
 
 ## Nächste Aktionen
+- [x] Orsi-Skill `budget_query.py` repariert und erweitert (2026-12-01, lokal getestet, noch NICHT deployed): Zeitreihen („Entwicklung der letzten 4 Jahre“), Aufgabenbereiche nach Produktrahmen (Feuerwehr, Kitas, HzE, KdU, Bibliothek, ÖPNV …), einzelne Konten (Grundsteuer, Gewerbesteuer, Schlüsselzuweisungen …), Investitionsmaßnahmen (Förderung/Eigenanteil/Kostenentwicklung), Schuldenstand; deutsches Zahlenformat (vorher „35.281 Mio. €“); ehrliches „nichts gefunden“ statt stillem Gesamtüberblick; HH-Plan 2026 als Ground Truth. Bugfixes: Finanzplanungsjahre wurden über mehrere HH-Pläne aufsummiert (2027 ≈ dreifach); Finanzhaushalt je Teilplan war falsch beschriftet (nur Investitionskonten); Fehlrouting „Suhler …“/„städtische …“ → Beteiligungen, „darstellen“ → Stellenplan, „Hilfen zur Erziehung“ → Hilfe-Seite
+- [ ] Skill + SKILL.md + Orsi-Memory + aktuelle DB (Server-DB hat noch Stand 2026-08-05, ohne HH-Plan 2026/Investitionsplan) auf Elestio deployen
+- [ ] **Root Cause KK5-Abweichung 2025 gefunden:** Die ETL des HH-Plans 2025 (`pipeline.py`) hat in der Plan-Spalte auf Produktebene vertauschte Werte (z. B. 365500: 12,37 Mio. € statt 0,2 Mio. €). Der Ansatz 2025 aus dem HH-Plan 2026 (`ANSATZ_VORJAHR`) trifft die Satzung (KK4 exakt, KK5 −8.970 €). Der Skill nutzt ihn bereits; **Dashboard (generate_json.py) nutzt noch die fehlerhaften `PLAN_ANSATZ`-2025-Werte** (betrifft u. a. Jahresvergleich/Zeitreihe 2025, Personalquote 2025 24,2 % statt 25,2 %)
+- [ ] FINANZPLANUNG-Werte sind auf Produktebene in allen Jahrgängen unzuverlässig (z. B. 365500 Plan 0,2 Mio. €, Finanzplanung 9–12 Mio. €); nur Gesamtsummen plausibel — Ursache in den Pipelines prüfen
+- [ ] `PRODUKT_NAMEN` in generate_json.py teils falsch geraten (z. B. 547000 = ÖPNV, dort „Kassen- & Finanzverwaltung“; 123xxx = Verkehrsangelegenheiten, dort „Feuerwehr“) — gegen Produktrahmen/PDF prüfen
+- [ ] Öffentlicher Chat-Zugang über Chatbase (Custom Action oder MCP auf eigenen, schreibgeschützten Abfragedienst) — Entscheidung offen
 - [x] Investitionsplan-Drilldown: 9. Tab "Investitionen" — Projekt-Ebene Eigenanteil vs.
       Fördermittel + Kostenentwicklungs-Ranking (Jahres-Prognose-Drift 2023–2026), auf
       Stadtrats-Anfrage. Committet + gepusht (445e070, 23525eb). Umfassender Validitäts-Pruflauf

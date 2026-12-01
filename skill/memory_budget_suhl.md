@@ -8,14 +8,19 @@
 
 Skill fuer den offiziellen Haushaltsplan der Stadt Suhl (Thueringen).
 Datengrundlage: SQLite-DB /opt/omni-haushalt/suhl_haushalt.db
-mit ~175.000 Haushaltswerten aus den Haushaltssatzungen 2023-2025
-PLUS Stellenplan, Haushaltssicherungskonzept (HSK), Beteiligungen der Stadt
-und Bilanz-Positionen.
+mit Haushaltswerten aus den Haushaltsplaenen 2023-2026
+PLUS Investitionsplan, Schuldenentwicklung, Stellenplan, Haushaltssicherungs-
+konzept (HSK), Beteiligungen der Stadt und Bilanz-Positionen.
 
 **Staerken:**
-- Echte offizielle Zahlen (gem. Haushaltssatzung §1)
-- Ergebnisplan (Ertraege/Aufwendungen) + Finanzplan (Ein-/Auszahlungen)
-- Jahresvergleiche 2023-2025, IST-Daten 2021/2022 verfuegbar
+- Echte offizielle Zahlen (Gesamtsummen gem. Haushaltssatzung §1)
+- Ergebnishaushalt (Ertraege/Aufwendungen) + Finanzhaushalt (lfd. Verwaltung / Investitionen)
+- Jahresvergleiche und ENTWICKLUNG ueber mehrere Jahre (Ist 2021-2024, Plan 2025/2026)
+- Aufgabenbereiche unterhalb der Teilplaene: Feuerwehr, Kitas, Hilfen zur Erziehung,
+  Kosten der Unterkunft, Bibliothek, Baeder, OePNV, Friedhof ... (Produktrahmen)
+- Einzelne Steuern/Zuweisungen: Grundsteuer, Gewerbesteuer, Schluesselzuweisungen ...
+- Investitionsmassnahmen: Auszahlung, Foerdermittel, Eigenanteil, Kostenentwicklung
+- Schuldenstand 2013-2026 inkl. pro Kopf
 - Rechtsgrundlagen zu Pflichtaufgaben (SGB VIII, SGB XII, ThuerKitaG ...)
 - Steuerungskategorien: Pflicht vs. freiwillig
 - Stellenplan: Planstellen je Besoldungsgruppe (A6-B5, E1-E15, SuE), je Teilplan, 2024+2025
@@ -46,6 +51,19 @@ und Bilanz-Positionen.
 - 'Welche Gewinne erwirtschaften die staedtischen Beteiligungen/Gesellschaften?'
 - 'Wie hat sich die GEWO/SWSZ/EBKDS entwickelt?'
 - 'Gibt es Rueckstellungen?' / 'Wie hoch sind die Verbindlichkeiten der Stadt?'
+- 'Wie haben sich die Sozialkosten in den letzten 4 Jahren entwickelt?'
+- 'Was kostet die Feuerwehr / die Bibliothek / der OePNV?'
+- 'Wie viel Grundsteuer / Gewerbesteuer nimmt Suhl ein?'
+- 'Welche Investitionen sind geplant?' / 'Foerdermittel fuer das Ottilienbad?'
+- 'Wie hoch ist der Schuldenstand?'
+
+**Wie ich die Antwort weitergebe:**
+- Zahlen sind deutsch formatiert: "35,281 Mio. €" = 35,3 Millionen Euro.
+- Hinweise am Ende der Ausgabe (Ist/Plan gemischt, Finanzplanung unzuverlaessig,
+  Satzungswert) sinngemaess mitteilen.
+- Meldet der Skill "nichts Passendes gefunden": ehrlich so sagen, keine Zahlen raten.
+- "Sozialkosten" = Teilplan 09 + 12; Kitas/Jugendhilfe stehen in Teilplan 11 und
+  muessen ggf. extra abgefragt werden.
 
 **Wichtig — Stellenplan vs. Personalausgaben nicht verwechseln:**
 - "Wie viele Stellen/Mitarbeiter/Beamte gibt es" → Stellenplan (Anzahl)
@@ -69,7 +87,21 @@ budget-suhl "Top 5 Ausgaben 2025"
 budget-suhl "Welche Ausgaben sind Pflichtaufgaben 2025"
 budget-suhl "Freiwillige Leistungen 2025"
 budget-suhl "Welche Jahre sind verfuegbar"
-budget-suhl --json "Gesamthaushalt 2025"
+budget-suhl --json "Gesamthaushalt 2026"
+
+### Entwicklung / Bereiche / Konten
+budget-suhl "Entwicklung der Sozialkosten der letzten 4 Jahre"
+budget-suhl "Wie haben sich die Kita-Kosten seit 2022 entwickelt?"
+budget-suhl "Was kostet die Feuerwehr 2026?"
+budget-suhl "Hilfen zur Erziehung 2026"
+budget-suhl "Grundsteuer 2026"
+budget-suhl "Gewerbesteuer Entwicklung"
+
+### Investitionen und Schulden
+budget-suhl "Welche Investitionen sind 2026 geplant?"
+budget-suhl "Foerdermittel Ottilienbad"
+budget-suhl "Investitionen Schulen"
+budget-suhl "Wie hat sich der Schuldenstand entwickelt?"
 
 ### Stellenplan (Personalstellen / Headcount)
 budget-suhl "Wie viele Planstellen hat Suhl 2025"
@@ -104,14 +136,15 @@ budget-suhl "Eigenkapital der Stadt"
 
 ---
 
-## Haushaltliche Eckwerte 2025 (Ground Truth S.1 Haushaltssatzung)
+## Haushaltliche Eckwerte (Ground Truth S.1 Haushaltssatzung)
 
-Ordentliche Ertraege (KK4):    136.395.290 EUR
-Ordentliche Aufwendungen (KK5): 138.003.230 EUR
-Jahresergebnis:                  -1.607.940 EUR (geplantes Defizit)
-Einzahlungen (KK6):            136.365.830 EUR
-Auszahlungen (KK7):            135.802.480 EUR
-Personalquote 2025 (Plan):        24,2 % der Aufwendungen (KK5)
+2026: Ertraege 141.952.900 EUR, Aufwendungen 144.971.430 EUR,
+      Jahresergebnis -3.018.530 EUR (Ausgleich ueber Ergebnisvortrag aus Vorjahren)
+2025: Ertraege 136.395.290 EUR, Aufwendungen 138.003.230 EUR,
+      Jahresergebnis -1.607.940 EUR (geplantes Defizit)
+Personalquote: 25,2 % (2025 Plan), 25,4 % (2026 Plan)
+(Frueher hier 24,2 % fuer 2025 — beruhte auf fehlerhaft extrahierten Planwerten
+2025, korrigiert am 2026-12-01.)
 
 ## Stellenplan-Eckwerte 2025 (Plan-Ansatz)
 
@@ -154,9 +187,11 @@ Passiva: Eigenkapital 150,7 Mio EUR, Sonderposten 89,9 Mio EUR,
 ## Datenbasis
 
 DB: /opt/omni-haushalt/suhl_haushalt.db (SQLite)
-IST-Ergebnisse: 2021, 2022, 2023
-Plan-Ansaetze: 2023, 2024, 2025
-Finanzplanung: 2026, 2027, 2028
+IST-Ergebnisse: 2021, 2022, 2023, 2024
+Plan-Ansaetze: 2023, 2024, 2025 (aus HH-Plan 2026), 2026
+Finanzplanung: 2027, 2028, 2029 (nur Gesamtsummen belastbar)
+Investitionsplan: 113 Massnahmen, HH-Plaene 2023-2026
+Schulden: 2013-2026 (2025/2026 Prognose)
 Stellenplan: 2024 (Plan+Ist-30.06) und 2025 (Plan) — 2023 noch nicht verfuegbar
 HSK: 78 Massnahmen, Jahreswerte 2013-2025
 Beteiligungen: 15 Gesellschaften, Kennzahlen 2021-2024
@@ -193,3 +228,8 @@ Konsolidierungs-Simulator, Vermoegen-Tab (Bilanz, Beteiligungen, Zweckverbaende)
 2026-08-05 von Tobias (via Claude Code) — Personalausgaben, HSK, Beteiligungen
 und Bilanz/Rueckstellungen als neue Faehigkeiten ergaenzt (skill/budget_query.py
 + SKILL.md erweitert und auf Elestio deployed).
+
+2026-12-01 von Tobias (via Claude Code) — Entwicklung/Zeitreihen, Aufgabenbereiche
+(Produktrahmen), einzelne Konten, Investitionen, Schulden; deutsches Zahlenformat;
+ehrliche "nichts gefunden"-Antwort; HH-Plan 2026 als aktuelles Jahr; Planwerte
+2025 korrigiert; Finanzplanungsjahre nicht mehr mehrfach gezaehlt.
