@@ -10,6 +10,18 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH  = os.path.join(BASE_DIR, "suhl_haushalt_2025.db")
 OUT_PATH = os.path.join(BASE_DIR, "budget_data.json")
 
+# Quelle des Planwerts je Jahr (Standard: PLAN_ANSATZ des eigenen HH-Plans).
+# 2025: Die ETL des HH-Plans 2025 (pipeline.py) hat in der Plan-Spalte auf
+# Produktebene vertauschte Werte (z.B. 365500: 12,37 Mio. statt 0,2 Mio.) — Ursache
+# der bekannten KK5-Abweichung 2025 (+4,3 %). Der Ansatz 2025 aus dem HH-Plan 2026
+# (ANSATZ_VORJAHR) trifft die Satzung (KK4 exakt, KK5 -8.970 EUR). Gefunden 2026-12-01,
+# identisch mit PLAN_QUELLE in skill/budget_query.py.
+PLAN_QUELLE = {2025: "ANSATZ_VORJAHR"}
+
+
+def plan_wt(jahr):
+    return PLAN_QUELLE.get(jahr, "PLAN_ANSATZ")
+
 GT_BY_YEAR = {
     2023: {"ertraege": 129_315_250.00, "aufwendungen": 129_724_490.00, "ergebnis": -409_240.00},
     2024: {"ertraege": 130_353_020.00, "aufwendungen": 133_802_080.00, "ergebnis": -3_449_060.00},
@@ -365,10 +377,10 @@ def make_meta(con, jahr):
         "ertraege_soll":       gt["ertraege"],
         "aufwendungen_soll":   gt["aufwendungen"],
         "jahresergebnis_soll": gt["ergebnis"],
-        "ertraege_etl":        round(kk_sum_y(con, 4, jahr, "PLAN_ANSATZ"), 2),
-        "aufwendungen_etl":    round(kk_sum_y(con, 5, jahr, "PLAN_ANSATZ"), 2),
-        "einzahlungen_etl":    round(kk_sum_y(con, 6, jahr, "PLAN_ANSATZ"), 2),
-        "auszahlungen_etl":    round(kk_sum_y(con, 7, jahr, "PLAN_ANSATZ"), 2),
+        "ertraege_etl":        round(kk_sum_y(con, 4, jahr, plan_wt(jahr)), 2),
+        "aufwendungen_etl":    round(kk_sum_y(con, 5, jahr, plan_wt(jahr)), 2),
+        "einzahlungen_etl":    round(kk_sum_y(con, 6, jahr, plan_wt(jahr)), 2),
+        "auszahlungen_etl":    round(kk_sum_y(con, 7, jahr, plan_wt(jahr)), 2),
         "generiert_am":        datetime.now().isoformat(),
     }
     if "einzahlungen" in gt:
@@ -383,6 +395,8 @@ def make_teilplaene(con, jahr):
     for tp in con.execute("SELECT id, nummer, bezeichnung FROM teilplaene ORDER BY nummer"):
         tid, tp_nr = tp["id"], tp["nummer"]
 
+        wt = plan_wt(jahr)
+
         def tp_kk(kk_nr, _tid=tid, _jahr=jahr):
             return round(con.execute("""
                 SELECT COALESCE(SUM(h.betrag),0) FROM haushaltswerte h
@@ -390,8 +404,8 @@ def make_teilplaene(con, jahr):
                 JOIN kontenklassen kk ON k.kontenklasse_id=kk.id
                 JOIN produkte p ON h.produkt_id=p.id
                 WHERE p.teilplan_id=? AND h.daten_jahr=?
-                  AND h.wert_typ='PLAN_ANSATZ' AND kk.nummer=?
-            """, (_tid, _jahr, kk_nr)).fetchone()[0], 2)
+                  AND h.wert_typ=? AND kk.nummer=?
+            """, (_tid, _jahr, wt, kk_nr)).fetchone()[0], 2)
 
         nach_sk = {}
         for code in ("FREIWILLIG", "PFLICHT_ERMESSEN", "PFLICHT_STRIKT", "UEBERTRAGEN"):
@@ -402,8 +416,8 @@ def make_teilplaene(con, jahr):
                 JOIN produkte p ON h.produkt_id=p.id
                 LEFT JOIN steuerungs_kategorien sk ON p.steuerungs_kategorie_id=sk.id
                 WHERE p.teilplan_id=? AND h.daten_jahr=?
-                  AND h.wert_typ='PLAN_ANSATZ' AND kk.nummer=5 AND sk.code=?
-            """, (tid, jahr, code)).fetchone()[0], 2)
+                  AND h.wert_typ=? AND kk.nummer=5 AND sk.code=?
+            """, (tid, jahr, wt, code)).fetchone()[0], 2)
 
         nach_sk["unbekannt"] = round(con.execute("""
             SELECT COALESCE(SUM(h.betrag),0) FROM haushaltswerte h
@@ -411,9 +425,9 @@ def make_teilplaene(con, jahr):
             JOIN kontenklassen kk ON k.kontenklasse_id=kk.id
             JOIN produkte p ON h.produkt_id=p.id
             WHERE p.teilplan_id=? AND h.daten_jahr=?
-              AND h.wert_typ='PLAN_ANSATZ' AND kk.nummer=5
+              AND h.wert_typ=? AND kk.nummer=5
               AND p.steuerungs_kategorie_id IS NULL
-        """, (tid, jahr)).fetchone()[0], 2)
+        """, (tid, jahr, wt)).fetchone()[0], 2)
 
         tps.append({
             "tp_nr":   tp_nr,
@@ -431,9 +445,9 @@ def make_ertragsquellen(con, jahr):
         SELECT k.konto_nummer, SUM(h.betrag) AS betrag FROM haushaltswerte h
         JOIN konten k ON h.konto_id=k.id
         JOIN kontenklassen kk ON k.kontenklasse_id=kk.id
-        WHERE h.daten_jahr=? AND h.wert_typ='PLAN_ANSATZ' AND kk.nummer=4
+        WHERE h.daten_jahr=? AND h.wert_typ=? AND kk.nummer=4
         GROUP BY k.konto_nummer
-    """, (jahr,)):
+    """, (jahr, plan_wt(jahr))):
         gruppen[kk4_gruppe(r["konto_nummer"])] += r["betrag"]
 
     return [
@@ -463,11 +477,14 @@ def make_details_tp(con):
                 FROM haushaltswerte h
                 JOIN konten k ON h.konto_id = k.id
                 JOIN kontenklassen kk ON k.kontenklasse_id = kk.id
-                WHERE h.produkt_id = ? AND h.daten_jahr IN (2024, 2025, 2026)
-                  AND h.wert_typ = 'PLAN_ANSATZ' AND kk.nummer IN (4, 5)
+                WHERE h.produkt_id = ?
+                  AND ((h.daten_jahr = 2024 AND h.wert_typ = ?)
+                    OR (h.daten_jahr = 2025 AND h.wert_typ = ?)
+                    OR (h.daten_jahr = 2026 AND h.wert_typ = ?))
+                  AND kk.nummer IN (4, 5)
                 GROUP BY k.konto_nummer, h.daten_jahr
                 ORDER BY kk.nummer, k.konto_nummer
-            """, (pid,)):
+            """, (pid, plan_wt(2024), plan_wt(2025), plan_wt(2026))):
                 knr = k["konto_nummer"]
                 yr_key = f"b{str(k['daten_jahr'])[2:]}"
                 if knr not in konten_by_nr:
@@ -507,7 +524,6 @@ def make_personal(con):
       sonstiges   : 5062xxx + 5071xxx + 5013xxx + 5019xxx – Nebenkosten & Rückstellungen
     """
     YEARS = [2024, 2025, 2026]
-    WERT_TYP = "PLAN_ANSATZ"
 
     def konto_gruppe(konto_nr):
         p = konto_nr[:4]
@@ -548,7 +564,7 @@ def make_personal(con):
                 OR k.konto_nummer LIKE '506%'
                 OR k.konto_nummer LIKE '507%')
             GROUP BY t.nummer, k.konto_nummer
-        """, (yr, WERT_TYP)).fetchall()
+        """, (yr, plan_wt(yr))).fetchall()
 
         gesamt_gruppen = {g: 0.0 for g in GRUPPEN_LABELS}
         nach_tp = {}
@@ -577,7 +593,7 @@ def make_personal(con):
             "JOIN konten k ON h.konto_id=k.id "
             "JOIN kontenklassen kk ON k.kontenklasse_id=kk.id "
             "WHERE kk.nummer=5 AND h.daten_jahr=? AND h.wert_typ=?",
-            (yr, WERT_TYP)
+            (yr, plan_wt(yr))
         ).fetchone()[0]
         personalquote_pct = round(gesamt / total_kk5 * 100, 1) if total_kk5 > 0 else None
 
@@ -597,8 +613,8 @@ def make_personal(con):
         (2022, "IST_ERGEBNIS", "Ist 2022",  False),
         (2023, "IST_ERGEBNIS", "Ist 2023",  False),
         (2024, "IST_ERGEBNIS", "Ist 2024",  False),
-        (2025, "PLAN_ANSATZ",  "Plan 2025", True),
-        (2026, "PLAN_ANSATZ",  "Plan 2026", True),
+        (2025, plan_wt(2025), "Plan 2025", True),
+        (2026, plan_wt(2026), "Plan 2026", True),
     ]
     personalquote_zeitreihe = []
     for yr_f, wt_f, lbl_f, prog_f in FULL_YEARS:
@@ -797,7 +813,7 @@ def main():
                 JOIN konten k ON h.konto_id=k.id
                 JOIN kontenklassen kk ON k.kontenklasse_id=kk.id
                 WHERE h.produkt_id=p.id AND h.daten_jahr=2025
-                  AND h.wert_typ='PLAN_ANSATZ' AND kk.nummer=5) AS kk5_2025,
+                  AND h.wert_typ='ANSATZ_VORJAHR' AND kk.nummer=5) AS kk5_2025,  -- s. PLAN_QUELLE
                (SELECT COALESCE(SUM(h.betrag),0) FROM haushaltswerte h
                 JOIN konten k ON h.konto_id=k.id
                 JOIN kontenklassen kk ON k.kontenklasse_id=kk.id
@@ -1249,8 +1265,8 @@ def make_investitionen(con) -> list:
         (2022, "IST_ERGEBNIS", "Ist 2022",  False),
         (2023, "IST_ERGEBNIS", "Ist 2023",  False),
         (2024, "IST_ERGEBNIS", "Ist 2024",  False),
-        (2025, "PLAN_ANSATZ",  "Plan 2025", False),
-        (2026, "PLAN_ANSATZ",  "Plan 2026", False),
+        (2025, plan_wt(2025), "Plan 2025", False),
+        (2026, plan_wt(2026), "Plan 2026", False),
     ]
     result = []
     for jahr, wert_typ, label, ist_prognose in YEARS:
