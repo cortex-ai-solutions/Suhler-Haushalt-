@@ -47,3 +47,7 @@ suhl_*mapping.csv
 # Lokale Claude-/Arbeitsanweisungen (enthalten Server-Details)
 CLAUDE.md
 *.bundle
+
+# Server-Deployment des Abfragedienstes (Ports, Pfade, nginx) – nur lokal
+api/deploy/
+chatbase/
