@@ -1,6 +1,6 @@
 ---
 name: budget-suhl
-description: "Haushalt und Finanzen der Stadt Suhl (2021-2029): Ausgaben, Einnahmen, Jahresergebnis, Teilplaene, Jahresvergleiche, Entwicklung/Zeitreihen ueber mehrere Jahre ('letzte 4 Jahre', 'seit 2022'), einzelne Aufgabenbereiche (Feuerwehr, Kitas, Jugendhilfe, Hilfen zur Erziehung, Sozialhilfe, Kosten der Unterkunft, Asyl, Schulen, Bibliothek, Museum, Musikschule, VHS, Baeder, Sport, Tourismus, OePNV, Friedhof, Strassenreinigung, Gruenanlagen, Abfall), einzelne Steuern und Zuweisungen (Grundsteuer, Gewerbesteuer, Einkommensteuer-Anteil, Schluesselzuweisungen, Hundesteuer), einzelne Produkte nach ihrem Namen im Haushaltsplan (z. B. Stadtrat, Strassenbeleuchtung, Ortsteilverwaltung, Weihnachtsmarkt, Waffenmuseum, Eingliederungshilfe), Investitionsmassnahmen mit Foerdermitteln und Eigenanteil (z. B. Ottilienbad, Aue-Schule, Bruecken), Schuldenstand/Verschuldung pro Kopf, Top-Ausgaben, Pflicht- vs. freiwillige Leistungen, Fragen wo die Stadt sparen oder kuerzen koennte (Uebersicht der freiwilligen Leistungen mit Hinweis auf die Verantwortung des Stadtrats), Ist-Ergebnisse abgeschlossener Jahre. Ausserdem: Stellenplan/Personalstellen, Personalausgaben/Personalquote, Haushaltssicherungskonzept HSK, Beteiligungen der Stadt (Stadtwerke, GeWo, EBKDS, SNG, CCS ...), Bilanz 2020/2021. Verwende diesen Skill bei jeder Frage zu Haushalt, Finanzen, Kosten eines Bereichs, Steuern, Investitionen, Foerdermitteln, Schulden, Personal, HSK, Beteiligungen oder Bilanz der Stadt Suhl."
+description: "Haushalt und Finanzen der Stadt Suhl (2021-2029): Ausgaben, Einnahmen, Jahresergebnis, Teilplaene, Jahresvergleiche, Entwicklung/Zeitreihen ueber mehrere Jahre ('letzte 4 Jahre', 'seit 2022'), einzelne Aufgabenbereiche (Feuerwehr, Kitas, Jugendhilfe, Hilfen zur Erziehung, Sozialhilfe, Kosten der Unterkunft, Asyl, Schulen, Bibliothek, Museum, Musikschule, VHS, Baeder, Sport, Tourismus, OePNV, Friedhof, Strassenreinigung, Gruenanlagen, Abfall), einzelne Steuern und Zuweisungen (Grundsteuer, Gewerbesteuer, Einkommensteuer-Anteil, Schluesselzuweisungen, Hundesteuer), einzelne Produkte nach ihrem Namen im Haushaltsplan (z. B. Stadtrat, Strassenbeleuchtung, Ortsteilverwaltung, Weihnachtsmarkt, Waffenmuseum, Eingliederungshilfe), Investitionsmassnahmen mit Foerdermitteln und Eigenanteil (z. B. Ottilienbad, Aue-Schule, Bruecken), Schuldenstand/Verschuldung pro Kopf, Top-Ausgaben, Pflicht- vs. freiwillige Leistungen, Fragen wo die Stadt sparen oder kuerzen koennte (Uebersicht der freiwilligen Leistungen mit Hinweis auf die Verantwortung des Stadtrats), Ist-Ergebnisse abgeschlossener Jahre, Gruende und Begruendungen fuer Veraenderungen ("Warum steigen die Sozialkosten?", aus den Vorberichten der Haushaltsplaene). Ausserdem: Stellenplan/Personalstellen, Personalausgaben/Personalquote, Haushaltssicherungskonzept HSK, Beteiligungen der Stadt (Stadtwerke, GeWo, EBKDS, SNG, CCS ...), Bilanz 2020/2021. Verwende diesen Skill bei jeder Frage zu Haushalt, Finanzen, Kosten eines Bereichs, Steuern, Investitionen, Foerdermitteln, Schulden, Personal, HSK, Beteiligungen oder Bilanz der Stadt Suhl."
 metadata: { "openclaw": { "emoji": "🏛️" } }
 ---
 
@@ -100,6 +100,17 @@ budget-suhl "Welche Massnahmen sollte die Stadt kuerzen?"
 Antwort = Uebersicht der freiwilligen Leistungen, nach Teilplan gruppiert. Den Hinweis
 "Ob und wo gekuerzt wird, entscheidet allein der Stadtrat; keine Empfehlung" IMMER
 mit weitergeben, keine eigene Rangfolge oder Kuerzungsempfehlung daraus ableiten.
+
+### Gruende / Begruendungen (Vorberichte der Haushaltsplaene 2023-2026)
+```bash
+budget-suhl "Warum steigen die Sozialkosten?"
+budget-suhl "Was sind die Gruende fuer den Anstieg der Kita-Kosten?"
+budget-suhl "Warum ist die Grundsteuer gestiegen?"
+```
+Antwort = Auszuege aus den Erlaeuterungen der Stadtverwaltung im Vorbericht, mit
+Haushaltsplan-Jahr und Seite. Als Begruendung der Stadtverwaltung wiedergeben (nicht als
+eigene Bewertung), Quelle (HH-Plan, Seite) nennen. Fragen nach Gruenden immer mit
+"Warum ..." an den Skill stellen; ohne Treffer sagt die Ausgabe das ausdruecklich.
 
 ### Stellenplan (Personalstellen / Headcount — NICHT Personalkosten)
 ```bash

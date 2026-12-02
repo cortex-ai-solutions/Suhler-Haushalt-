@@ -346,6 +346,9 @@ FUELLWOERTER = {
     "suche", "sucht", "summe", "summen", "gesamtsumme", "zusammen", "zusammengerechnet",
     "kumuliert", "kumulierte", "aufsummiert", "addiert", "addiere",
     "entwickelt", "entwickeln", "entwickelte", "verändert", "veraendert",
+    "warum", "wieso", "weshalb", "weswegen", "gründe", "gruende", "ursache", "ursachen",
+    "begründung", "begruendung", "teurer", "billiger", "günstiger", "guenstiger", "anstieg",
+    "gestiegen", "steigen", "steigt", "gesunken", "sinken", "sinkt",
     "deinen", "deinem", "deiner", "meinen", "unsere", "unserer", "unseren",
     "suchen", "heraus", "raussuchen", "heraussuchen", "zeigen", "zeige", "nenne",
     "nennen", "geben", "liste", "listen", "auflisten", "aufstellung", "darstellen",
@@ -2553,6 +2556,221 @@ def dashboard_weg(con, typ, data):
     return weg
 
 
+# ── Gruende aus den Vorberichten ────────────────────────────────────────────
+# Seit 2026-12-02: Tabelle vorbericht_abschnitte (import_vorbericht.py) enthaelt die
+# Erlaeuterungen der Stadtverwaltung aus den Vorberichten der HH-Plaene 2023-2026.
+# "Warum steigen die Sozialkosten?" -> passende Abschnitte mit Seitenangabe zitieren.
+GRUENDE_RE = re.compile(
+    r"(?i)\b(warum|wieso|weshalb|weswegen|gr(?:ü|ue)nde?|ursachen?|begr(?:ü|ue)nd\w*|"
+    r"woran liegt|wie kommt (?:es|das)|zur(?:ü|ue)ckzuf(?:ü|ue)hren|hintergr(?:ü|ue)nde?)\b")
+GRUENDE_STOPP = {"warum", "wieso", "weshalb", "weswegen", "grund", "gruende", "gründe", "ursache",
+                 "ursachen", "begruendung", "begründung", "begruendet", "begründet", "liegt", "kommt",
+                 "stadt", "suhl", "suhler", "haushalt", "haushalts", "jahren", "jahre", "gestiegen",
+                 "steigen", "steigt", "gesunken", "sinken", "sinkt", "hoher", "hoeher", "höher",
+                 "niedriger", "stark", "starke", "stärker", "staerker", "deutlich", "hintergrund",
+                 "hintergruende", "hintergründe", "kostet", "kosten", "koste", "mehr", "weniger",
+                 "ausgaben", "einnahmen", "aufwendungen", "ertraege", "erträge", "plant", "geplant"}
+GRUENDE_SYNONYME = {
+    "defizit": ("defizit", "fehlbetrag", "jahresergebnis", "haushaltsausgleich"),
+    "minus": ("defizit", "fehlbetrag", "jahresergebnis"),
+    "schulden": ("schulden", "kredit", "verbindlichkeit"),
+    "verschuldung": ("schulden", "kredit", "verbindlichkeit"),
+    "kredit": ("kredit", "schulden"),
+    "personal": ("personal", "tarif", "besoldung", "stellen"),
+    "kita": ("kindertages", "kita"),
+    "kitas": ("kindertages", "kita"),
+    "kindergarten": ("kindertages",),
+}
+KOMPOSITUM_ENDEN = ("kosten", "ausgaben", "aufwendungen", "aufwand", "einnahmen", "ertraege",
+                    "erträge", "leistungen", "bereich", "bereichs")
+ERKLAER_RE = re.compile(
+    r"(?i)zur(?:ü|ue)ckzuf|urs(?:ä|ae)chlich|ursache|aufgrund|infolge|wegen|resultier|ergeben sich|"
+    r"ergibt sich|ma(?:ß|ss)geblich|im wesentlichen|insbesondere|bedingt|im zusammenhang|"
+    r"erh(?:ö|oe)h|gestiegen|steig|anstieg|r(?:ü|ue)ckgang|verringer|reduz|mehr(?:aufw|ertr|einz|ausz)|"
+    r"minder(?:aufw|ertr|einz|ausz)|[+-]\s?\d[\d.,]*\s*T€")
+
+
+def detect_gruende(text):
+    return bool(GRUENDE_RE.search(text))
+
+
+def _gruende_stichworte(query_text, extra=()):
+    out = set()
+    for w in list(tokens(query_text)) + [x for e in extra for x in tokens(e)]:
+        w = _norm(w)
+        if w in ("kita", "kitas"):
+            out.update(GRUENDE_SYNONYME[w])
+            continue
+        if len(w) < 5 or w in FUELLWOERTER or w in GRUENDE_STOPP:
+            continue
+        for ende in KOMPOSITUM_ENDEN:
+            e = _norm(ende)
+            if w.endswith(e) and len(w) - len(e) >= 4:
+                w = w[:-len(e)]
+                break
+        w = w[:max(5, len(w) - 3)] if len(w) > 7 else w
+        out.add(w)
+        for k, syn in GRUENDE_SYNONYME.items():
+            if w.startswith(k[:5]):
+                out.update(syn)
+    return out
+
+
+ABKUERZUNG_RE = re.compile(r"\b(i|H|v|u|a|z|B|d|h|lfd|Nr|Abs|bzw|ggf|ca|Kto|gem|lt|vgl|sog|bspw|inkl|"
+                           r"zzgl|abzgl|Vj|Mio|Tsd|bzgl|ff|S|Ziff|max|min|rd|evtl|insg)\.\s")
+
+
+def _saetze(text):
+    """Saetze trennen, ohne an Abkuerzungen ("i. H. v.", "lfd. Nr.") zu schneiden."""
+    geschuetzt = ABKUERZUNG_RE.sub(lambda m: m.group(1) + ".\u2060", text)
+    geschuetzt = ABKUERZUNG_RE.sub(lambda m: m.group(1) + ".\u2060", geschuetzt)  # "i. H. v." ueberlappt
+    return [s.replace("\u2060", " ").strip()
+            for s in re.split(r"(?<=[.:;])\s+(?=[A-ZÄÖÜ–▪•])", geschuetzt) if s.strip()]
+
+
+def _code_passt(code, produkte):
+    for p in produkte:
+        if p.startswith(code) or code.startswith(p) or (len(code) >= 4 and p[:4] == code[:4]):
+            return True
+    return False
+
+
+def _satz_treffer(s, stichworte, produkte):
+    n = _norm(s.lower())
+    if any(w in n for w in stichworte):
+        return True
+    return bool(produkte) and any(_code_passt(c, produkte)
+                                  for c in re.findall(r"Produkt(?:gruppe)?\s*(\d{3,6})", s))
+
+
+def _erklaer_auszug(text, stichworte, produkte=(), max_len=900):
+    """Kopfsatz (bis 'darunter') + die Saetze zum gefragten Thema (Stichwort oder Produkt)
+    samt Folgesatz; ohne solche Treffer die erklaerenden Saetze. Tabellenzeilen fallen weg."""
+    teile = _saetze(text)
+    kopf = re.split(r",?\s*darunter( für)?:", teile[0])[0].strip()
+    rest = []
+    for s in teile[1:]:
+        tabelle = len(re.findall(r"\b(?:Leistung|Produkt|Produktgruppe)\s+\d{3,6}\s*[-–]?\s*[A-ZÄÖÜ]", s)) >= 2
+        if tabelle and not re.search(r"[+-]\s?\d[\d.,]*\s*T€", s):
+            continue
+        rest.append(s)
+    hits = [i for i, s in enumerate(rest) if _satz_treffer(s, stichworte, produkte)]
+    if hits:
+        # Folgesatz nur, wenn der Treffersatz eine Aufzaehlung einleitet ("...zurueckzufuehren:")
+        nimm = sorted({j for i in hits for j in (i, i + 1)
+                       if j < len(rest) and (j == i or rest[i].endswith(":"))})
+    else:
+        nimm = [i for i, s in enumerate(rest) if ERKLAER_RE.search(s)]
+    out = [kopf] if len(kopf) <= 220 and (not hits or _satz_treffer(kopf, stichworte, produkte)
+                                          or ERKLAER_RE.search(kopf)) else []
+    for i in nimm:
+        out.append(rest[i])
+        if sum(len(x) for x in out) > max_len:
+            break
+    auszug = " ".join(out)
+    if len(auszug) > max_len + 150:
+        auszug = auszug[:max_len].rsplit(" ", 1)[0] + " …"
+    return auszug
+
+
+def query_gruende(con, query_text, tp_nrs, bereiche, konto, years):
+    try:
+        rows = con.execute("SELECT hh_jahr, seite, kapitel, text, produkte, konten "
+                           "FROM vorbericht_abschnitte").fetchall()
+    except sqlite3.OperationalError:
+        return None
+    produkte, labels = set(), []
+    if bereiche:  # Aufgabenbereich ist genauer als der ganze Teilplan ("Kita" -> nicht ganz TP 11)
+        tp_nrs = []
+    if tp_nrs:
+        produkte |= {r[0] for r in con.execute(
+            f"SELECT p.produkt_nummer FROM produkte p JOIN teilplaene t ON p.teilplan_id = t.id "
+            f"WHERE t.nummer IN ({','.join('?' * len(tp_nrs))}) AND LENGTH(p.produkt_nummer) = 6", tp_nrs)}
+        labels += [r[0] for r in con.execute(
+            f"SELECT bezeichnung FROM teilplaene WHERE nummer IN ({','.join('?' * len(tp_nrs))})", tp_nrs)]
+    for prefixe, bez in bereiche or []:
+        for pre in prefixe:
+            produkte |= {r[0] for r in con.execute(
+                "SELECT produkt_nummer FROM produkte WHERE produkt_nummer LIKE ? AND LENGTH(produkt_nummer) = 6",
+                (pre + "%",))}
+        labels.append(bez)
+    if konto:
+        labels.append(konto[0])
+    frage_worte = _gruende_stichworte(query_text)
+    stichworte = frage_worte | _gruende_stichworte("", labels)
+    produkte.discard("000000")
+    ql = query_text.lower()
+    will_aufwand = bool(re.search(r"kost|ausgab|aufwend|zahl", ql))
+    will_ertrag = bool(re.search(r"einnahm|ertr|steuer|zuweis", ql))
+    def satz_wert(s):
+        """Treffer eines Satzes: Frage-Woerter 3, Woerter der Bereichsbezeichnung 1,
+        passende Produktnummer 3, erklaerender Satz 1."""
+        n = _norm(s.lower())
+        w = sum(3 if x in frage_worte else 1 for x in stichworte if x in n)
+        if produkte:
+            codes_s = {c for c in re.findall(r"Produkt(?:gruppe)?\s*(\d{3,6})", s) if _code_passt(c, produkte)}
+            w += min(2 * len(codes_s), 6)
+        return w + (1 if w and ERKLAER_RE.search(s) else 0)
+
+    treffer = []
+    for hh, seite, kapitel, text, prod, kont in rows:
+        n = _norm(text.lower())
+        if not any(w in n for w in stichworte) and not (
+                produkte and any(_code_passt(c, produkte) for c in (prod or "").split(",") if c)):
+            continue
+        kap = _norm((kapitel or "").lower())
+        if will_aufwand and not will_ertrag and "ertr" in kap and "aufwend" not in kap:
+            continue  # Frage nach Kosten: Erlaeuterungen zu Ertraegen passen nicht
+        # Der treffendste Satz entscheidet (lange Sammelabschnitte gewinnen sonst immer)
+        werte = sorted((satz_wert(s) for s in _saetze(text)), reverse=True) + [0, 0]
+        score = werte[0] + werte[1] / 2
+        if any(w in kap for w in stichworte):
+            score += 2
+        if will_aufwand and not will_ertrag and "aufwend" in kap:
+            score += 2
+        if will_ertrag and "ertr" in kap:
+            score += 2
+        if years:
+            score += 2 if min(years) <= hh <= max(years) + 2 else 0
+        score += {2026: 2, 2025: 1}.get(hh, 0)
+        if not ERKLAER_RE.search(text):
+            score -= 3
+        treffer.append((score, hh, seite, kapitel, text))
+    treffer.sort(key=lambda x: (-x[0], -x[1], x[2]))
+    beste, gesehen = [], set()
+    schwelle = max(4, 0.7 * treffer[0][0]) if treffer else 4
+    for sc, hh, seite, kapitel, text in treffer:
+        if sc < schwelle or (hh, seite) in gesehen:
+            continue
+        auszug = _erklaer_auszug(text, stichworte, produkte)
+        if len(auszug) < 80:
+            continue
+        gesehen.add((hh, seite))
+        beste.append({"hh_jahr": hh, "seite": seite, "kapitel": kapitel, "auszug": auszug, "score": sc})
+        if len(beste) == 3:
+            break
+    beste.sort(key=lambda a: (-a["hh_jahr"], a["seite"]))
+    return {"stichworte": sorted(stichworte), "abschnitte": beste}
+
+
+def format_gruende(data, query_text):
+    lines = [f"Anfrage: {query_text}", ""]
+    if not data or not data["abschnitte"]:
+        lines += ["In den Vorberichten der Haushaltspläne 2023–2026 habe ich dazu keine Begründung gefunden.",
+                  "Die Stadtverwaltung (Kämmerei) kann die Gründe erläutern."]
+        return "\n".join(lines)
+    lines += ["Begründungen der Stadtverwaltung aus den Vorberichten der Haushaltspläne",
+              "(Wortlaut, gekürzt; T€ = Tausend Euro):", ""]
+    for i, a in enumerate(data["abschnitte"], 1):
+        kap = f" – Kapitel {a['kapitel']}" if a["kapitel"] else ""
+        lines.append(f"  [{i}] Haushaltsplan {a['hh_jahr']}, Vorbericht S. {a['seite']}{kap}")
+        lines.append(f"      „{a['auszug']}“")
+        lines.append("")
+    lines.append("  Das sind die Begründungen der Stadtverwaltung im jeweiligen Haushaltsplan, keine eigene "
+                 "Bewertung. Die Haushaltspläne stehen auf suhl.eu (Finanzen).")
+    return "\n".join(lines)
+
+
 def _ergebnis(typ, text, data=None):
     if isinstance(data, dict):
         sc = data.get("scope") or (data.get("a") or {}).get("scope")
@@ -2595,6 +2813,13 @@ def _dispatch(query_text, json_mode, con):
     sk_code = detect_sk(query_text)
     kk = detect_kk(query_text)
     default_year = get_default_year(con)
+
+    # Fragen nach Gruenden: Erlaeuterungen aus den Vorberichten (vor allen Zahlen-Zweigen)
+    if detect_gruende(query_text):
+        data = query_gruende(con, query_text, tp_nrs, detect_bereich(query_text),
+                             detect_konto(query_text), years)
+        if data is not None and data["abschnitte"]:
+            return _ergebnis("gruende", format_gruende(data, query_text), data)
 
     def keine_daten():
         """Ergebnis fuer explizit genannte Jahre ohne Haushaltsdaten (sonst None)."""
@@ -2877,6 +3102,12 @@ def _dispatch(query_text, json_mode, con):
 def dispatch(query_text, json_mode, con):
     """Antwort plus Wegweiser ins Dashboard (siehe dashboard_weg)."""
     result, err = _dispatch(query_text, json_mode, con)
+    if (result and not err and detect_gruende(query_text)
+            and result.get("type") not in ("gruende", "unbekannt", "fremde_kommune", "hilfe", "keine_daten")):
+        result["text"] = result["text"].rstrip() + (
+            "\n\n  Eine Begründung dazu steht nicht in den Vorberichten der Haushaltspläne 2023–2026"
+            + (" (siehe aber die Erläuterung der Maßnahme oben)." if result.get("type") == "investitionen"
+               else ". Die Stadtverwaltung (Kämmerei) kann die Gründe erläutern."))
     if result and not err:
         try:
             weg = dashboard_weg(con, result.get("type") or "", result.get("data"))

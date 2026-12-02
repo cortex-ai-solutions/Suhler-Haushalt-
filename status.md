@@ -22,6 +22,7 @@ monthlyRunningCost: 0
 - [x] Chat-Widget im Dashboard (2026-12-02, `patch_chat_widget.py`): Zwei-Klick-Lösung, Chatbase-Skript lädt erst nach Klick auf „Chat starten“ mit Datenschutzhinweis (Chatbase, USA), Zustimmung in localStorage, widerrufbar
 - [x] Chatbase-Einstellungen (2026-12-02): nur Domain `cortex-ai-solutions.github.io` erlaubt, Begrüßung und Fußtext auf Haushalt umgestellt (keine CDU-Reste mehr), live im Widget geprüft
 - [x] Antworten mit Wegweiser ins Dashboard (2026-12-02): Zeile „Im Dashboard: …“ mit Tab, Jahr, Teilplan und Suchfeld; bei Ist-Werten der Hinweis, dass das Dashboard Planansätze zeigt. Zeitreihe „2023 bis 2026“ und Summe über die Jahre ergänzt (77/77 Tests lokal und live)
+- [x] Warum-Fragen (2026-12-02): `import_vorbericht.py` übernimmt die Erläuterungen aus den Vorberichten der HH-Pläne 2023–2026 (341 Abschnitte, Tabelle `vorbericht_abschnitte`); der Skill zitiert passende Stellen mit Haushaltsplan und Seite („Warum steigen die Sozialkosten?“). 84/84 Tests lokal und live
 - [ ] Datenschutzerklärung auf cortex-ai.de um Chatbase ergänzen (erwähnt es bisher nicht)
 - [x] Investitionsplan-Drilldown: 9. Tab "Investitionen" — Projekt-Ebene Eigenanteil vs.
       Fördermittel + Kostenentwicklungs-Ranking (Jahres-Prognose-Drift 2023–2026), auf

@@ -95,6 +95,8 @@ def main():
 
     fehl = 0
     for f in faelle:
+        if args.live:
+            time.sleep(1.1)  # Dienst erlaubt 60 Anfragen/Minute insgesamt (sonst HTTP 429)
         typ, antwort = frage(f["frage"])
         probleme = pruefe(f, typ, antwort)
         status = "ok  " if not probleme else "FEHL"
