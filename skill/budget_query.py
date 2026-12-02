@@ -615,7 +615,15 @@ def detect_teilplaene(text):
         if 1 <= nr <= 12:
             found.add(f"{nr:02d}")
     # Laengere Keywords zuerst (Prioritaet: "zentrale dienste" vor "zentrale")
+    toks = tokens(t)
     for kw in sorted(TEILPLAN_KEYWORDS, key=len, reverse=True):
+        if kw == "verwaltung":
+            # Nur "Verwaltung"/"Verwaltungsfuehrung" selbst meint TP 01. "Stadtverwaltung"
+            # ist die ganze Stadt, "Finanzverwaltung" TP 04, "Ortsteilverwaltung" ein Produkt
+            # (Testlauf 2026-12-02: "Planstellen der Stadtverwaltung" lieferte nur TP 01).
+            if any(tok == "verwaltung" or tok.startswith("verwaltungsf") for tok in toks):
+                found.update(TEILPLAN_KEYWORDS[kw])
+            continue
         if kw in t:
             found.update(TEILPLAN_KEYWORDS[kw])
     return sorted(found)
@@ -2597,8 +2605,10 @@ def dispatch(query_text, json_mode, con):
     # ("Schulen" bleibt Teilplan 10).
     explizit_tp = re.search(r"\b(?:tp|teilplan)\s*0?\d", t)
     if not sk_code and not topn and (scope["kind"] == "gesamt" or (scope["kind"] == "tp" and not explizit_tp)):
+        tp_namen = [_norm(r[0]) for r in con.execute("SELECT bezeichnung FROM teilplaene")]
         prod_such = [w for w in unbekannt
-                     if not any(w.startswith(kw) and len(w) - len(kw) <= 2 for kw in TEILPLAN_KEYWORDS)]
+                     if not any(w.startswith(kw) and len(w) - len(kw) <= 2 for kw in TEILPLAN_KEYWORDS)
+                     and not any(_norm(w) in n for n in tp_namen)]  # "Verwaltungsfuehrung" = TP 01
         treffer, gewicht = suche_produkte(con, prod_such) if prod_such else ([], 0)
         if treffer and scope["kind"] == "gesamt":
             # Investitionsmassnahme mit staerkerem Namenstreffer geht vor

@@ -51,6 +51,9 @@
 
     {"id": "SO01", "kat": "Sonstiges", "frage": "Wie hat sich der Schuldenstand entwickelt?", "typ": "schulden", "erwartet": ["54\\.419 T€", "2024"]},
     {"id": "SO02", "kat": "Sonstiges", "frage": "Wie viele Mitarbeiter hat die Stadt?", "typ": "stellenplan", "erwartet": ["490,238"]},
+    {"id": "SO11", "kat": "Sonstiges", "frage": "Wie viele Planstellen hat die Stadtverwaltung laut Stellenplan 2025?", "typ": "stellenplan", "erwartet": ["490,238"], "hinweis": "Bot-Testlauf 2026-12-02: 'Stadtverwaltung' lieferte nur TP 01"},
+    {"id": "SO12", "kat": "Sonstiges", "frage": "Finanzverwaltung 2026", "typ": "teilplan", "erwartet": ["Teilplan 04"], "verboten": ["Teilplan 01"]},
+    {"id": "SO13", "kat": "Sonstiges", "frage": "Verwaltungsführung 2026", "typ": "teilplan", "erwartet": ["Teilplan 01"]},
     {"id": "SO03", "kat": "Sonstiges", "frage": "Wie viele Stellen hat TP 09?", "typ": "stellenplan", "erwartet": ["74,709"], "verboten": ["\\b[AE]\\d+ 0,000"]},
     {"id": "SO04", "kat": "Sonstiges", "frage": "Wie viele Stellen hat die Stadt 2023?", "erwartet": ["2023"]},
     {"id": "SO05", "kat": "Sonstiges", "frage": "Wie viel hat Suhl durch das HSK gespart?", "typ": "hsk", "erwartet": ["40,046 Mio", "78"]},
