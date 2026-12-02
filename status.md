@@ -4,16 +4,19 @@
 ## Meta
 id: haushalt-suhl
 status: dev
-lastUpdate: 2026-12-01
+lastUpdate: 2026-12-02
 monthlyRevenue: 0
 monthlyRunningCost: 0
 
 ## Nächste Aktionen
-- [x] Orsi-Skill `budget_query.py` repariert und erweitert (2026-12-01, lokal getestet, noch NICHT deployed): Zeitreihen („Entwicklung der letzten 4 Jahre“), Aufgabenbereiche nach Produktrahmen (Feuerwehr, Kitas, HzE, KdU, Bibliothek, ÖPNV …), einzelne Konten (Grundsteuer, Gewerbesteuer, Schlüsselzuweisungen …), Investitionsmaßnahmen (Förderung/Eigenanteil/Kostenentwicklung), Schuldenstand; deutsches Zahlenformat (vorher „35.281 Mio. €“); ehrliches „nichts gefunden“ statt stillem Gesamtüberblick; HH-Plan 2026 als Ground Truth. Bugfixes: Finanzplanungsjahre wurden über mehrere HH-Pläne aufsummiert (2027 ≈ dreifach); Finanzhaushalt je Teilplan war falsch beschriftet (nur Investitionskonten); Fehlrouting „Suhler …“/„städtische …“ → Beteiligungen, „darstellen“ → Stellenplan, „Hilfen zur Erziehung“ → Hilfe-Seite
+- [x] Orsi-Skill `budget_query.py` repariert und erweitert (2026-12-01, deployed am selben Tag): Zeitreihen („Entwicklung der letzten 4 Jahre“), Aufgabenbereiche nach Produktrahmen (Feuerwehr, Kitas, HzE, KdU, Bibliothek, ÖPNV …), einzelne Konten (Grundsteuer, Gewerbesteuer, Schlüsselzuweisungen …), Investitionsmaßnahmen (Förderung/Eigenanteil/Kostenentwicklung), Schuldenstand; deutsches Zahlenformat (vorher „35.281 Mio. €“); ehrliches „nichts gefunden“ statt stillem Gesamtüberblick; HH-Plan 2026 als Ground Truth. Bugfixes: Finanzplanungsjahre wurden über mehrere HH-Pläne aufsummiert (2027 ≈ dreifach); Finanzhaushalt je Teilplan war falsch beschriftet (nur Investitionskonten); Fehlrouting „Suhler …“/„städtische …“ → Beteiligungen, „darstellen“ → Stellenplan, „Hilfen zur Erziehung“ → Hilfe-Seite
 - [x] Skill + SKILL.md + Orsi-Memory + aktuelle DB auf Elestio deployed, Orsi neu gestartet (2026-12-01)
-- [x] **Root Cause KK5-Abweichung 2025 gefunden und im Dashboard behoben (2026-12-01, Commit 12e770f):** Die ETL des HH-Plans 2025 (`pipeline.py`) hat in der Plan-Spalte auf Produktebene vertauschte Werte (z. B. 365500: 12,37 Mio. € statt 0,2 Mio. €). Der Ansatz 2025 aus dem HH-Plan 2026 (`ANSATZ_VORJAHR`) trifft die Satzung (KK4 exakt, KK5 −8.970 €). Der Skill nutzt ihn bereits; **Dashboard (generate_json.py) nutzt noch die fehlerhaften `PLAN_ANSATZ`-2025-Werte** (betrifft u. a. Jahresvergleich/Zeitreihe 2025, Personalquote 2025 24,2 % statt 25,2 %)
+- [x] **Root Cause KK5-Abweichung 2025 gefunden und im Dashboard behoben (2026-12-01, Commit 12e770f):** Die ETL des HH-Plans 2025 (`pipeline.py`) hat in der Plan-Spalte auf Produktebene vertauschte Werte (z. B. 365500: 12,37 Mio. € statt 0,2 Mio. €). Der Ansatz 2025 aus dem HH-Plan 2026 (`ANSATZ_VORJAHR`) trifft die Satzung (KK4 exakt, KK5 −8.970 €). Skill und Dashboard (`generate_json.py`, `PLAN_QUELLE`) nutzen ihn (Personalquote 2025 jetzt 25,2 % statt 24,2 %)
 - [ ] FINANZPLANUNG-Werte sind auf Produktebene in allen Jahrgängen unzuverlässig (z. B. 365500 Plan 0,2 Mio. €, Finanzplanung 9–12 Mio. €); nur Gesamtsummen plausibel — Ursache in den Pipelines prüfen
-- [ ] `PRODUKT_NAMEN` in generate_json.py teils falsch geraten (z. B. 547000 = ÖPNV, dort „Kassen- & Finanzverwaltung“; 123xxx = Verkehrsangelegenheiten, dort „Feuerwehr“) — gegen Produktrahmen/PDF prüfen
+- [x] **Echte Produktnamen (2026-12-02):** Alle Produkte hießen in der DB nur „Produkt 126020“; `PRODUKT_NAMEN` in generate_json.py war teils falsch geraten. Neues `import_produktnamen.py` liest die Produktübersicht des HH-Plans 2026 (S. 13–19, Fallback 2025 und Produktseiten) und hat 273 Namen in die DB übernommen (5 Altprodukte ohne Quelle). Dashboard und Skill nutzen jetzt die DB-Namen
+- [x] **Abfragedienst/Orsi-Skill getestet und korrigiert (2026-12-02, deployed):** Regressionstest `tests/testlauf_abfrage.py` mit 64 Fällen (lokal und `--live`), vorher 34/56, jetzt 64/64. Neu: Spar-/Kürzungsfragen liefern die Liste der freiwilligen Leistungen mit Hinweis, dass allein der Stadtrat entscheidet (Entscheidung Tobias); Ist-Ergebnisse für abgeschlossene Jahre (Plan zum Vergleich); Jahre ohne Daten werden gemeldet statt 0 €; Suche nach Produktnamen (Stadtrat, Straßenbeleuchtung, Ortsteilverwaltung …); Investitionsansatz 2023 aus HH-Plan 2024; Routing-Fehler (Top-N „größte“, Aue-Schule, Ottilienbad, Nahverkehrsgesellschaft, Eingliederungshilfe, andere Kommunen, Kreisumlage/Winterdienst als Erklärung)
+- [ ] Rechtsgrundlagen je Produkt (`produkte.rechtsgrundlage`, 2026-05 ohne Produktnamen nach Nummernkreis zugeordnet) gegen die echten Namen prüfen; passen teils nicht (z. B. 363380 Heimerziehung mit „§ 33 Vollzeitpflege“). Bis dahin gibt der Skill sie nicht mehr aus; Dashboard (Simulator) zeigt sie noch
+- [x] Offizielle Fassung HH-Plan 2026 (suhl.eu, Satzung veröffentlicht 30.09.2026) mit unserem PDF verglichen: alle 1.120 Seiten textgleich, kein Neu-Parsing nötig (2026-12-02)
 - [x] Entscheidung öffentlicher Chat-Zugang: Chatbase-Agent mit Custom Action (nicht MCP: erst ab Basic-Plan, für ein einziges Werkzeug unnötig aufwendig) auf eigenen, schreibgeschützten Abfragedienst (`api/server.py`, gleicher Code und gleiche DB wie Orsi-Skill); Dienst gebaut und läuft (2026-12-01)
 - [ ] Chatbase-Bot freischalten (Abfragedienst ist seit 2026-12-01 öffentlich erreichbar, DNS und TLS erledigt): Chatbase-Konfiguration nach lokaler Anleitung; danach Testrunde, Datenschutzhinweis, Einbindung ins Dashboard
 - [x] Investitionsplan-Drilldown: 9. Tab "Investitionen" — Projekt-Ebene Eigenanteil vs.
@@ -23,7 +26,7 @@ monthlyRunningCost: 0
       die PDF-Quelle selbst dokumentierte, unvollständige Kleinmaßnahmen-Erfassung (kein Bug) —
       Details in Projekt-Memory `project_investitionsplan_fund.md`.
 - [x] Neuer Punkt „Förderung & Vergabe (Entwurf)“ (aus dem Förderlotsen, dort bisher Reiter „Stadt als Bauherr“): Förderstand je Investitionsnummer mit Beleg, Förder-Konfliktbericht B1–B8, TED-Vergaben, Vergabe-Lotse; als ungeprüfter Entwurf gekennzeichnet öffentlich (Freigabe Tobias 11.11.2026), zusammen mit Filter „Förderpotenzial“ im Reiter Investitionen. Daten wöchentlich per export_haushalt.py aus foerderprogramme-suhl (2026-11-11)
-- [ ] HH-Plan 2024 PDF beschaffen → Stellenplan 2023 ergänzen
+- [ ] Stellenplan 2023 ergänzen: HH-Plan 2024 ist auf suhl.eu verfügbar (Seite „Finanzen“, am 2026-12-02 heruntergeladen, noch nicht verarbeitet)
 - [ ] HSK Stufe 3: Zielerreichungsquote implementieren (ab_haushaltsjahr als Baseline)
 - [ ] 17 HSK-Maßnahmen ohne TP-Zuordnung manuell zuweisen (FALLBACK_TP_MAP)
 - [x] ETL-Fix Kontobezeichnungen: 390 von 1.347 Konten korrigiert (dynamische Wortgrenze statt
@@ -117,7 +120,7 @@ x-Schwellwert, mehrzeiliger Umbruch), neues `repair_konten_bezeichnungen.py` hat
 Durchgängen 390 von 1.347 Kontobezeichnungen in der DB nachgebessert (2. Durchgang war nötig,
 weil eine Umlaut-Encoding-Diskrepanz den ursprünglichen Auslöser-Fall Konto 5415100 beim
 ersten Mal noch übersprungen hatte — jetzt korrekt). Ground Truth (KK4-7) für alle 4 Jahre
-unverändert exakt, `haushaltswerte` nicht berührt. Lokal committet, **Push steht noch aus**
+unverändert exakt, `haushaltswerte` nicht berührt. Committet und gepusht.
 (wartet auf Freigabe). Unterwegs ein unabhängiger, harmloser Altbefund entdeckt und
 dokumentiert (Phantom-Records durch Fußnotentext, s. Offene Punkte) — nicht behoben, da
 außerhalb des heutigen Scopes und aktuell folgenlos für die Live-DB.

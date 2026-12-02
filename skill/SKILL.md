@@ -1,6 +1,6 @@
 ---
 name: budget-suhl
-description: "Haushalt und Finanzen der Stadt Suhl (2021-2029): Ausgaben, Einnahmen, Jahresergebnis, Teilplaene, Jahresvergleiche, Entwicklung/Zeitreihen ueber mehrere Jahre ('letzte 4 Jahre', 'seit 2022'), einzelne Aufgabenbereiche (Feuerwehr, Kitas, Jugendhilfe, Hilfen zur Erziehung, Sozialhilfe, Kosten der Unterkunft, Asyl, Schulen, Bibliothek, Museum, Musikschule, VHS, Baeder, Sport, Tourismus, OePNV, Friedhof, Strassenreinigung, Gruenanlagen, Abfall), einzelne Steuern und Zuweisungen (Grundsteuer, Gewerbesteuer, Einkommensteuer-Anteil, Schluesselzuweisungen, Hundesteuer), Investitionsmassnahmen mit Foerdermitteln und Eigenanteil (z. B. Ottilienbad, Bruecken, Schulsanierungen), Schuldenstand/Verschuldung pro Kopf, Top-Ausgaben, Pflicht- vs. freiwillige Leistungen. Ausserdem: Stellenplan/Personalstellen, Personalausgaben/Personalquote, Haushaltssicherungskonzept HSK, Beteiligungen der Stadt (Stadtwerke, GeWo, EBKDS, SNG, CCS ...), Bilanz 2020/2021. Verwende diesen Skill bei jeder Frage zu Haushalt, Finanzen, Kosten eines Bereichs, Steuern, Investitionen, Foerdermitteln, Schulden, Personal, HSK, Beteiligungen oder Bilanz der Stadt Suhl."
+description: "Haushalt und Finanzen der Stadt Suhl (2021-2029): Ausgaben, Einnahmen, Jahresergebnis, Teilplaene, Jahresvergleiche, Entwicklung/Zeitreihen ueber mehrere Jahre ('letzte 4 Jahre', 'seit 2022'), einzelne Aufgabenbereiche (Feuerwehr, Kitas, Jugendhilfe, Hilfen zur Erziehung, Sozialhilfe, Kosten der Unterkunft, Asyl, Schulen, Bibliothek, Museum, Musikschule, VHS, Baeder, Sport, Tourismus, OePNV, Friedhof, Strassenreinigung, Gruenanlagen, Abfall), einzelne Steuern und Zuweisungen (Grundsteuer, Gewerbesteuer, Einkommensteuer-Anteil, Schluesselzuweisungen, Hundesteuer), einzelne Produkte nach ihrem Namen im Haushaltsplan (z. B. Stadtrat, Strassenbeleuchtung, Ortsteilverwaltung, Weihnachtsmarkt, Waffenmuseum, Eingliederungshilfe), Investitionsmassnahmen mit Foerdermitteln und Eigenanteil (z. B. Ottilienbad, Aue-Schule, Bruecken), Schuldenstand/Verschuldung pro Kopf, Top-Ausgaben, Pflicht- vs. freiwillige Leistungen, Fragen wo die Stadt sparen oder kuerzen koennte (Uebersicht der freiwilligen Leistungen mit Hinweis auf die Verantwortung des Stadtrats), Ist-Ergebnisse abgeschlossener Jahre. Ausserdem: Stellenplan/Personalstellen, Personalausgaben/Personalquote, Haushaltssicherungskonzept HSK, Beteiligungen der Stadt (Stadtwerke, GeWo, EBKDS, SNG, CCS ...), Bilanz 2020/2021. Verwende diesen Skill bei jeder Frage zu Haushalt, Finanzen, Kosten eines Bereichs, Steuern, Investitionen, Foerdermitteln, Schulden, Personal, HSK, Beteiligungen oder Bilanz der Stadt Suhl."
 metadata: { "openclaw": { "emoji": "🏛️" } }
 ---
 
@@ -50,7 +50,16 @@ budget-suhl "Hilfen zur Erziehung 2026"
 budget-suhl "Kosten der Unterkunft 2024 vs 2026"
 budget-suhl "Bibliothek 2026"
 budget-suhl "OePNV Entwicklung"
-budget-suhl "Ist-Ergebnis Feuerwehr 2024"
+budget-suhl "Was kostet die Feuerwehr 2024?"   # abgeschlossenes Jahr: Ist-Ergebnis + Plan zum Vergleich
+budget-suhl "Feuerwehr Plan 2024"             # ausdruecklich der Planansatz
+```
+
+### Einzelne Produkte (Namen aus dem Haushaltsplan)
+```bash
+budget-suhl "Kosten Stadtrat 2026"
+budget-suhl "Strassenbeleuchtung 2026"
+budget-suhl "Ortsteilverwaltung"
+budget-suhl "Was kostet der Weihnachtsmarkt?"
 ```
 
 ### Einzelne Konten (Steuern, Zuweisungen, Zinsen, Energie)
@@ -80,6 +89,15 @@ budget-suhl "Top 5 Ausgaben 2026"
 budget-suhl "Welche Ausgaben sind Pflichtaufgaben 2026"
 budget-suhl "Freiwillige Leistungen 2026"
 ```
+
+### Spar-/Kuerzungsfragen
+```bash
+budget-suhl "Wo kann die Stadt sparen?"
+budget-suhl "Welche Massnahmen sollte die Stadt kuerzen?"
+```
+Antwort = Uebersicht der freiwilligen Leistungen, nach Teilplan gruppiert. Den Hinweis
+"Ob und wo gekuerzt wird, entscheidet allein der Stadtrat; keine Empfehlung" IMMER
+mit weitergeben, keine eigene Rangfolge oder Kuerzungsempfehlung daraus ableiten.
 
 ### Stellenplan (Personalstellen / Headcount — NICHT Personalkosten)
 ```bash
@@ -134,6 +152,10 @@ budget-suhl --json "Gesamthaushalt 2026"
 - Finanzplanungsjahre nur auf Gesamtebene belastbar (Produkt-/Teilplanebene unzuverlaessig)
 - Investitionsplan: 113 Massnahmen aus den HH-Plaenen 2023-2026
 - Stellenplan 2024/2025, HSK (9. Fortschreibung), Beteiligungen 2021-2024, Bilanz 2020/2021
+- Abgeschlossene Jahre (Ist vorhanden): Bereiche/Teilplaene/Konten/Vergleiche zeigen das
+  Ist-Ergebnis, der Gesamthaushalt zeigt Satzungswert (Plan) plus Ist-Ergebnis
+- Jahre ohne Daten (z. B. 2030) werden ehrlich gemeldet, nicht mit 0 beantwortet
+- Nur Daten der Stadt Suhl (Fragen zu anderen Kommunen werden abgelehnt)
 
 ## Pflege-Hinweis
 Diese Datei ist im Projekt-Repo unter `skill/SKILL.md` versioniert und wird per
@@ -142,5 +164,6 @@ Diese Datei ist im Projekt-Repo unter `skill/SKILL.md` versioniert und wird per
 fuer eine Nutzerfrage in Betracht zieht — bei jeder Erweiterung von
 `budget_query.py` um neue Fragetypen muss diese Datei mit aktualisiert und
 neu hochgeladen werden, sonst "kennt" Orsi die neue Faehigkeit nicht.
-Zuletzt aktualisiert: 2026-12-01 (Zeitreihen, Produktbereiche, Konten,
-Investitionen, Schulden, deutsches Zahlenformat, Korrektur Planwerte 2025).
+Zuletzt aktualisiert: 2026-12-02 (echte Produktnamen, Spar-/Kuerzungsfragen mit
+Stadtrat-Hinweis, Ist-Ergebnisse fuer abgeschlossene Jahre, Jahre ohne Daten,
+Routing-Korrekturen; Regressionstest tests/testlauf_abfrage.py).

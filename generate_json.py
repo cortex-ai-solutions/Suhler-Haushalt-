@@ -31,6 +31,16 @@ GT_BY_YEAR = {
            "einzahlungen": 135_116_810.00, "auszahlungen": 134_286_770.00},
 }
 
+def produkt_name(pnr, db_name):
+    """Echter Produktname aus der DB (seit 2026-12-02 per import_produktnamen.py aus dem
+    HH-Plan), sonst Fallback PRODUKT_NAMEN. Die PRODUKT_NAMEN sind teils geraten und
+    falsch (z. B. 547000 = OePNV, 111120 = Oeffentlichkeitsarbeit) und dienen nur noch als
+    Ersatz fuer Produkte ohne Namen in der DB."""
+    if db_name and not db_name.startswith("Produkt "):
+        return db_name
+    return PRODUKT_NAMEN.get(pnr, db_name)
+
+
 # Lesbare Produktnamen nach Thueringer Produktrahmen
 # Ueberschreibt generische ETL-Bezeichnungen "Produkt XXXXXX"
 PRODUKT_NAMEN = {
@@ -500,7 +510,7 @@ def make_details_tp(con):
                 continue
             produkte.append({
                 "pnr":    pnr,
-                "name":   PRODUKT_NAMEN.get(pnr, p["bezeichnung"]),
+                "name":   produkt_name(pnr, p["bezeichnung"]),
                 "sk":     p["sk_code"] or "unbekannt",
                 "konten": konten,
             })
@@ -826,7 +836,7 @@ def main():
     """):
         sim.append({
             "produkt_nummer":        r["produkt_nummer"],
-            "bezeichnung":           PRODUKT_NAMEN.get(r["produkt_nummer"], r["bezeichnung"]),
+            "bezeichnung":           produkt_name(r["produkt_nummer"], r["bezeichnung"]),
             "rechtsgrundlage":       r["rechtsgrundlage"],
             "steuerungs_code":       r["code"],
             "steuerungs_bezeichnung": r["sk_bez"],

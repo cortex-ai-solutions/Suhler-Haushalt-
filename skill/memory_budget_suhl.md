@@ -21,7 +21,8 @@ konzept (HSK), Beteiligungen der Stadt und Bilanz-Positionen.
 - Einzelne Steuern/Zuweisungen: Grundsteuer, Gewerbesteuer, Schluesselzuweisungen ...
 - Investitionsmassnahmen: Auszahlung, Foerdermittel, Eigenanteil, Kostenentwicklung
 - Schuldenstand 2013-2026 inkl. pro Kopf
-- Rechtsgrundlagen zu Pflichtaufgaben (SGB VIII, SGB XII, ThuerKitaG ...)
+- Einzelne Produkte nach ihrem Namen im HH-Plan (Stadtrat, Strassenbeleuchtung, Weihnachtsmarkt ...)
+- Abgeschlossene Jahre (bis 2024) mit Ist-Ergebnis, Plan zum Vergleich
 - Steuerungskategorien: Pflicht vs. freiwillig
 - Stellenplan: Planstellen je Besoldungsgruppe (A6-B5, E1-E15, SuE), je Teilplan, 2024+2025
 - Personalausgaben: Personalkosten in Euro + Personalquote, nach Kontengruppe aufgeschluesselt
@@ -233,3 +234,10 @@ und Bilanz/Rueckstellungen als neue Faehigkeiten ergaenzt (skill/budget_query.py
 (Produktrahmen), einzelne Konten, Investitionen, Schulden; deutsches Zahlenformat;
 ehrliche "nichts gefunden"-Antwort; HH-Plan 2026 als aktuelles Jahr; Planwerte
 2025 korrigiert; Finanzplanungsjahre nicht mehr mehrfach gezaehlt.
+
+2026-12-02 von Tobias (via Claude Code) — echte Produktnamen aus dem HH-Plan (vorher
+nur "Produkt 126020"); Spar-/Kuerzungsfragen liefern die Liste der freiwilligen Leistungen
+mit dem Hinweis, dass allein der Stadtrat entscheidet und verantwortet (diesen Hinweis
+immer weitergeben, keine eigene Kuerzungsempfehlung); Ist-Ergebnisse fuer abgeschlossene
+Jahre; Jahre ohne Daten werden gemeldet; Rechtsgrundlagen werden vorerst nicht mehr
+ausgegeben (Zuordnung wird geprueft).
