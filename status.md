@@ -18,7 +18,9 @@ monthlyRunningCost: 0
 - [ ] Rechtsgrundlagen je Produkt (`produkte.rechtsgrundlage`, 2026-05 ohne Produktnamen nach Nummernkreis zugeordnet) gegen die echten Namen prüfen; passen teils nicht (z. B. 363380 Heimerziehung mit „§ 33 Vollzeitpflege“). Bis dahin gibt der Skill sie nicht mehr aus; Dashboard (Simulator) zeigt sie noch
 - [x] Offizielle Fassung HH-Plan 2026 (suhl.eu, Satzung veröffentlicht 30.09.2026) mit unserem PDF verglichen: alle 1.120 Seiten textgleich, kein Neu-Parsing nötig (2026-12-02)
 - [x] Entscheidung öffentlicher Chat-Zugang: Chatbase-Agent mit Custom Action (nicht MCP: erst ab Basic-Plan, für ein einziges Werkzeug unnötig aufwendig) auf eigenen, schreibgeschützten Abfragedienst (`api/server.py`, gleicher Code und gleiche DB wie Orsi-Skill); Dienst gebaut und läuft (2026-12-01)
-- [ ] Chatbase-Bot freischalten (Abfragedienst ist seit 2026-12-01 öffentlich erreichbar, DNS und TLS erledigt): Chatbase-Konfiguration nach lokaler Anleitung; danach Testrunde, Datenschutzhinweis, Einbindung ins Dashboard
+- [x] Chatbase-Bot „Haushalts-Agent“ eingerichtet (2026-12-02): Custom Action aktiv, Instruktionen auf < 3.000 Zeichen gekürzt (Chatbase-Limit), Bot-Testlauf über die Chatbase-API (20 Fragen) bestanden; dabei Fehler „Stadtverwaltung → nur TP 01“ im Skill gefunden und behoben
+- [x] Chat-Widget im Dashboard (2026-12-02, `patch_chat_widget.py`): Zwei-Klick-Lösung, Chatbase-Skript lädt erst nach Klick auf „Chat starten“ mit Datenschutzhinweis (Chatbase, USA), Zustimmung in localStorage, widerrufbar
+- [ ] Chatbase-Einstellungen: Domain `cortex-ai-solutions.github.io` erlauben, CDU-Begrüßung und CDU-Fußtext ersetzen; Datenschutzerklärung auf cortex-ai.de um Chatbase ergänzen (erwähnt es bisher nicht)
 - [x] Investitionsplan-Drilldown: 9. Tab "Investitionen" — Projekt-Ebene Eigenanteil vs.
       Fördermittel + Kostenentwicklungs-Ranking (Jahres-Prognose-Drift 2023–2026), auf
       Stadtrats-Anfrage. Committet + gepusht (445e070, 23525eb). Umfassender Validitäts-Pruflauf
