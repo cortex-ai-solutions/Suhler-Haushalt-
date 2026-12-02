@@ -343,6 +343,8 @@ GESAMT_SIGNALWOERTER = (
 # einer ehrlichen Rueckfrage, nicht zu falschen Zahlen.
 FUELLWOERTER = {
     "kannst", "könntest", "koenntest", "bitte", "einmal", "zufällig", "zufaellig",
+    "suche", "sucht", "summe", "summen", "gesamtsumme", "zusammen", "zusammengerechnet",
+    "kumuliert", "kumulierte", "aufsummiert", "addiert", "addiere",
     "deinen", "deinem", "deiner", "meinen", "unsere", "unserer", "unseren",
     "suchen", "heraus", "raussuchen", "heraussuchen", "zeigen", "zeige", "nenne",
     "nennen", "geben", "liste", "listen", "auflisten", "aufstellung", "darstellen",
@@ -728,6 +730,9 @@ def detect_zeitreihe(text):
     if m:
         return {"n": int(m.group(1))}
     m = re.search(r"(?:seit|ab)\s+(20\d{2})", t)
+    if m:
+        return {"seit": int(m.group(1))}
+    m = re.search(r"\b(20\d{2})\s*(?:bis|-|–)\s*(?:20\d{2}\b|heute|jetzt)", t)
     if m:
         return {"seit": int(m.group(1))}
     if any(kw in t for kw in ZEITREIHE_KEYWORDS):
@@ -1699,6 +1704,9 @@ def _scope_titel(scope):
     return f"Konten „{scope['label']}“"
 
 
+SUMME_RE = re.compile(r"(?i)summ|insgesamt|zusammen|kumul|aufaddier|addier")
+
+
 def format_zeitreihe(data, query_text):
     pk = data["punkte"]
     lines = [f'Anfrage: {query_text}', "", f"Entwicklung — {_scope_titel(data['scope'])}", _hr(), ""]
@@ -1724,6 +1732,14 @@ def format_zeitreihe(data, query_text):
         lines += ["", f"  {feld_label} {erst['jahr']} → {letzt['jahr']}: {'+' if d >= 0 else ''}{fmt_eur(d)} "
                       f"({fmt_pct(pct, signed=True)}"
                       + (f", Ø {fmt_pct(cagr, signed=True)} pro Jahr)" if cagr is not None else ")")]
+    if len(pk) >= 2 and SUMME_RE.search(query_text):
+        summe = sum(p[feld] for p in pk)
+        lines += ["", f"  Summe der {feld_label} {erst['jahr']}–{letzt['jahr']}: {fmt_eur(summe)}"]
+        ist = [p for p in pk if p["basis"] == "Ist"]
+        plan = [p for p in pk if p["basis"] != "Ist"]
+        if ist and plan:
+            lines.append(f"    davon Ist {ist[0]['jahr']}–{ist[-1]['jahr']}: {fmt_eur(sum(p[feld] for p in ist))}, "
+                         f"Plan {plan[0]['jahr']}–{plan[-1]['jahr']}: {fmt_eur(sum(p[feld] for p in plan))}")
     vergleich = [p for p in pk if p["basis"] == "Ist" and p.get("plan_" + feld) is not None]
     if vergleich:
         lines += ["", f"  Zum Vergleich – geplante {feld_label} in den Ist-Jahren:"]
