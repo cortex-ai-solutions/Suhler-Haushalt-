@@ -13,6 +13,8 @@ Finanzhaushalt (lfd. Verwaltungstaetigkeit und Investitionstaetigkeit).
 Die Ausgabe ist fertig formatiert (deutsche Zahlen, "35,281 Mio. €" = 35,3 Millionen).
 Hinweise und Warnungen am Ende der Ausgabe (Ist/Plan gemischt, Finanzplanung
 unzuverlaessig, Satzungswert) bitte sinngemaess an den Nutzer weitergeben.
+Die letzte Zeile "Im Dashboard: ..." beschreibt, wo die Zahl im oeffentlichen Dashboard
+(https://cortex-ai-solutions.github.io/Suhler-Haushalt-/) zu finden ist: mitgeben.
 Wenn die Ausgabe "nichts Passendes gefunden" meldet: das ehrlich so sagen,
 keine Zahlen aus anderen Quellen ergaenzen.
 

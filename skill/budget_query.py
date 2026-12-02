@@ -345,6 +345,7 @@ FUELLWOERTER = {
     "kannst", "könntest", "koenntest", "bitte", "einmal", "zufällig", "zufaellig",
     "suche", "sucht", "summe", "summen", "gesamtsumme", "zusammen", "zusammengerechnet",
     "kumuliert", "kumulierte", "aufsummiert", "addiert", "addiere",
+    "entwickelt", "entwickeln", "entwickelte", "verändert", "veraendert",
     "deinen", "deinem", "deiner", "meinen", "unsere", "unserer", "unseren",
     "suchen", "heraus", "raussuchen", "heraussuchen", "zeigen", "zeige", "nenne",
     "nennen", "geben", "liste", "listen", "auflisten", "aufstellung", "darstellen",
@@ -2395,6 +2396,163 @@ FP_WARNUNG = ("\nACHTUNG: Finanzplanungswerte (Jahre nach dem aktuellen Haushalt
               "zwischen Produkten verschoben). Nur die Gesamtsummen sind belastbar.")
 
 
+# ── Wegweiser ins Dashboard ─────────────────────────────────────────────────
+# Jede Zahlenantwort endet mit "Im Dashboard: ...", damit Stadtraete und Buerger die
+# Zahl in der App wiederfinden (Wunsch Tobias 2026-12-02). Das Dashboard zeigt in
+# Ueberblick/Details/Jahresvergleich fuer ALLE Jahre die Planansaetze (generate_json.py,
+# plan_wt), der Skill fuer abgeschlossene Jahre das Ist -> dann Hinweis anhaengen.
+# Details-Tab hat Konten nur fuer 2024-2026 (b24/b25/b26), 2023 -> Jahresvergleich.
+
+DASHBOARD_IST_HINWEIS = ("Achtung: Das Dashboard zeigt dort die Planansätze; die Ist-Ergebnisse "
+                         "aus den Jahresabschlüssen stehen nur hier im Chat.")
+SK_FILTER = {"FREIWILLIG": "Freiwillig", "PFLICHT_ERMESSEN": "Pflicht (Ermessen)"}
+
+
+def _tp_der_produkte(con, prefixe):
+    tps = set()
+    for pre in prefixe or ():
+        for r in con.execute(
+                "SELECT DISTINCT t.nummer FROM produkte p JOIN teilplaene t ON p.teilplan_id = t.id "
+                "WHERE p.produkt_nummer LIKE ? AND LENGTH(p.produkt_nummer) = 6", (pre + "%",)):
+            tps.add(r[0])
+    return sorted(tps)
+
+
+def _tp_der_konten(con, like, jahr):
+    """Teilplaene, die zusammen mind. 90 % des Betrags tragen (Grundsteuer: Ertrag in TP06,
+    die Stadt zahlt aber auch selbst Grundsteuer fuer eigene Gebaeude in TP02/03/08)."""
+    if not like:
+        return []
+    rows = con.execute(
+        "SELECT t.nummer, SUM(ABS(h.betrag)) AS s FROM haushaltswerte h "
+        "JOIN konten k ON h.konto_id = k.id JOIN produkte p ON h.produkt_id = p.id "
+        "JOIN teilplaene t ON p.teilplan_id = t.id "
+        "WHERE LOWER(k.bezeichnung) LIKE ? AND h.daten_jahr = ? AND h.betrag != 0 "
+        "GROUP BY t.nummer ORDER BY s DESC", (like, jahr or 2026)).fetchall()
+    gesamt = sum(r[1] for r in rows)
+    out, kum = [], 0
+    for nr, s in rows:
+        out.append(nr)
+        kum += s
+        if kum >= 0.9 * gesamt:
+            break
+    return sorted(out)
+
+
+def _tp_knoepfe(con, nrs, sep=" · "):
+    """Beschriftung wie im Dashboard: Details-Knopf 'TP06 · Allgemeine Finanzwirtschaft',
+    Auswahlliste im Jahresvergleich 'TP06 – Allgemeine Finanzwirtschaft' (sep=" – ")."""
+    if not nrs or len(nrs) > 3:
+        return None
+    namen = dict(con.execute("SELECT nummer, bezeichnung FROM teilplaene").fetchall())
+    teile = [f"„TP{n}{sep}{namen.get(n, '')}“".replace(sep + "“", "“") for n in nrs]
+    return teile[0] if len(teile) == 1 else ", ".join(teile[:-1]) + " bzw. " + teile[-1]
+
+
+def _produktnummern(con, scope):
+    if scope.get("kind") == "produkt":
+        return list(scope.get("prefixe") or ())
+    if scope.get("kind") == "bereich":
+        return [r[0] for pre in scope.get("prefixe") or () for r in con.execute(
+            "SELECT produkt_nummer FROM produkte WHERE produkt_nummer LIKE ? "
+            "AND LENGTH(produkt_nummer) = 6 ORDER BY 1", (pre + "%",))]
+    return []
+
+
+def dashboard_weg(con, typ, data):
+    """Kurze Wegbeschreibung ins Dashboard fuer einen Antworttyp, sonst None."""
+    d = data if isinstance(data, dict) else {}
+    sc = d.get("scope") or (d.get("a") or {}).get("scope") or {}
+    kind = sc.get("kind")
+    jahr = d.get("year")
+
+    def tps():
+        if kind == "tp":
+            return list(sc.get("tp_nrs") or [])
+        if kind in ("bereich", "produkt"):
+            return _tp_der_produkte(con, sc.get("prefixe"))
+        if kind == "konto":
+            return _tp_der_konten(con, sc.get("like"), jahr or d.get("year_b"))
+        return []
+
+    weg, ist = None, False
+    if typ in ("teilplan", "bereich", "produkt", "konto"):
+        ist = d.get("wert_typ") == "IST_ERGEBNIS"
+        knopf = _tp_knoepfe(con, tps())
+        if jahr and jahr > 2026:
+            weg = "Finanzplanungsjahre nach 2026 zeigt nur der Tab „Zeitreihe“, und zwar für den Gesamthaushalt."
+        elif jahr and jahr < 2024:
+            knopf = _tp_knoepfe(con, tps(), " – ")
+            weg = f"Tab „Jahresvergleich“, als Basis-Jahr {jahr} wählen" + (
+                f", dann unten bei „Teilplan“ {knopf} auswählen." if knopf else ".")
+        else:
+            weg = (f"Tab „Details“, oben das Jahr {jahr or 2026} wählen"
+                   + (f" und {knopf} anklicken" if knopf else " und den Teilplan anklicken"))
+            nrs = _produktnummern(con, sc)
+            if kind == "konto":
+                weg += f", dann „{sc.get('label', '')}“ ins Suchfeld „Produkt oder Konto suchen“ eingeben."
+            elif len(nrs) == 1:
+                weg += f", dann {nrs[0]} ins Suchfeld „Produkt oder Konto suchen“ eingeben."
+            elif 1 < len(nrs) <= 4:
+                weg += f"; dort stehen die Produkte {', '.join(nrs[:-1])} und {nrs[-1]}."
+            else:
+                weg += "; dort stehen Produkte und Konten."
+    elif typ == "jahressumme":
+        ist = d.get("wert_typ") == "IST_ERGEBNIS"
+        weg = (f"oben das Jahr {jahr} wählen; Erträge, Aufwendungen und Jahresergebnis stehen "
+               "in den Kennzahlen ganz oben, die Aufteilung im Tab „Überblick“.") if jahr else None
+    elif typ == "vergleich":
+        ya, yb = d.get("year_a"), d.get("year_b")
+        ist = "IST_ERGEBNIS" in ((d.get("a") or {}).get("wert_typ"), (d.get("b") or {}).get("wert_typ"))
+        knopf = _tp_knoepfe(con, tps(), " – ") if kind and kind != "gesamt" else None
+        weg = (f"Tab „Jahresvergleich“, Basis-Jahr {ya} und Vergleichs-Jahr {yb} wählen"
+               + (f", dann unten bei „Teilplan“ {knopf} auswählen." if knopf
+                  else "; darunter folgen Ertragsquellen und Aufwendungen je Teilplan."))
+    elif typ == "zeitreihe":
+        pk = d.get("punkte") or []
+        if kind in (None, "gesamt"):
+            weg = "Tab „Zeitreihe“ (Haushaltslage sowie Erträge und Aufwendungen über die Jahre)."
+        elif pk:
+            ist = any(p.get("basis") == "Ist" for p in pk)
+            knopf = _tp_knoepfe(con, tps(), " – ")
+            weg = (f"Tab „Jahresvergleich“, Basis-Jahr {pk[0]['jahr']} und Vergleichs-Jahr "
+                   f"{min(pk[-1]['jahr'], 2026)} wählen"
+                   + (f", dann unten bei „Teilplan“ {knopf} auswählen" if knopf else "")
+                   + ". Einzelne Konten lassen sich im Tab „Details“ mit ⊕ auf den Merkzettel legen, "
+                     "der ihre Jahresentwicklung zeigt.")
+    elif typ == "topn":
+        weg = (f"oben das Jahr {jahr or 2026} wählen; der Tab „Überblick“ zeigt die Aufwendungen je Teilplan, "
+               "einzelne Produkte stehen im Tab „Details“.")
+    elif typ in ("steuerung", "kuerzungsfrage"):
+        filt = SK_FILTER.get(d.get("sk_code"))
+        weg = (f"Tab „Konsolidierungs-Simulator“, Filter „{filt}“ wählen; die Produkte sind dort nach "
+               "Teilplan gruppiert." if filt else
+               "Tab „Überblick“, Diagramm „Aufwendungen nach Teilplan & Steuerungstyp“.")
+    elif typ.startswith("stellenplan") or typ.startswith("personalausgaben"):
+        weg = "Tab „Personal“ (Personalkosten je Teilplan und Stellenplan)."
+    elif typ == "investitionen":
+        ms = d.get("massnahmen") or []
+        such = d.get("suche") or []
+        if such and 0 < len(ms) <= 3:
+            weg = f"Tab „Investitionen“, „{such[0].capitalize()}“ ins Suchfeld „Maßnahme suchen“ eingeben."
+        else:
+            weg = "Tab „Investitionen“ (Filter und Suchfeld „Maßnahme suchen“)."
+    elif typ == "schulden":
+        weg = "Tab „Vermögen“, Unterreiter „Stadt Suhl – Bilanz“, Abschnitt „Schuldenentwicklung 2013–2026“."
+    elif typ == "hsk":
+        weg = "Tab „HSK & Konsolidierung“ (Maßnahmen-Tabelle mit Status-Filter und Suchfeld)."
+    elif typ == "beteiligungen":
+        weg = "Tab „Vermögen“, Unterreiter „Beteiligungen“."
+    elif typ == "bilanz":
+        weg = "Tab „Vermögen“, Unterreiter „Stadt Suhl – Bilanz“."
+    if not weg:
+        return None
+    weg = "Im Dashboard: " + weg[0].upper() + weg[1:] if weg[0].islower() else "Im Dashboard: " + weg
+    if ist:
+        weg += " " + DASHBOARD_IST_HINWEIS
+    return weg
+
+
 def _ergebnis(typ, text, data=None):
     if isinstance(data, dict):
         sc = data.get("scope") or (data.get("a") or {}).get("scope")
@@ -2408,7 +2566,7 @@ def _ergebnis(typ, text, data=None):
     return r, None
 
 
-def dispatch(query_text, json_mode, con):
+def _dispatch(query_text, json_mode, con):
     t = query_text.lower().strip()
 
     # Hilfe — nur als eigenstaendige Anfrage ("Hilfen zur Erziehung" ist KEINE Hilfe-Anfrage)
@@ -2714,6 +2872,20 @@ def dispatch(query_text, json_mode, con):
     if ist_wt is None and scope_wt == "IST_ERGEBNIS":
         data["ist"] = query_jahressumme(con, year, "IST_ERGEBNIS")
     return _ergebnis("jahressumme", format_jahressumme(data, query_text), data)
+
+
+def dispatch(query_text, json_mode, con):
+    """Antwort plus Wegweiser ins Dashboard (siehe dashboard_weg)."""
+    result, err = _dispatch(query_text, json_mode, con)
+    if result and not err:
+        try:
+            weg = dashboard_weg(con, result.get("type") or "", result.get("data"))
+        except Exception:  # Wegweiser darf die Antwort nie verhindern
+            weg = None
+        if weg:
+            result["text"] = result["text"].rstrip() + "\n\n  " + weg
+            result["dashboard_weg"] = weg
+    return result, err
 
 
 def _ist_plan_hinweis(wt_a, wt_b):
