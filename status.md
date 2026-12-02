@@ -23,7 +23,9 @@ monthlyRunningCost: 0
 - [x] Chatbase-Einstellungen (2026-12-02): nur Domain `cortex-ai-solutions.github.io` erlaubt, Begrüßung und Fußtext auf Haushalt umgestellt (keine CDU-Reste mehr), live im Widget geprüft
 - [x] Antworten mit Wegweiser ins Dashboard (2026-12-02): Zeile „Im Dashboard: …“ mit Tab, Jahr, Teilplan und Suchfeld; bei Ist-Werten der Hinweis, dass das Dashboard Planansätze zeigt. Zeitreihe „2023 bis 2026“ und Summe über die Jahre ergänzt (77/77 Tests lokal und live)
 - [x] Warum-Fragen (2026-12-02): `import_vorbericht.py` übernimmt die Erläuterungen aus den Vorberichten der HH-Pläne 2023–2026 (341 Abschnitte, Tabelle `vorbericht_abschnitte`); der Skill zitiert passende Stellen mit Haushaltsplan und Seite („Warum steigen die Sozialkosten?“). 84/84 Tests lokal und live
+- [x] Chatbase-Wissensbasis bereinigt (2026-12-02): alte CDU-Quellen des früheren Agenten gelöscht, nur noch die Hintergrunddatei zum Haushalt; Agent neu trainiert. Haushalts-Agent im Business-Dashboard (Agenten) eingetragen
 - [ ] Datenschutzerklärung auf cortex-ai.de um Chatbase ergänzen (erwähnt es bisher nicht)
+- [ ] Chatbase: neue Instruktionen (Warum-Zeile, 2.997 Zeichen) einfügen und veröffentlichen; Temperatur auf ~0,2 senken, Credit-Limit je Agent setzen (Tobias)
 - [x] Investitionsplan-Drilldown: 9. Tab "Investitionen" — Projekt-Ebene Eigenanteil vs.
       Fördermittel + Kostenentwicklungs-Ranking (Jahres-Prognose-Drift 2023–2026), auf
       Stadtrats-Anfrage. Committet + gepusht (445e070, 23525eb). Umfassender Validitäts-Pruflauf
