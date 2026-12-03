@@ -456,6 +456,10 @@ def get_available_years(con):
 
 
 def get_best_wert_typ(year, con):
+    """Bester PLANwert eines Jahres (Ist waehlt basis_wert_typ ausdruecklich).
+    Fuer 2022 gibt es keinen eigenen Planansatz, nur 'Ansatz Vorjahr' im HH-Plan 2023;
+    bis 2026-12-03 stand IST_ERGEBNIS davor, sodass 'Planansatz 2022 zum Vergleich'
+    das Ist wiederholte."""
     rows = con.execute(
         "SELECT DISTINCT wert_typ FROM haushaltswerte WHERE daten_jahr=?",
         (year,)
@@ -463,7 +467,7 @@ def get_best_wert_typ(year, con):
     available = [r[0] for r in rows]
     if PLAN_QUELLE.get(year) in available:
         return PLAN_QUELLE[year]
-    for preferred in ("PLAN_ANSATZ", "IST_ERGEBNIS", "ANSATZ_VORJAHR", "FINANZPLANUNG"):
+    for preferred in ("PLAN_ANSATZ", "ANSATZ_VORJAHR", "FINANZPLANUNG", "IST_ERGEBNIS"):
         if preferred in available:
             return preferred
     return available[0] if available else "PLAN_ANSATZ"
@@ -1055,16 +1059,28 @@ def zeitreihe_jahre(con, zr, years, default_year):
     return [y for y in range(von, bis + 1) if y in verfuegbar]
 
 
-def query_investitionen(con, suchtokens=None, tp_nrs=None, limit=15):
+def query_investitionen(con, suchtokens=None, tp_nrs=None, limit=15, jahr=None):
     """Investitionsmassnahmen aus dem Investitionsplan (neueste Edition je Massnahme).
 
     Foerderung = Einzahlungskonten 681x (Investitionszuwendungen), wie im Dashboard.
     Eigenanteil = Auszahlungen - Einzahlungen. Suche: ASCII-normalisiert, da die
     PDF-Extraktion Umlaute teils als 'ue' speichert."""
     try:
-        aktuell = con.execute("SELECT MAX(hh_plan_jahr) FROM investitionsmassnahmen_editionen").fetchone()[0]
+        editionen_db = [r[0] for r in con.execute(
+            "SELECT DISTINCT hh_plan_jahr FROM investitionsmassnahmen_editionen ORDER BY 1")]
     except Exception:
         return None
+    if not editionen_db:
+        return None
+    # Gefragtes Jahr = Ansatzjahr einer Edition (seit 2026-12-03; vorher immer die neueste)
+    hinweis = None
+    if jahr in editionen_db:
+        aktuell = jahr
+    else:
+        aktuell = editionen_db[-1]
+        if jahr is not None:
+            hinweis = (f"Einen Investitionsplan mit Ansätzen für {jahr} gibt es in den Daten nicht "
+                       f"(vorhanden: HH-Pläne {editionen_db[0]}–{editionen_db[-1]}); gezeigt wird {aktuell}.")
     produkt_tp = {r[0]: r[1] for r in con.execute(
         "SELECT p.produkt_nummer, t.nummer FROM produkte p JOIN teilplaene t ON p.teilplan_id=t.id")}
 
@@ -1080,7 +1096,8 @@ def query_investitionen(con, suchtokens=None, tp_nrs=None, limit=15):
 
     by_m = {}
     for e in eds:
-        by_m.setdefault(e["massnahme_id"], []).append(dict(e))
+        if e["hh_plan_jahr"] <= aktuell:
+            by_m.setdefault(e["massnahme_id"], []).append(dict(e))
 
     def norm(s):
         s = (s or "").lower()
@@ -1135,7 +1152,7 @@ def query_investitionen(con, suchtokens=None, tp_nrs=None, limit=15):
              "ein_ansatz": sum(m["ein_ansatz"] for m in out),
              "foerderung_ansatz": sum(m["foerderung_ansatz"] for m in out)}
     return {"aktuell": aktuell, "suche": suchtokens, "tp_nrs": tp_nrs, "anzahl": len(out),
-            "summe": summe, "massnahmen": out[:limit] if not such else out}
+            "summe": summe, "massnahmen": out[:limit] if not such else out, "hinweis": hinweis}
 
 
 def query_schulden(con):
@@ -1846,6 +1863,8 @@ def format_investitionen(data, query_text):
         lines.append(f"Investitionsmaßnahmen im HH-Plan {data['aktuell']}{tp} — {data['anzahl']} Maßnahmen, "
                      f"größte nach Auszahlung {data['aktuell']}")
     lines += [_hr(), ""]
+    if data.get("hinweis"):
+        lines += [f"  Hinweis: {data['hinweis']}", ""]
     ms = data["massnahmen"]
     if not ms:
         lines.append("  Keine passende Investitionsmaßnahme gefunden.")
@@ -1891,8 +1910,8 @@ def format_investitionen(data, query_text):
                      f"{fmt_eur(m['foerderung_ansatz']):>15} {fmt_eur(m['aus_ansatz'] - m['ein_ansatz']):>15}")
     if data["anzahl"] > len(ms):
         lines.append(f"  ... und {data['anzahl'] - len(ms)} weitere Maßnahmen")
-    lines += ["", "Werte = Ansatz des aktuellen Haushaltsjahres. Für eine einzelne Maßnahme nach ihrem Namen fragen "
-                  "(z. B. „Fördermittel Ottilienbad“)."]
+    lines += ["", f"Werte = Ansatz {data['aktuell']} laut Investitionsplan im HH-Plan {data['aktuell']}. "
+                  "Für eine einzelne Maßnahme nach ihrem Namen fragen (z. B. „Fördermittel Ottilienbad“)."]
     return "\n".join(lines)
 
 
@@ -2441,9 +2460,12 @@ Beteiligungen ("Wie hat sich die GEWO entwickelt?"), Bilanz 2020/2021
 
 # ── Haupt-Dispatcher ──────────────────────────────────────────────────────────
 
-FP_WARNUNG = ("\nACHTUNG: Finanzplanungswerte (Jahre nach dem aktuellen Haushaltsjahr) sind in den "
-              "Quelldaten auf Teilplan-/Produktebene unzuverlässig (bei der PDF-Extraktion teils "
-              "zwischen Produkten verschoben). Nur die Gesamtsummen sind belastbar.")
+# Bis 2026-12-03 stand hier eine Warnung, die Finanzplanung sei auf Produktebene
+# unzuverlaessig. Ursache war der ETL-Spaltenfehler (etl_spalten.py), seitdem sind die Werte
+# je Konto gegen das PDF geprueft.
+FP_WARNUNG = ("\nHinweis: Finanzplanungswerte (Jahre nach dem aktuellen Haushaltsjahr) sind "
+              "Planungsdaten aus dem Haushaltsplan, keine beschlossenen Ansätze; sie ändern sich "
+              "mit jedem neuen Haushaltsplan.")
 
 
 # ── Wegweiser ins Dashboard ─────────────────────────────────────────────────
@@ -3036,10 +3058,11 @@ def _dispatch(query_text, json_mode, con):
     unbekannt = unbekannte_begriffe(query_text)
     such = [w for w in unbekannt if not any(w.startswith(kw) for kw in INVESTITION_KEYWORDS)]
     if detect_investition(query_text):
-        data = query_investitionen(con, such or None, tp_nrs or None)
+        inv_jahr = years[0] if len(years) == 1 else None
+        data = query_investitionen(con, such or None, tp_nrs or None, jahr=inv_jahr)
         if data is not None:
             if such and not data["massnahmen"]:
-                data = query_investitionen(con, None, tp_nrs or None)  # Suchwort unpassend -> Liste
+                data = query_investitionen(con, None, tp_nrs or None, jahr=inv_jahr)  # Suchwort unpassend -> Liste
             return _ergebnis("investitionen", format_investitionen(data, query_text), data)
 
     # ── Scope bestimmen: Produktbereich > Konto > Teilplan > Gesamt ──────────

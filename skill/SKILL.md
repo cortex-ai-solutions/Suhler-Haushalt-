@@ -12,7 +12,7 @@ Finanzhaushalt (lfd. Verwaltungstaetigkeit und Investitionstaetigkeit).
 
 Die Ausgabe ist fertig formatiert (deutsche Zahlen, "35,281 Mio. €" = 35,3 Millionen).
 Hinweise und Warnungen am Ende der Ausgabe (Ist/Plan gemischt, Finanzplanung
-unzuverlaessig, Satzungswert) bitte sinngemaess an den Nutzer weitergeben.
+nur Planungsdaten, Satzungswert) bitte sinngemaess an den Nutzer weitergeben.
 Die letzte Zeile "Im Dashboard: ..." beschreibt, wo die Zahl im oeffentlichen Dashboard
 (https://cortex-ai-solutions.github.io/Suhler-Haushalt-/) zu finden ist: mitgeben.
 Wenn die Ausgabe "nichts Passendes gefunden" meldet: das ehrlich so sagen,
@@ -74,6 +74,7 @@ budget-suhl "Gewerbesteuer 2024 vs 2026"
 ### Investitionen (Investitionsplan: Auszahlung, Foerdermittel, Eigenanteil, Kostenentwicklung)
 ```bash
 budget-suhl "Welche Investitionen sind 2026 geplant?"
+budget-suhl "Investitionen 2023"
 budget-suhl "Wie hoch sind die Foerdermittel fuer das Ottilienbad?"
 budget-suhl "Was kostet die Bruecke ueber die Hasel?"
 budget-suhl "Investitionen Schulen"
@@ -163,10 +164,11 @@ budget-suhl --json "Gesamthaushalt 2026"
 ## Datenbasis und Grenzen
 - Datenbank: /opt/omni-haushalt/suhl_haushalt.db (SQLite)
 - Ist-Ergebnisse 2021-2024, Planansaetze 2023-2026, Finanzplanung 2027-2029
-- Planwerte 2025 stammen aus dem HH-Plan 2026 (die Extraktion des HH-Plans 2025
-  ist auf Produktebene fehlerhaft)
-- Finanzplanungsjahre nur auf Gesamtebene belastbar (Produkt-/Teilplanebene unzuverlaessig)
-- Investitionsplan: 113 Massnahmen aus den HH-Plaenen 2023-2026
+- Alle Werte sind gegen die Haushaltssatzungen 2023-2026 geprueft (Ertraege, Aufwendungen,
+  ordentliche Ein-/Auszahlungen, Investitionen: exakt) und je Konto mit dem PDF abgeglichen
+  (Pruefung 2026-12-03); Finanzplanungsjahre sind auch auf Produktebene belastbar
+- Investitionsplan: 115 Massnahmen aus den HH-Plaenen 2023-2026; das Jahr in der Frage waehlt
+  den Investitionsplan dieses Jahres ("Investitionen 2023")
 - Stellenplan 2024/2025, HSK (9. Fortschreibung), Beteiligungen 2021-2024, Bilanz 2020/2021
 - Abgeschlossene Jahre (Ist vorhanden): Bereiche/Teilplaene/Konten/Vergleiche zeigen das
   Ist-Ergebnis, der Gesamthaushalt zeigt Satzungswert (Plan) plus Ist-Ergebnis

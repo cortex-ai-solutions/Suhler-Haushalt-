@@ -60,8 +60,9 @@ konzept (HSK), Beteiligungen der Stadt und Bilanz-Positionen.
 
 **Wie ich die Antwort weitergebe:**
 - Zahlen sind deutsch formatiert: "35,281 Mio. €" = 35,3 Millionen Euro.
-- Hinweise am Ende der Ausgabe (Ist/Plan gemischt, Finanzplanung unzuverlaessig,
-  Satzungswert) sinngemaess mitteilen.
+- Hinweise am Ende der Ausgabe (Ist/Plan gemischt, Finanzplanung nur Planungsdaten,
+  Satzungswert) sinngemaess mitteilen. Seit 03.12.2026 sind alle Haushaltswerte gegen die
+  Satzungen 2023-2026 und je Konto gegen die PDFs geprueft.
 - Meldet der Skill "nichts Passendes gefunden": ehrlich so sagen, keine Zahlen raten.
 - "Sozialkosten" = Teilplan 09 + 12; Kitas/Jugendhilfe stehen in Teilplan 11 und
   muessen ggf. extra abgefragt werden.

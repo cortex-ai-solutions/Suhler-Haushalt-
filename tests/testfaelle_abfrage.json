@@ -97,6 +97,10 @@
     {"id": "CH02", "kat": "Chat-Auswertung", "frage": "Beteiligungen 2020", "typ": "beteiligungen", "erwartet": ["Für 2020 liegen keine Kennzahlen vor", "Stadtwerke"], "verboten": ["Keine Daten gefunden"]},
     {"id": "CH03", "kat": "Chat-Auswertung", "frage": "Entwicklung der freiwilligen Leistungen 2023 bis 2026", "typ": "zeitreihe", "erwartet": ["Freiwillige Selbstverwaltungsaufgaben", "4,478 Mio", "4,916 Mio", "Filter „Freiwillig“"], "verboten": ["Stadt Suhl gesamt"], "hinweis": "Aus Chat-Auswertung 03.12.2026: Zeitreihe ignorierte die Steuerungskategorie und lieferte den Gesamthaushalt"},
     {"id": "CH04", "kat": "Chat-Auswertung", "frage": "Freiwillige Leistungen 2023 vs 2026", "typ": "vergleich", "erwartet": ["Freiwillige Selbstverwaltungsaufgaben", "438.337 €"], "verboten": ["Jahresergebnis"]},
-    {"id": "CH05", "kat": "Chat-Auswertung", "frage": "Wie haben sich die freiwilligen Ausgaben seit drei Jahren entwickelt?", "typ": "zeitreihe", "erwartet": ["Freiwillige Selbstverwaltungsaufgaben", "eigene Einordnung"]}
+    {"id": "CH05", "kat": "Chat-Auswertung", "frage": "Wie haben sich die freiwilligen Ausgaben seit drei Jahren entwickelt?", "typ": "zeitreihe", "erwartet": ["Freiwillige Selbstverwaltungsaufgaben", "eigene Einordnung"]},
+    {"id": "ET01", "kat": "ETL-Pruefung", "frage": "Investitionen 2023", "typ": "investitionen", "erwartet": ["HH-Plan 2023", "9,393 Mio", "7,847 Mio"], "verboten": ["HH-Plan 2026"], "hinweis": "Pruefung 03.12.2026: Jahr wurde ignoriert, Investitionsplan 2023 war unvollstaendig (Satzung: 9.393.360 / 7.846.620)"},
+    {"id": "ET02", "kat": "ETL-Pruefung", "frage": "Investitionen 2028", "typ": "investitionen", "erwartet": ["Hinweis", "gezeigt wird 2026"]},
+    {"id": "ET03", "kat": "ETL-Pruefung", "frage": "Gewerbesteuer 2022", "erwartet": ["16,295 Mio", "Planansatz 2022: Aufwendungen 1,309 Mio. €, Erträge 15,560 Mio"], "hinweis": "Planvergleich wiederholte bis 03.12.2026 das Ist"},
+    {"id": "ET04", "kat": "ETL-Pruefung", "frage": "Gesamteinnahmen 2024", "typ": "jahressumme", "erwartet": ["124,399 Mio", "123,750 Mio", "5,669 Mio", "3,507 Mio"], "hinweis": "Satzung 2024 Finanzplan (ordentlich + investiv)"}
   ]
 }
