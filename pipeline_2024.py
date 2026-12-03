@@ -13,12 +13,14 @@ from glob import glob
 
 import pdfplumber
 
+import etl_spalten
+
 # ---------------------------------------------------------------------------
 # Konfiguration
 # ---------------------------------------------------------------------------
 BASE_DIR   = os.path.dirname(os.path.abspath(__file__))
 CHUNKS_DIR = os.path.join(BASE_DIR, "pdf_chunks_2024")
-DB_PATH    = os.path.join(BASE_DIR, "suhl_haushalt_2025.db")  # selbe DB, anderes haushaltsplan_jahr
+DB_PATH    = os.environ.get("HAUSHALT_DB") or os.path.join(BASE_DIR, "suhl_haushalt_2025.db")  # selbe DB, anderes haushaltsplan_jahr
 FAIL_LOG   = os.path.join(BASE_DIR, "parsing_failures_2024.log")
 HAUSHALTSPLAN_JAHR = 2024
 BATCH_SIZE = 500
@@ -132,6 +134,19 @@ def assign_column_gesamt(x: float):
             return year, wert_typ
     return None, None
 
+# Rechte Kanten der Jahresspalten (rechtsbuendige Betraege), gemessen 2026-12-03.
+# Zuordnung ueber x1 statt x0, Versatz je Seite - siehe etl_spalten.py.
+COL_RIGHT        = [335, 381, 426, 471, 516, 561]
+COL_RIGHT_GESAMT = [289, 345, 402, 452, 502, 551]
+
+
+def wert_spalte(w, versatz, gesamt=False):
+    """(daten_jahr, wert_typ) eines Betrags ueber seine rechte Kante, sonst (None, None)."""
+    kanten, defs = (COL_RIGHT_GESAMT, COL_DEFS_GESAMT) if gesamt else (COL_RIGHT, COL_DEFS)
+    i = etl_spalten.spalte(w, kanten, versatz)
+    return (defs[i][2], defs[i][3]) if i is not None else (None, None)
+
+
 
 # ---------------------------------------------------------------------------
 # DB-Kontext
@@ -232,6 +247,8 @@ def extract_page(page, fail_log, page_label: str) -> list:
     if not words:
         return []
 
+    versatz = etl_spalten.seiten_versatz(words, COL_RIGHT)
+
     lines_dict = {}
     for w in words:
         y = round(w["top"])
@@ -273,8 +290,7 @@ def extract_page(page, fail_log, page_label: str) -> list:
             # Dash "-" im Spaltenbereich ist Beschreibungspunktuierung, kein Wert.
             same_line_values = {}
             for w in row:
-                x = round(w["x0"])
-                year, wert_typ = assign_column(x)
+                year, wert_typ = wert_spalte(w, versatz)
                 if year is not None and w["text"].strip() not in ("-", "–"):
                     v = parse_german_number(w["text"])
                     if v is not None:
@@ -315,11 +331,13 @@ def extract_page(page, fail_log, page_label: str) -> list:
         extra_bez_words = []
         for w in row:
             x = round(w["x0"])
-            year, wert_typ = assign_column(x)
+            year, wert_typ = wert_spalte(w, versatz)
             if year is not None:
                 v = parse_german_number(w["text"])
                 if v is not None:
                     values[(year, wert_typ)] = v
+            elif assign_column(x)[0] is not None:
+                pass  # Text oder Zahl im Wertebereich ohne Spalte: nicht Teil der Bezeichnung
             elif pending and empty_after_pending == 0:
                 extra_bez_words.append(decode_cid(w["text"]))
         extra_bez = " ".join(extra_bez_words)
@@ -372,6 +390,8 @@ def extract_page_gesamt(page, fail_log, page_label: str) -> list:
     if not words:
         return []
 
+    versatz = etl_spalten.seiten_versatz(words, COL_RIGHT_GESAMT, x_min=200)
+
     lines_dict = {}
     for w in words:
         y = round(w["top"])
@@ -410,8 +430,7 @@ def extract_page_gesamt(page, fail_log, page_label: str) -> list:
             )
             same_line_values = {}
             for w in row:
-                x = round(w["x0"])
-                year, wert_typ = assign_column_gesamt(x)
+                year, wert_typ = wert_spalte(w, versatz, gesamt=True)
                 if year is not None:
                     v = parse_german_number(w["text"])
                     if v is not None:
@@ -433,11 +452,13 @@ def extract_page_gesamt(page, fail_log, page_label: str) -> list:
         extra_bez_words = []
         for w in row:
             x = round(w["x0"])
-            year, wert_typ = assign_column_gesamt(x)
+            year, wert_typ = wert_spalte(w, versatz, gesamt=True)
             if year is not None:
                 v = parse_german_number(w["text"])
                 if v is not None:
                     values[(year, wert_typ)] = v
+            elif assign_column_gesamt(x)[0] is not None:
+                pass  # Text oder Zahl im Wertebereich ohne Spalte: nicht Teil der Bezeichnung
             elif pending and empty_after_pending == 0:
                 extra_bez_words.append(decode_cid(w["text"]))
         extra_bez = " ".join(extra_bez_words)
@@ -702,6 +723,8 @@ def run_validation(con) -> int:
               AND h.daten_jahr         = 2024
               AND h.wert_typ           = ?
               AND kk.nummer            = ?
+              -- Satzung (Paragraph 1) ohne interne Leistungsbeziehungen 48/58 (wie pipeline_2026.py)
+              AND NOT (kk.nummer IN (4, 5) AND substr(k.konto_nummer, 1, 2) IN ('48', '58'))
             """,
             (HAUSHALTSPLAN_JAHR, wert_typ, kk_nr),
         ).fetchone()[0]

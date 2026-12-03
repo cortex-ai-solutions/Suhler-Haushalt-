@@ -16,6 +16,8 @@ OUT_PATH = os.path.join(BASE_DIR, "budget_data.json")
 # der bekannten KK5-Abweichung 2025 (+4,3 %). Der Ansatz 2025 aus dem HH-Plan 2026
 # (ANSATZ_VORJAHR) trifft die Satzung (KK4 exakt, KK5 -8.970 EUR). Gefunden 2026-12-01,
 # identisch mit PLAN_QUELLE in skill/budget_query.py.
+# Seit dem Spaltenfix vom 2026-12-03 (etl_spalten.py) sind beide Quellen gleich und
+# treffen die Satzung exakt; die Zuordnung bleibt als Absicherung bestehen.
 PLAN_QUELLE = {2025: "ANSATZ_VORJAHR"}
 
 
