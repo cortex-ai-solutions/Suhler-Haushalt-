@@ -266,10 +266,11 @@ def extract_page(page, fail_log, page_label: str) -> list:
                     break
 
         if konto_match:
-            # KK6/7 (Einzahlungen/Auszahlungen) werden vollständig im Gesamtfinanzplan
-            # erfasst. TP-Chunks enthalten dieselben Konten im Teilfinanzplan → überspringen
-            # um Doppelzählung zu vermeiden.
-            if konto_match.group(2)[0] in ("6", "7"):
+            # Laufende KK6/7 kommen aus dem Gesamtfinanzplan (zweiter Pass). Investive
+            # Konten 68/69/78/79 stehen nur hier im Teilfinanzplan je Produkt und werden
+            # wie in den anderen Pipelines uebernommen (bis 2026-12-03 fehlten sie fuer HH23).
+            if (konto_match.group(2)[0] in ("6", "7")
+                    and konto_match.group(2)[:2] not in ("68", "69", "78", "79")):
                 pending = None
                 continue
 
@@ -679,6 +680,7 @@ def run_validation(con) -> int:
               AND h.daten_jahr         = 2023
               AND h.wert_typ           = ?
               AND kk.nummer            = ?
+              AND substr(k.konto_nummer, 1, 2) NOT IN ('48', '58', '68', '69', '78', '79')  -- Satzung: ohne innere Verrechnung und Investitionen
             """,
             (HAUSHALTSPLAN_JAHR, wert_typ, kk_nr),
         ).fetchone()[0]

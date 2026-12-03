@@ -27,6 +27,8 @@ import os
 import sys
 from setup_database import DB_PATH, add_stellenplan_tables
 
+DB_PATH = os.environ.get("HAUSHALT_DB") or DB_PATH  # Probelauf auf einer DB-Kopie
+
 PDF_PATH = os.path.join(os.path.dirname(__file__), "knowledge", "HH-Plan Stadt Suhl 2025.pdf")
 
 # 0-indexed Seitenbereiche im Haupt-PDF (Seiten 893–898)
@@ -67,6 +69,7 @@ def parse_stellenplan_pdf() -> list[tuple]:
 
     current_tp = None       # z. B. "01", "07"
     current_typ = None      # "BEAMTE" | "TARIF"
+    block_start = 0         # Index des ersten Eintrags im aktuellen Beamte-/Arbeitnehmer-Block
 
     # Zeilen überspringen, die Summen oder Textblöcke ankündigen
     SKIP_PREFIXES = (
@@ -91,6 +94,15 @@ def parse_stellenplan_pdf() -> list[tuple]:
                 m = re.search(r"Teilplan\s+(\d+)", line)
                 if m:
                     new_tp = m.group(1).zfill(2)
+                    # "Summe Beamte Teilplan 11" nennt den TP des Blocks darueber. PyMuPDF liefert
+                    # die Ueberschrift "Teilplan 11 - ..." auf S. 898 erst NACH dem Beamtenblock,
+                    # dadurch landeten 2 Stellen A 10 bei TP 10 (korrigiert 2026-12-03).
+                    if line.startswith("Summe"):
+                        for k in range(block_start, len(entries)):
+                            if entries[k][0] != new_tp:
+                                print(f"  [TP-Korrektur] {entries[k][1]}: TP {entries[k][0]} -> {new_tp}")
+                                entries[k] = (new_tp,) + tuple(entries[k][1:])
+                        block_start = len(entries)
                     # Nur vorwärts wechseln, nie rückwärts (verhindert
                     # doppelte TP11-Kopfzeile am Ende von Seite 898)
                     if current_tp is None or int(new_tp) > int(current_tp):
@@ -102,15 +114,18 @@ def parse_stellenplan_pdf() -> list[tuple]:
             # ── Typ-Abschnitt: Beamte / Arbeitnehmer ─────────────────────
             if re.match(r"^1\.\s*Beamte", line):
                 current_typ = "BEAMTE"
+                block_start = len(entries)
                 i += 1
                 continue
             if re.match(r"^2\.\s*Arbeitnehmer", line):
                 current_typ = "TARIF"
+                block_start = len(entries)
                 i += 1
                 continue
             # Manche TPs haben nur Arbeitnehmer ohne "2." Präfix
             if line == "Arbeitnehmer":
                 current_typ = "TARIF"
+                block_start = len(entries)
                 i += 1
                 continue
 

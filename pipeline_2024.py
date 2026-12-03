@@ -37,7 +37,9 @@ COL_DEFS = [
 ]
 
 # Account-Code-Format: PPPPPP.KKKKKK(K) bei x=55-125
-KONTO_LINE_RE = re.compile(r"^(\d{5,6})\.(\d{6,7})$")
+# Optionale fuehrende Ziffer: Tippfehler im HH-Plan 2024, TP 10 S. 53 "2221200.5633000"
+# (Produkt 221200, 90 EUR) - nur wenn danach genau 6 Ziffern + Punkt folgen.
+KONTO_LINE_RE = re.compile(r"^(?:\d(?=\d{6}\.))?(\d{5,6})\.(\d{6,7})$")
 
 # Spalten-Definitionen für Gesamtproduktplan Finanzplan (Seiten 27-41 im Chunk)
 # Jahresspalten liegen ~37px weiter links als in TP-Chunks
@@ -410,7 +412,7 @@ def extract_page_gesamt(page, fail_log, page_label: str) -> list:
         konto_match = None
         konto_word = None
         for w in row:
-            if 65 <= round(w["x0"]) <= 95:
+            if 58 <= round(w["x0"]) <= 95:  # verschobene Seiten: Konto bei x=64,4 (repair_2024_kk67.py)
                 m = PLAIN_KONTO_RE.match(w["text"])
                 # Nur laufende KK6/7 (62-67xxxxx, 72-77xxxxx).
                 # Investive/Finanzierung 68/69/78/79xxxxx bereits in TP-Chunks
@@ -724,7 +726,7 @@ def run_validation(con) -> int:
               AND h.wert_typ           = ?
               AND kk.nummer            = ?
               -- Satzung (Paragraph 1) ohne interne Leistungsbeziehungen 48/58 (wie pipeline_2026.py)
-              AND NOT (kk.nummer IN (4, 5) AND substr(k.konto_nummer, 1, 2) IN ('48', '58'))
+              AND substr(k.konto_nummer, 1, 2) NOT IN ('48', '58', '68', '69', '78', '79')  -- Satzung: ohne innere Verrechnung und Investitionen
             """,
             (HAUSHALTSPLAN_JAHR, wert_typ, kk_nr),
         ).fetchone()[0]

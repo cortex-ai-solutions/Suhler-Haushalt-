@@ -24,11 +24,15 @@ PLAN_QUELLE = {2025: "ANSATZ_VORJAHR"}
 def plan_wt(jahr):
     return PLAN_QUELLE.get(jahr, "PLAN_ANSATZ")
 
+# einzahlungen/auszahlungen = ORDENTLICHE Ein-/Auszahlungen laut Satzung § 1 Nr. 2
+# (ohne Investitions- und Finanzierungstaetigkeit), seit 2026-12-03 fuer alle Jahre gleich.
 GT_BY_YEAR = {
-    2023: {"ertraege": 129_315_250.00, "aufwendungen": 129_724_490.00, "ergebnis": -409_240.00},
-    2024: {"ertraege": 130_353_020.00, "aufwendungen": 133_802_080.00, "ergebnis": -3_449_060.00},
+    2023: {"ertraege": 129_315_250.00, "aufwendungen": 129_724_490.00, "ergebnis": -409_240.00,
+           "einzahlungen": 124_088_080.00, "auszahlungen": 120_677_820.00},
+    2024: {"ertraege": 130_353_020.00, "aufwendungen": 133_802_080.00, "ergebnis": -3_449_060.00,
+           "einzahlungen": 124_398_580.00, "auszahlungen": 123_750_200.00},
     2025: {"ertraege": 136_395_290.00, "aufwendungen": 138_003_230.00, "ergebnis": -1_607_940.00,
-           "einzahlungen": 136_365_830.00, "auszahlungen": 135_802_480.00},
+           "einzahlungen": 130_348_500.00, "auszahlungen": 128_830_370.00},
     2026: {"ertraege": 141_952_900.00, "aufwendungen": 144_971_430.00, "ergebnis": -3_018_530.00,
            "einzahlungen": 135_116_810.00, "auszahlungen": 134_286_770.00},
 }
@@ -361,6 +365,8 @@ def kk4_gruppe(konto_nr: str) -> str:
 
 
 def kk_sum_y(con, kk_nr, jahr, typ):
+    # Ohne interne Leistungsbeziehungen (48/58/69/79, heben sich auf) - so entsprechen
+    # Ertraege/Aufwendungen der Satzung; Ein-/Auszahlungen = ordentlich + investiv (seit 2026-12-03).
     # For FINANZPLANUNG: use only the most recent HH-Plan document per daten_jahr
     # (each document contains multi-year projections; without this filter we'd sum all)
     if typ == "FINANZPLANUNG":
@@ -369,6 +375,7 @@ def kk_sum_y(con, kk_nr, jahr, typ):
             JOIN konten k ON h.konto_id=k.id
             JOIN kontenklassen kk ON k.kontenklasse_id=kk.id
             WHERE h.daten_jahr=? AND h.wert_typ=? AND kk.nummer=?
+              AND substr(k.konto_nummer,1,2) NOT IN ('48','58','69','79')
               AND h.haushaltsplan_jahr = (
                   SELECT MAX(h2.haushaltsplan_jahr) FROM haushaltswerte h2
                   WHERE h2.daten_jahr=? AND h2.wert_typ='FINANZPLANUNG'
@@ -379,6 +386,7 @@ def kk_sum_y(con, kk_nr, jahr, typ):
         JOIN konten k ON h.konto_id=k.id
         JOIN kontenklassen kk ON k.kontenklasse_id=kk.id
         WHERE h.daten_jahr=? AND h.wert_typ=? AND kk.nummer=?
+          AND substr(k.konto_nummer,1,2) NOT IN ('48','58','69','79')
     """, (jahr, typ, kk_nr)).fetchone()[0]
 
 

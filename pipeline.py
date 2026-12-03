@@ -57,6 +57,17 @@ GESAMT_FINANZPLAN_CHUNK = os.path.join(CHUNKS_DIR, "00_3_Gesamtproduktplan.pdf")
 GESAMT_FP_START_PAGE = 26   # 0-basiert (= Seite 27 im Chunk, dok-Seite 126)
 GESAMT_FP_END_PAGE   = 40   # 0-basiert, inklusiv (= Seite 41 im Chunk, dok-Seite 141)
 
+# Zwei Zeilen im Gesamtfinanzplan (Seite 29 im Chunk) sind im PDF als zeichenweise
+# verdrehter Text gespeichert und nicht maschinell lesbar. Werte von Hand aus dem PDF
+# uebernommen (2026-12-03), bestaetigt durch "Ansatz 2025" im HH-Plan 2026.
+# Reihenfolge wie COL_DEFS_GESAMT: Ist 2023, Ansatz 2024, Plan 2025, FP 2026-2028.
+GESAMT_FP_NACHTRAG = {
+    ("6310019", "Verwaltungsgebuehren (Pruefung USt-Pflicht) - eidesstattl. Vers."):
+        (6084.00, 0, 13300, 13300, 13300, 13300),
+    ("6310219", "Verwaltungsgebuehren Ident.pruefung (Pruefung USt-Pflicht) - SP_Schild u."):
+        (419.50, 0, 1900, 1900, 1900, 1900),
+}
+
 # CID-Kodierung → UTF-8 (Umlaute in PDF)
 CID_MAP = {
     "196": "Ae", "214": "Oe", "220": "Ue",
@@ -68,8 +79,10 @@ CID_MAP = {
 GROUND_TRUTH = {
     (4, "PLAN_ANSATZ"): 136_395_290.00,
     (5, "PLAN_ANSATZ"): 138_003_230.00,
-    (6, "PLAN_ANSATZ"): 136_365_830.00,
-    (7, "PLAN_ANSATZ"): 135_802_480.00,
+    # Ordentliche Ein-/Auszahlungen (Satzung § 1 Nr. 2). Bis 2026-12-03 stand hier der
+    # Gesamtbetrag inkl. Investitions- und Finanzierungstaetigkeit (136.365.830 / 135.802.480).
+    (6, "PLAN_ANSATZ"): 130_348_500.00,
+    (7, "PLAN_ANSATZ"): 128_830_370.00,
 }
 
 # Korrekte Teilplan-Bezeichnungen aus dem PDF-TOC (ersetzen Platzhalter in setup_database.py)
@@ -656,6 +669,12 @@ def process_gesamtproduktplan_finanzplan(con, db: DbContext, fail_log) -> dict:
                     stats["errors"] += 1
                     fail_log.write(f"[{label}] Verarbeitungsfehler: {exc}\n")
 
+        for (konto7, bez), werte in GESAMT_FP_NACHTRAG.items():
+            konto_id = db.get_konto_id(konto7, bez)
+            for (_, _, year, wert_typ), betrag in zip(COL_DEFS_GESAMT, werte):
+                pending_rows.append((
+                    HAUSHALTSPLAN_JAHR, year, wert_typ, dummy_prod_id, konto_id, float(betrag),
+                ))
         flush()
 
     except Exception as exc:
@@ -705,7 +724,7 @@ def run_validation(con) -> int:
               AND h.wert_typ           = ?
               AND kk.nummer            = ?
               -- Satzung (Paragraph 1) ohne interne Leistungsbeziehungen 48/58 (wie pipeline_2026.py)
-              AND NOT (kk.nummer IN (4, 5) AND substr(k.konto_nummer, 1, 2) IN ('48', '58'))
+              AND substr(k.konto_nummer, 1, 2) NOT IN ('48', '58', '68', '69', '78', '79')  -- Satzung: ohne innere Verrechnung und Investitionen
             """,
             (HAUSHALTSPLAN_JAHR, wert_typ, kk_nr),
         ).fetchone()[0]

@@ -29,7 +29,7 @@ import sys
 import pdfplumber
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "suhl_haushalt_2025.db")
+DB_PATH = os.environ.get("HAUSHALT_DB") or os.path.join(BASE_DIR, "suhl_haushalt_2025.db")
 
 # ---------------------------------------------------------------------------
 # Editionen-Konfiguration: (hh_plan_jahr, pdf_pfad, section_start_page, section_end_page, has_ve)
@@ -51,10 +51,11 @@ EDITIONS = [
 # Erwartete Grand-Total-Auszahlungen/Einzahlungen (Ansatz-Spalte, Jahr = Edition-Jahr)
 # aus dem jeweiligen Vorbericht-Abschnitt (2.4.3/2.4.4 "Investitionen") zur Validierung.
 # None = noch nicht per Hand verifiziert -> Validierung wird uebersprungen.
+# Seit 2026-12-03 fuer alle Jahre aus der Haushaltssatzung § 1 Nr. 2 (Investitionstaetigkeit).
 EXPECTED_TOTALS = {
-    2023: None,
-    2024: None,
-    2025: None,
+    2023: (7_846_620.00, 9_393_360.00),
+    2024: (5_669_040.00, 3_506_940.00),
+    2025: (6_017_330.00, 5_147_150.00),
     2026: (4_583_090.00, 7_798_730.00),  # (Einzahlungen Ansatz, Auszahlungen Ansatz)
 }
 
@@ -86,19 +87,25 @@ def parse_german_number(s: str):
         return None
 
 
-NUM = r"-?[\d.]+"
+# Planspalten meist ganze Euro, vereinzelt mit Cent ("38.890,00", Kita Arche Noah 2023)
+NUM = r"-?[\d.]+(?:,\d{2})?"
 NUM_DEC = r"-?[\d.,]+"
 # Ab Haushaltsplan 2026 gibt es 7 Zahlenspalten (Ansatz/PW1/PW2/PW3/bisher/VE/Gesamt),
 # 2023-2025 nur 6 (Ansatz/PW1/PW2/PW3/bisher/Gesamt, keine VE-Spalte) - siehe EDITIONS.
 NUMS_TAIL_7 = rf"\s+({NUM})\s+({NUM})\s+({NUM})\s+({NUM})\s+({NUM_DEC})\s+({NUM})\s+({NUM_DEC})"
 NUMS_TAIL_6 = rf"\s+({NUM})\s+({NUM})\s+({NUM})\s+({NUM})\s+({NUM_DEC})\s+({NUM_DEC})"
 
-MEASURE_HEADER_RE = re.compile(r"^(\d{6,10})[ \t]+(\S.*)$", re.MULTILINE)
+# Auch Nummernbereiche wie "000001-000012 Ausstattung TP 1 - 12" (HH-Plan 2023)
+MEASURE_HEADER_RE = re.compile(r"^(\d{6,10}(?:-\d{6,10})?)[ \t]+(\S.*)$", re.MULTILINE)
 ERLAEUTERUNG_MARKER = "Erlaeuterung:"
+# Einige Seiten (HH-Plan 2023) liefern das ae als echten Umlaut statt CID-Code.
+ERL_RE = re.compile(r"Erl(?:ae|\u00e4)uterung:")
 
 
 def compile_row_regexes(has_ve: bool):
-    tail = NUMS_TAIL_7 if has_ve else NUMS_TAIL_6
+    # Zahlenreihe muss am Zeilenende enden - sonst beginnt sie z. B. bei "Klimamittel 2025 0 0 ..."
+    # schon an der Jahreszahl (seit NUM auch Cent-Betraege erlaubt, 2026-12-03).
+    tail = (NUMS_TAIL_7 if has_ve else NUMS_TAIL_6) + r"(?=[ \t]*(?:\n|\Z))"
     summary_re = re.compile(r"(Einzahlungen|Auszahlungen|Zu-/Ueberschuss)" + tail)
     subline_re = re.compile(r"(?<![\d.])(\d{5,6})\.(\d{6,7})\s+(.*?)" + tail, re.DOTALL)
     n_vals = 7 if has_ve else 6
@@ -140,6 +147,45 @@ def extract_section_text(path: str, start_page: int, end_page: int) -> str:
     return "\n".join(clean_lines)
 
 
+def _namensschluessel(s: str) -> str:
+    s = decode_cid(s).lower()
+    for a, b in (("\u00e4", "ae"), ("\u00f6", "oe"), ("\u00fc", "ue"), ("\u00df", "ss")):
+        s = s.replace(a, b)
+    return re.sub(r"[^a-z0-9]", "", s)[:30]
+
+
+def investitionsnummern_index(path: str, start_page: int) -> dict:
+    """Nummer je Massnahmenname aus der Uebersicht 'Zuordnung der Investitionsnummern zu den
+    Teilhaushalten' (die Seiten direkt vor dem Investitionsplan)."""
+    idx = {}
+    zeile_re = re.compile(r"^(\d{10}|\d{6})\s+(.+?)\s+\d{2}(?:-\d{2})?$")
+    with pdfplumber.open(path) as pdf:
+        for pnum in range(max(1, start_page - 4), start_page):
+            for line in (pdf.pages[pnum - 1].extract_text() or "").split("\n"):
+                m = zeile_re.match(line.strip())
+                if m:
+                    idx[_namensschluessel(m.group(2))] = m.group(1)
+    return idx
+
+
+def ergaenze_fehlende_nummern(text: str, index: dict) -> str:
+    """Kopfzeilen ohne Investitionsnummer ergaenzen: Im HH-Plan 2023 fehlt bei
+    "Erneuerung von-Kleist-Strasse ..." (5410701703) die Nummer in der Textebene des PDFs;
+    ohne sie wurden Summen und Konten der vorherigen Massnahme zugeschlagen (2026-12-03).
+    Kriterium: Zeile ohne fuehrende Ziffer, direkt gefolgt von "Erlaeuterung:", deren Name
+    in der Uebersicht steht und deren Nummer im Text sonst nicht als Kopf vorkommt."""
+    lines = text.split("\n")
+    for k in range(len(lines) - 1):
+        z = lines[k].strip()
+        if not z or z[0].isdigit() or not ERL_RE.match(lines[k + 1].strip()):
+            continue
+        nr = index.get(_namensschluessel(z))
+        if nr and not re.search(r"(?m)^" + re.escape(nr) + r"\s", text):
+            print(f"    Nummer ergaenzt: {nr} {z}")
+            lines[k] = f"{nr} {z}"
+    return "\n".join(lines)
+
+
 def parse_measures(full_text: str, has_ve: bool) -> list:
     summary_re, subline_re, n_vals = compile_row_regexes(has_ve)
     val_group_start = 2  # SUMMARY_RE: Gruppe 1 = Label, ab 2 die Zahlenspalten
@@ -154,12 +200,22 @@ def parse_measures(full_text: str, has_ve: bool) -> list:
     # aber immer zeitnah ein "Erlaeuterung:"-Label; bei einer Referenz mitten im Fliesstext folgt
     # stattdessen direkt der naechste Satz. Kandidaten ohne "Erlaeuterung:" vor dem naechsten
     # Kandidaten-Header werden daher verworfen (ihr Text bleibt Teil des vorherigen Chunks).
+    # Seit 2026-12-03 zusaetzlich: Kandidaten OHNE "Erlaeuterung:" gelten als echter Kopf,
+    # wenn ihr Abschnitt eigene Summenzeilen hat UND die vorherige Massnahme ihre Summenzeilen
+    # schon vor diesem Kandidaten hatte (sie ist abgeschlossen). Eine Referenz im Fliesstext
+    # steht dagegen VOR den Summenzeilen der umgebenden Massnahme und bleibt verworfen.
+    # Ohne diese Regel fehlten 3655000001/3655102101 (2023) und 5111002202 (2025); ihre
+    # Konten landeten bei der vorherigen Massnahme.
     filtered = []
     for i, m in enumerate(raw_headers):
         window_end = raw_headers[i + 1].start() if i + 1 < len(raw_headers) else len(full_text)
         window = full_text[m.start():window_end]
-        if ERLAEUTERUNG_MARKER in window:
+        if ERL_RE.search(window):
             filtered.append(m)
+        elif summary_re.search(window):
+            vorher = full_text[filtered[-1].start():m.start()] if filtered else ""
+            if not filtered or summary_re.search(vorher):
+                filtered.append(m)
 
     # Bei Seitenumbruechen mitten in einer Massnahme wiederholt sich die Investitionsnummer
     # manchmal als eigene Kopfzeile (z.B. Fortsetzung nach einem Seitenumbruch). Aufeinander-
@@ -179,8 +235,9 @@ def parse_measures(full_text: str, has_ve: bool) -> list:
         investnr = m.group(1)
         rest_first_line = m.group(2)
 
-        erl_idx = chunk.find(ERLAEUTERUNG_MARKER)
-        header_block = chunk[:erl_idx] if erl_idx != -1 else chunk[:200]
+        erl_m = ERL_RE.search(chunk)
+        erl_idx = erl_m.start() if erl_m else -1
+        header_block = chunk[:erl_idx] if erl_idx != -1 else chunk.split("\n", 1)[0]
         header_lines = header_block.split("\n")
         bezeichnung_parts = [rest_first_line] + [l.strip() for l in header_lines[1:] if l.strip()]
         bezeichnung = " ".join(bezeichnung_parts).strip()
@@ -201,8 +258,11 @@ def parse_measures(full_text: str, has_ve: bool) -> list:
 
         erlaeuterung = ""
         if erl_idx != -1:
-            erl_text_start = erl_idx + len(ERLAEUTERUNG_MARKER)
-            erlaeuterung = chunk[erl_text_start:first_summary_pos].strip()
+            erlaeuterung = chunk[erl_m.end():first_summary_pos].strip()
+        else:  # ohne Label: Text zwischen Kopfzeile und erster Summenzeile
+            erste_zeile_ende = chunk.find("\n")
+            if 0 <= erste_zeile_ende < first_summary_pos:
+                erlaeuterung = chunk[erste_zeile_ende + 1:first_summary_pos].strip()
 
         subline_text = chunk[last_summary_end:]
         sublines = []
@@ -322,6 +382,7 @@ def main():
         print(f"[{hh_plan_jahr}] Extrahiere Seiten {start_page}-{end_page} aus {os.path.basename(pdf_path)} "
               f"(has_ve={has_ve}) ...")
         text = extract_section_text(pdf_path, start_page, end_page)
+        text = ergaenze_fehlende_nummern(text, investitionsnummern_index(pdf_path, start_page))
         measures = parse_measures(text, has_ve)
         print(f"[{hh_plan_jahr}] {len(measures)} Massnahmen geparst.")
 
