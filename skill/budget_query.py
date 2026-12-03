@@ -62,6 +62,8 @@ INTERNE_VERRECHNUNG_PREFIXE = ("48", "58", "69", "79")
 # die Ursache der seit langem bekannten KK5-Abweichung 2025 (+4,3 %). Der Ansatz 2025
 # aus dem HH-Plan 2026 (ANSATZ_VORJAHR) trifft die Satzung: Ertraege exakt,
 # Aufwendungen -8.970 EUR (gleiche Restabweichung wie 2026). Geprueft 2026-12-01.
+# Seit dem Spaltenfix vom 2026-12-03 (etl_spalten.py) sind beide Quellen gleich und
+# treffen die Satzung exakt; die Zuordnung bleibt als Absicherung bestehen.
 PLAN_QUELLE = {2025: "ANSATZ_VORJAHR"}
 
 # Werttyp-Labels fuer die Ausgabe
@@ -644,6 +646,14 @@ def detect_kk(text):
     return None
 
 
+SK_LABELS = {
+    "PFLICHT_STRIKT":   "Strikte Pflichtaufgaben (einklagbarer Rechtsanspruch)",
+    "PFLICHT_ERMESSEN": "Pflichtaufgaben mit Ermessensspielraum",
+    "FREIWILLIG":       "Freiwillige Selbstverwaltungsaufgaben",
+    "UEBERTRAGEN":      "Übertragene Aufgaben (Auftragsangelegenheiten)",
+}
+
+
 def detect_sk(text):
     t = text.lower()
     for code, keywords in SK_KEYWORDS.items():
@@ -793,8 +803,9 @@ def detect_beteiligungen(text, con):
         namenswoerter = [w for w in tokens(r["name"] or "") if len(w) >= 6 and w not in generisch]
         if any(tok == w or tok.startswith(w) for tok in toks for w in namenswoerter):
             return True, r["kuerzel"]
-    if any(kw in t for kw in BETEILIGUNG_KEYWORDS):
-        return True, None
+    # Kuerzel vor generischem Stichwort: "Kostenentwicklung der SNG (Beteiligung)"
+    # lieferte frueher die Jahresuebersicht aller Firmen statt der SNG
+    # (Chat-Auswertung 03.12.2026).
     # Laengere Kuerzel zuerst ("SWSZ_NETZ" vor "SWSZ")
     for r in sorted(rows, key=lambda r: -len(r["kuerzel"] or "")):
         kuerzel = (r["kuerzel"] or "").lower()
@@ -807,6 +818,8 @@ def detect_beteiligungen(text, con):
         first_word = name.split()[0] if name else ""
         if len(first_word) >= 4 and first_word not in zu_allgemein and first_word in toks:
             return True, r["kuerzel"]
+    if any(kw in t for kw in BETEILIGUNG_KEYWORDS):
+        return True, None
     return False, None
 
 
@@ -896,6 +909,9 @@ def _scope_where(scope):
                 [f"{pre}%" for pre in scope["prefixe"]])
     if kind == "konto":
         return "LOWER(k.bezeichnung) LIKE ?", [scope["like"]]
+    if kind == "sk":
+        return ("p.steuerungs_kategorie_id = (SELECT id FROM steuerungs_kategorien WHERE code = ?)",
+                [scope["code"]])
     raise ValueError(kind)
 
 
@@ -911,9 +927,10 @@ def query_scope(con, scope, year, wert_typ=None):
     where, params = _scope_where(scope)
     kind = scope["kind"]
     group_col = {"tp": "t.nummer", "bereich": "p.produkt_nummer", "produkt": "p.produkt_nummer",
-                 "konto": "k.konto_nummer"}[kind]
+                 "sk": "p.produkt_nummer", "konto": "k.konto_nummer"}[kind]
     name_col = {"tp": "t.bezeichnung", "bereich": "t.nummer || ' ' || t.bezeichnung",
-                "produkt": "t.nummer || ' ' || t.bezeichnung", "konto": "k.bezeichnung"}[kind]
+                "produkt": "t.nummer || ' ' || t.bezeichnung", "sk": "t.nummer || ' ' || t.bezeichnung",
+                "konto": "k.bezeichnung"}[kind]
 
     rows = con.execute(f"""
         SELECT {group_col} AS gruppe, MAX({name_col}) AS name, MAX(p.bezeichnung) AS produkt_name,
@@ -1705,6 +1722,8 @@ def _scope_titel(scope):
         return f"{scope['label']} (Produkte {', '.join(p + 'x' * (6 - len(p)) for p in scope['prefixe'])})"
     if k == "produkt":
         return f"{scope['label']} (Produkt{'e' if len(scope['prefixe']) > 1 else ''} {', '.join(scope['prefixe'])})"
+    if k == "sk":
+        return f"{scope['label']} (alle Produkte dieser Steuerungskategorie)"
     return f"Konten „{scope['label']}“"
 
 
@@ -1757,6 +1776,9 @@ def format_zeitreihe(data, query_text):
                       "(laufende/künftige Jahre)."]
     if data["scope"]["kind"] in ("tp", "bereich", "produkt"):
         lines.append("  Werte inkl. interner Leistungsverrechnung.")
+    if data["scope"]["kind"] == "sk":
+        lines.append("  Zuordnung der Produkte zu den Steuerungskategorien: eigene Einordnung im Dashboard "
+                     "(nicht Teil des Haushaltsplans); einige Produkte sind noch nicht eingeordnet.")
     return "\n".join(lines)
 
 
@@ -1931,12 +1953,7 @@ def format_steuerung(data, query_text):
     items = data["items"]
     total = data["total"]
 
-    sk_labels = {
-        "PFLICHT_STRIKT":   "Strikte Pflichtaufgaben (einklagbarer Rechtsanspruch)",
-        "PFLICHT_ERMESSEN": "Pflichtaufgaben mit Ermessensspielraum",
-        "FREIWILLIG":       "Freiwillige Selbstverwaltungsaufgaben",
-        "UEBERTRAGEN":      "Uebertragene Aufgaben (Auftragsangelegenheiten)",
-    }
+    sk_labels = SK_LABELS
 
     lines = [
         f'Anfrage: {query_text}', "",
@@ -2253,6 +2270,31 @@ def format_beteiligungen(data, query_text):
             nach_eav = fmt_teur(j['jahresergebnis_nach_eav_teur'])
             ma = str(j["mitarbeiter"]) if j["mitarbeiter"] is not None else "—"
             lines.append(f"  {j['jahr']:<6} {umsatz:>14} {erg:>16} {nach_eav:>14} {ma:>12}")
+
+        jahre = data["jahre"]
+        hinweise = []
+        # Entwicklung erstes -> letztes Jahr mit Wert
+        for feld, label in (("umsatz_teur", "Umsatz"), ("jahresergebnis_teur", "Jahresergebnis")):
+            werte = [(j["jahr"], j[feld]) for j in jahre if j[feld] is not None]
+            if len(werte) >= 2:
+                (j0, v0), (j1, v1) = werte[0], werte[-1]
+                diff = v1 - v0
+                pct = f" ({diff / abs(v0) * 100:+.1f} %)".replace(".", ",") if v0 else ""
+                hinweise.append(f"{label} {j0} → {j1}: {fmt_teur(v0)} → {fmt_teur(v1)}, "
+                                f"Veränderung {'+' if diff > 0 else ''}{fmt_teur(diff)}{pct}")
+        # Verlustübernahme per Ergebnisabführungsvertrag (z. B. SNG im Stadtwerke-Verbund)
+        if any((j["jahresergebnis_teur"] or 0) < 0 and j["jahresergebnis_nach_eav_teur"] == 0 for j in jahre):
+            hinweise.append("Der Verlust wird über einen Ergebnisabführungsvertrag (EAV) von der "
+                            "Muttergesellschaft im städtischen Unternehmensverbund übernommen, "
+                            "daher „n. EAV“ = 0.")
+        vorhanden = [j["jahr"] for j in jahre]
+        fehlend = [y for y in data.get("gefragte_jahre", []) if y not in vorhanden]
+        if fehlend and vorhanden:
+            hinweise.append(f"Für {', '.join(map(str, fehlend))} liegen keine Kennzahlen vor; "
+                            f"erfasst sind {vorhanden[0]}–{vorhanden[-1]} (Beteiligungsbericht 2024).")
+        if hinweise:
+            lines.append("")
+            lines += [f"  {h}" for h in hinweise]
         return "\n".join(lines)
 
     # Uebersicht ueber alle Firmen
@@ -2263,6 +2305,11 @@ def format_beteiligungen(data, query_text):
         f"Beteiligungen Stadt Suhl — Jahresergebnisse ({jahr_label})",
         _hr(), "",
     ]
+    if data.get("jahr_ohne_daten"):
+        vj = data.get("verfuegbare_jahre") or []
+        lines += [f"  Für {data['jahr_ohne_daten']} liegen keine Kennzahlen vor"
+                  + (f" (erfasst: {vj[0]}–{vj[-1]})" if vj else "")
+                  + ". Angezeigt wird der neueste Stand je Gesellschaft.", ""]
     if not firmen:
         lines.append("  Keine Daten gefunden.")
         return "\n".join(lines)
@@ -2479,7 +2526,13 @@ def dashboard_weg(con, typ, data):
         return []
 
     weg, ist = None, False
-    if typ in ("teilplan", "bereich", "produkt", "konto"):
+    if kind == "sk" and typ in ("zeitreihe", "vergleich"):
+        # Das Dashboard filtert nur im Simulator nach Steuerungskategorie (ein Jahr)
+        filt = SK_FILTER.get(sc.get("code"))
+        weg = (f"Tab „Konsolidierungs-Simulator“, Filter „{filt}“ wählen; dort stehen die Produkte "
+               "dieser Kategorie mit ihrem Planansatz. Eine Entwicklung über mehrere Jahre zeigt "
+               "das Dashboard für diese Kategorie nicht." if filt else None)
+    elif typ in ("teilplan", "bereich", "produkt", "konto"):
         ist = d.get("wert_typ") == "IST_ERGEBNIS"
         knopf = _tp_knoepfe(con, tps())
         if jahr and jahr > 2026:
@@ -2943,6 +2996,17 @@ def _dispatch(query_text, json_mode, con):
     if bet_match and has_beteiligungen_tables(con):
         bet_year = years[0] if (years and not bet_kuerzel) else None
         data = query_beteiligungen(con, bet_year, bet_kuerzel)
+        verfuegbar = [r[0] for r in con.execute(
+            "SELECT DISTINCT jahr FROM beteiligungen_kennzahlen ORDER BY jahr")]
+        data["gefragte_jahre"] = sorted(set(years)) if years else []
+        data["verfuegbare_jahre"] = verfuegbar
+        # Jahr ohne Kennzahlen (z. B. "2020 bis 2024"): neuesten Stand je Firma zeigen
+        # und die vorhandenen Jahre nennen, statt nur "Keine Daten gefunden"
+        if data["mode"] == "uebersicht" and bet_year and not data["firmen"]:
+            ersatz = query_beteiligungen(con, None, None)
+            ersatz.update(gefragte_jahre=data["gefragte_jahre"], verfuegbare_jahre=verfuegbar,
+                          jahr_ohne_daten=bet_year)
+            data = ersatz
         return _ergebnis("beteiligungen", format_beteiligungen(data, query_text), data)
 
     # Schulden (vor Bilanz: "Verbindlichkeiten" bleibt Bilanz, "Schulden" hierher)
@@ -3038,6 +3102,11 @@ def _dispatch(query_text, json_mode, con):
                 break
         else:
             return _ergebnis("unbekannt", format_unbekannt(unbekannt, query_text), {"begriffe": unbekannt})
+
+    # Steuerungskategorie ueber mehrere Jahre ("Entwicklung der freiwilligen Leistungen",
+    # "freiwillige Leistungen 2023 vs 2026") -> Scope ueber alle Produkte der Kategorie
+    if sk_code and scope["kind"] == "gesamt" and (zr is not None or (is_comparison and len(years) >= 2)):
+        scope = {"kind": "sk", "code": sk_code, "label": SK_LABELS[sk_code]}
 
     # Zeitreihe
     if zr is not None:

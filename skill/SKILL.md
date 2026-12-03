@@ -1,6 +1,6 @@
 ---
 name: budget-suhl
-description: "Haushalt und Finanzen der Stadt Suhl (2021-2029): Ausgaben, Einnahmen, Jahresergebnis, Teilplaene, Jahresvergleiche, Entwicklung/Zeitreihen ueber mehrere Jahre ('letzte 4 Jahre', 'seit 2022'), einzelne Aufgabenbereiche (Feuerwehr, Kitas, Jugendhilfe, Hilfen zur Erziehung, Sozialhilfe, Kosten der Unterkunft, Asyl, Schulen, Bibliothek, Museum, Musikschule, VHS, Baeder, Sport, Tourismus, OePNV, Friedhof, Strassenreinigung, Gruenanlagen, Abfall), einzelne Steuern und Zuweisungen (Grundsteuer, Gewerbesteuer, Einkommensteuer-Anteil, Schluesselzuweisungen, Hundesteuer), einzelne Produkte nach ihrem Namen im Haushaltsplan (z. B. Stadtrat, Strassenbeleuchtung, Ortsteilverwaltung, Weihnachtsmarkt, Waffenmuseum, Eingliederungshilfe), Investitionsmassnahmen mit Foerdermitteln und Eigenanteil (z. B. Ottilienbad, Aue-Schule, Bruecken), Schuldenstand/Verschuldung pro Kopf, Top-Ausgaben, Pflicht- vs. freiwillige Leistungen, Fragen wo die Stadt sparen oder kuerzen koennte (Uebersicht der freiwilligen Leistungen mit Hinweis auf die Verantwortung des Stadtrats), Ist-Ergebnisse abgeschlossener Jahre, Gruende und Begruendungen fuer Veraenderungen ("Warum steigen die Sozialkosten?", aus den Vorberichten der Haushaltsplaene). Ausserdem: Stellenplan/Personalstellen, Personalausgaben/Personalquote, Haushaltssicherungskonzept HSK, Beteiligungen der Stadt (Stadtwerke, GeWo, EBKDS, SNG, CCS ...), Bilanz 2020/2021. Verwende diesen Skill bei jeder Frage zu Haushalt, Finanzen, Kosten eines Bereichs, Steuern, Investitionen, Foerdermitteln, Schulden, Personal, HSK, Beteiligungen oder Bilanz der Stadt Suhl."
+description: "Haushalt und Finanzen der Stadt Suhl (2021-2029): Ausgaben, Einnahmen, Jahresergebnis, Teilplaene, Jahresvergleiche, Entwicklung/Zeitreihen ueber mehrere Jahre ('letzte 4 Jahre', 'seit 2022'), einzelne Aufgabenbereiche (Feuerwehr, Kitas, Jugendhilfe, Hilfen zur Erziehung, Sozialhilfe, Kosten der Unterkunft, Asyl, Schulen, Bibliothek, Museum, Musikschule, VHS, Baeder, Sport, Tourismus, OePNV, Friedhof, Strassenreinigung, Gruenanlagen, Abfall), einzelne Steuern und Zuweisungen (Grundsteuer, Gewerbesteuer, Einkommensteuer-Anteil, Schluesselzuweisungen, Hundesteuer), einzelne Produkte nach ihrem Namen im Haushaltsplan (z. B. Stadtrat, Strassenbeleuchtung, Ortsteilverwaltung, Weihnachtsmarkt, Waffenmuseum, Eingliederungshilfe), Investitionsmassnahmen mit Foerdermitteln und Eigenanteil (z. B. Ottilienbad, Aue-Schule, Bruecken), Schuldenstand/Verschuldung pro Kopf, Top-Ausgaben, Pflicht- vs. freiwillige Leistungen (auch deren Entwicklung ueber mehrere Jahre), Fragen wo die Stadt sparen oder kuerzen koennte (Uebersicht der freiwilligen Leistungen mit Hinweis auf die Verantwortung des Stadtrats), Ist-Ergebnisse abgeschlossener Jahre, Gruende und Begruendungen fuer Veraenderungen ("Warum steigen die Sozialkosten?", aus den Vorberichten der Haushaltsplaene). Ausserdem: Stellenplan/Personalstellen, Personalausgaben/Personalquote, Haushaltssicherungskonzept HSK, Beteiligungen der Stadt (Stadtwerke, GeWo, EBKDS, SNG, CCS ...), Bilanz 2020/2021. Verwende diesen Skill bei jeder Frage zu Haushalt, Finanzen, Kosten eines Bereichs, Steuern, Investitionen, Foerdermitteln, Schulden, Personal, HSK, Beteiligungen oder Bilanz der Stadt Suhl."
 metadata: { "openclaw": { "emoji": "🏛️" } }
 ---
 
@@ -90,6 +90,8 @@ budget-suhl "Verschuldung pro Kopf 2024"
 budget-suhl "Top 5 Ausgaben 2026"
 budget-suhl "Welche Ausgaben sind Pflichtaufgaben 2026"
 budget-suhl "Freiwillige Leistungen 2026"
+budget-suhl "Entwicklung der freiwilligen Leistungen 2023 bis 2026"
+budget-suhl "Freiwillige Leistungen 2023 vs 2026"
 ```
 
 ### Spar-/Kuerzungsfragen
@@ -137,6 +139,7 @@ budget-suhl "Welche HSK-Massnahmen gibt es fuer Soziales?"
 budget-suhl "Welche Gewinne erwirtschaften die Beteiligungen?"
 budget-suhl "Wie hat sich die GEWO entwickelt?"
 budget-suhl "SWSZ Netz Jahresergebnis"
+budget-suhl "Kostenentwicklung der SNG 2020 bis 2024"
 ```
 
 ### Bilanz (nur 2020/2021)
