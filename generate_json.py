@@ -932,6 +932,7 @@ def main():
 
     # ── Schuldenentwicklung ───────────────────────────────────────────────────
     result["schulden"] = make_schulden(con)
+    result["finanzierung"] = make_finanzierung(con)
 
     # ── Zweckverbände ─────────────────────────────────────────────────────────
     result["zweckverbände"] = make_zweckverbände(con)
@@ -1349,6 +1350,46 @@ def make_schulden(con) -> list:
         }
         for r in rows
     ]
+
+
+# Finanzierungstaetigkeit (Gesamtfinanzplan, Produkt 000000, Konten 69/79 ausser 698/798; seit
+# 04.12.2026 in der DB, import_finanzierung.py). Gruppen nach den ersten drei Ziffern.
+FINANZIERUNG_GRUPPEN = {
+    "kreditaufnahme": ("692",),      # Aufnahme von Krediten fuer Investitionen (ab 2026: ThuerKIpG)
+    "tilgung": ("792",),             # Tilgung von Krediten fuer Investitionen
+    "kassenkredit_aufnahme": ("694",),
+    "kassenkredit_rueckzahlung": ("794",),
+}
+
+
+def make_finanzierung(con) -> list:
+    """Kreditaufnahme und Tilgung je Jahr. Quelle je Jahr: Ist (neuester Plan, der es nennt), sonst
+    Planansatz des eigenen Plans, sonst Ansatz im Folgeplan, sonst Finanzplanung des neuesten Plans."""
+    rows = con.execute("""
+        SELECT h.haushaltsplan_jahr, h.daten_jahr, h.wert_typ, substr(k.konto_nummer,1,3), SUM(h.betrag)
+        FROM haushaltswerte h JOIN konten k ON k.id=h.konto_id JOIN produkte p ON p.id=h.produkt_id
+        WHERE p.produkt_nummer='000000' AND substr(k.konto_nummer,1,2) IN ('69','79')
+          AND substr(k.konto_nummer,1,3) NOT IN ('698','798')
+        GROUP BY 1,2,3,4""").fetchall()
+    werte = {}
+    for hj, dj, wt, pre, betrag in rows:
+        werte.setdefault((dj, wt, hj), {}).setdefault(pre, 0.0)
+        werte[(dj, wt, hj)][pre] += betrag or 0.0
+    out = []
+    for dj in sorted({k[0] for k in werte}):
+        quellen = (sorted([k for k in werte if k[0] == dj and k[1] == "IST_ERGEBNIS"], key=lambda k: -k[2])
+                   + [k for k in werte if k == (dj, "PLAN_ANSATZ", dj)]
+                   + [k for k in werte if k == (dj, "ANSATZ_VORJAHR", dj + 1)]
+                   + sorted([k for k in werte if k[0] == dj and k[1] == "FINANZPLANUNG"], key=lambda k: -k[2]))
+        if not quellen:
+            continue
+        q = quellen[0]
+        e = {"jahr": dj, "grundlage": {"IST_ERGEBNIS": "Ist", "PLAN_ANSATZ": "Plan", "ANSATZ_VORJAHR": "Plan",
+                                       "FINANZPLANUNG": "Finanzplanung"}[q[1]], "haushaltsplan": q[2]}
+        for name, pres in FINANZIERUNG_GRUPPEN.items():
+            e[name] = round(sum(werte[q].get(x, 0.0) for x in pres), 2)
+        out.append(e)
+    return out
 
 
 AKTUELLES_INVESTITIONSJAHR = 2026

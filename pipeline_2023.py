@@ -389,7 +389,9 @@ def extract_page_gesamt(page, fail_log, page_label: str) -> list:
         for w in row:
             if 60 <= round(w["x0"]) <= 100:
                 m = PLAIN_KONTO_RE.match(w["text"])
-                if m and w["text"][0] in ("6", "7") and w["text"][:2] not in ("68", "69", "78", "79"):
+                # 69/79 ausser 698/798 = Finanzierungstaetigkeit (nur im GFP), seit 04.12.2026 uebernommen
+                if (m and w["text"][0] in ("6", "7") and w["text"][:2] not in ("68", "78")
+                        and w["text"][:3] not in ("698", "798")):
                     konto_match = m
                     konto_word = w
                 break

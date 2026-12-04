@@ -20,7 +20,10 @@ konzept (HSK), Beteiligungen der Stadt und Bilanz-Positionen.
   Kosten der Unterkunft, Bibliothek, Baeder, OePNV, Friedhof ... (Produktrahmen)
 - Einzelne Steuern/Zuweisungen: Grundsteuer, Gewerbesteuer, Schluesselzuweisungen ...
 - Investitionsmassnahmen: Auszahlung, Foerdermittel, Eigenanteil, Kostenentwicklung
-- Schuldenstand 2013-2026 inkl. pro Kopf
+- Schuldenstand 2013-2026 inkl. pro Kopf (HH-Plan 2026, eigene Investitionskredite)
+- Kreditaufnahme und Tilgung je Jahr 2021-2029 (Gesamtfinanzplan); ab 2026 Kredite nach ThuerKIpG
+  (2026: 8 Mio. EUR, bis 2029 rund 15 Mio. EUR, Zins und Tilgung traegt das Land) - NICHT mehr
+  "keine Neuverschuldung" sagen
 - Einzelne Produkte nach ihrem Namen im HH-Plan (Stadtrat, Strassenbeleuchtung, Weihnachtsmarkt ...)
 - Abgeschlossene Jahre (bis 2024) mit Ist-Ergebnis, Plan zum Vergleich
 - Steuerungskategorien: Pflicht vs. freiwillig
@@ -104,6 +107,7 @@ budget-suhl "Welche Investitionen sind 2026 geplant?"
 budget-suhl "Foerdermittel Ottilienbad"
 budget-suhl "Investitionen Schulen"
 budget-suhl "Wie hat sich der Schuldenstand entwickelt?"
+budget-suhl "Wie viel Kredit nimmt Suhl 2026 auf?"
 
 ### Stellenplan (Personalstellen / Headcount)
 budget-suhl "Wie viele Planstellen hat Suhl 2025"
@@ -193,7 +197,8 @@ IST-Ergebnisse: 2021, 2022, 2023, 2024
 Plan-Ansaetze: 2023, 2024, 2025 (aus HH-Plan 2026), 2026
 Finanzplanung: 2027, 2028, 2029 (nur Gesamtsummen belastbar)
 Investitionsplan: 113 Massnahmen, HH-Plaene 2023-2026
-Schulden: 2013-2026 (2025/2026 Prognose)
+Schulden: 2013-2026 (2026 Prognose; Quelle HH-Plan 2026 S. 93)
+Kreditaufnahme/Tilgung: 2021-2029 (Ist bis 2024, Plan 2025/2026, Finanzplanung 2027-2029)
 Stellenplan: 2024 (Plan+Ist-30.06) und 2025 (Plan) — 2023 noch nicht verfuegbar
 HSK: 78 Massnahmen, Jahreswerte 2013-2025
 Beteiligungen: 15 Gesellschaften, Kennzahlen 2021-2024

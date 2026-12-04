@@ -154,8 +154,9 @@ def main():
         nur_db_gfp = sorted(set(gdb) - set(gtxt))
         nur_txt_gfp = sorted(set(gtxt) - set(gdb))
 
-        # Investive und Finanzierungszeilen stehen nur im Gesamtfinanzplan (nicht auf 000000 gespeichert):
-        # Summe ueber alle Produkte der Teilfinanzplaene muss gleich sein.
+        # Investive Zeilen (68/78) des Gesamtfinanzplans stehen nicht auf 000000: Summe ueber alle Produkte
+        # der Teilfinanzplaene muss gleich sein. Finanzierungszeilen (69/79 ausser 698/798) liegen seit
+        # 04.12.2026 auf 000000 und werden oben direkt verglichen; was hier noch landet, fehlt in der DB.
         inv_gleich, inv_diff, finanzierung = 0, [], []
         for k in nur_txt_gfp:
             if k[:2] not in ("68", "69", "78", "79"):

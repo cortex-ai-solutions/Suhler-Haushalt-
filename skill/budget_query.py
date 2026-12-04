@@ -325,6 +325,16 @@ INVESTITION_KEYWORDS = (
 # Schuldenstand (Tabelle schulden_entwicklung)
 SCHULDEN_KEYWORDS = ("schulden", "verschuldung", "schuldenstand", "kredit", "darlehen")
 
+# Finanzierungstaetigkeit (seit 2026-12-04 in der DB): Kreditaufnahme, Tilgung, Kassenkredite.
+# Vor Schulden geprueft ("Wie viel Kredit nimmt Suhl auf?" ist keine Frage nach dem Schuldenstand).
+FINANZIERUNG_KEYWORDS = ("kreditaufnahm", "neuverschuld", "tilgung", "tilgen", "getilgt", "kassenkredit",
+                         "liquiditätskredit", "liquiditaetskredit", "kipg", "neue kredite", "neuen kredit",
+                         "kredite aufnehm", "kredit aufnehm")
+KIPG_HINWEIS = ("Die Kreditaufnahmen ab 2026 sind Kredite nach dem Thüringer Kommunalinvestitionsprogramm "
+                "(ThürKIpG), Kreditkontingent der Stadt insgesamt 14.998.520 €. Für Zins und Tilgung kommt "
+                "das Land auf; sie zählen deshalb nicht zum Schuldenstand der eigenen Investitionskredite "
+                "(HH-Plan 2026, Vorbericht S. 93).")
+
 # Zeitreihe ("Entwicklung", "Verlauf", "letzte N Jahre", "seit 2022")
 ZEITREIHE_KEYWORDS = (
     "entwicklung", "entwickelt", "entwickeln", "verlauf", "zeitreihe", "trend",
@@ -739,6 +749,14 @@ def detect_schulden(text):
     # "schuldnerberatung" soll NICHT triggern -> Token muss mit Stichwort beginnen
     return any(tok.startswith(kw) for kw in SCHULDEN_KEYWORDS for tok in toks
                if not tok.startswith("schuldner"))
+
+
+def detect_finanzierung(text):
+    t = text.lower()
+    if any(kw in t for kw in FINANZIERUNG_KEYWORDS):
+        return True
+    return "kredit" in t and bool(re.search(
+        r"\b(nimmt|nehmen|aufnehmen|aufgenommen|aufnahme|leiht|leihen|geliehen)\b", t))
 
 
 def detect_zeitreihe(text):
@@ -1163,6 +1181,39 @@ def query_schulden(con):
     except Exception:
         return None
     return [dict(r) for r in rows]
+
+
+def query_finanzierung(con):
+    """Kreditaufnahme und Tilgung je Jahr aus dem Gesamtfinanzplan (Produkt 000000, Konten 69/79
+    ausser 698/798 = interne Verrechnung). Quelle je Jahr wie make_finanzierung() in generate_json.py:
+    Ist (neuester Plan), sonst Planansatz des eigenen Plans, sonst Ansatz im Folgeplan, sonst
+    Finanzplanung des neuesten Plans."""
+    rows = con.execute("""
+        SELECT h.haushaltsplan_jahr, h.daten_jahr, h.wert_typ, SUBSTR(k.konto_nummer,1,3), SUM(h.betrag)
+        FROM haushaltswerte h JOIN konten k ON k.id=h.konto_id JOIN produkte p ON p.id=h.produkt_id
+        WHERE p.produkt_nummer = ? AND SUBSTR(k.konto_nummer,1,2) IN ('69','79')
+          AND SUBSTR(k.konto_nummer,1,3) NOT IN ('698','798')
+        GROUP BY 1,2,3,4""", (GESAMTFINANZPLAN_PRODUKT,)).fetchall()
+    werte = {}
+    for hj, dj, wt, pre, betrag in rows:
+        d = werte.setdefault((dj, wt, hj), {})
+        d[pre] = d.get(pre, 0.0) + (betrag or 0.0)
+    out = []
+    for dj in sorted({k[0] for k in werte}):
+        quellen = (sorted([k for k in werte if k[0] == dj and k[1] == "IST_ERGEBNIS"], key=lambda k: -k[2])
+                   + [k for k in werte if k == (dj, "PLAN_ANSATZ", dj)]
+                   + [k for k in werte if k == (dj, "ANSATZ_VORJAHR", dj + 1)]
+                   + sorted([k for k in werte if k[0] == dj and k[1] == "FINANZPLANUNG"], key=lambda k: -k[2]))
+        if not quellen:
+            continue
+        q = quellen[0]
+        w = werte[q]
+        out.append({"jahr": dj, "wert_typ": q[1], "haushaltsplan": q[2],
+                    "grundlage": {"IST_ERGEBNIS": "Ist", "PLAN_ANSATZ": "Plan", "ANSATZ_VORJAHR": "Plan",
+                                  "FINANZPLANUNG": "Finanzplanung"}[q[1]],
+                    "kreditaufnahme": w.get("692", 0.0), "tilgung": w.get("792", 0.0),
+                    "kassenkredit_aufnahme": w.get("694", 0.0), "kassenkredit_rueckzahlung": w.get("794", 0.0)})
+    return out
 
 
 def query_topn(con, n, year, kk=5, wert_typ=None):
@@ -1915,7 +1966,35 @@ def format_investitionen(data, query_text):
     return "\n".join(lines)
 
 
-def format_schulden(rows, query_text):
+def format_finanzierung(fin, query_text, years=None, schulden=None):
+    zeilen = [r for r in fin if years and min(years) <= r["jahr"] <= max(years)] or fin
+    lines = [f"Anfrage: {query_text}", "", "Kreditaufnahme und Tilgung Stadt Suhl (Gesamtfinanzplan)", _hr(), "",
+             f"  {'Jahr':<6} {'Kreditaufnahme':>16} {'Tilgung':>15}   Grundlage", f"  {'─'*58}"]
+    for r in zeilen:
+        ka = fmt_eur(r["kreditaufnahme"]) if r["kreditaufnahme"] else "—"
+        ti = fmt_eur(r["tilgung"]) if r["tilgung"] else "—"
+        lines.append(f"  {r['jahr']:<6} {ka:>16} {ti:>15}   {r['grundlage']} (HH-Plan {r['haushaltsplan']})")
+    kipg = [r for r in fin if r["kreditaufnahme"] and r["jahr"] >= 2026]
+    if kipg and any(r["jahr"] >= 2026 for r in zeilen):
+        lines += ["", f"  Geplante Kreditaufnahme {kipg[0]['jahr']}–{kipg[-1]['jahr']} zusammen: "
+                      f"{fmt_eur(sum(r['kreditaufnahme'] for r in kipg))}.", "  " + KIPG_HINWEIS]
+    if not any(r["kreditaufnahme"] for r in zeilen) and any(r["jahr"] < 2026 for r in zeilen):
+        lines += ["", "  Bis einschließlich 2025 hat die Stadt keine neuen Investitionskredite aufgenommen "
+                      "(zuletzt 2012; 2019 nur Übernahme aus Eingemeindungen)."]
+    for r in zeilen:
+        if r["kassenkredit_aufnahme"]:
+            lines.append(f"  Kassenkredit {r['jahr']}: {fmt_eur(r['kassenkredit_aufnahme'])} aufgenommen, "
+                         f"{fmt_eur(r['kassenkredit_rueckzahlung'])} im selben Jahr zurückgezahlt.")
+    if schulden:
+        letzte = schulden[-1]
+        prog = " (voraussichtlich)" if letzte["ist_prognose"] else ""
+        lines += ["", f"  Schuldenstand eigene Investitionskredite Ende {letzte['jahr']}{prog}: "
+                      f"{fmt_teur(letzte['schuldenstand_teur'])} (ohne ThürKIpG-Kredite)."]
+    lines.append("  Quelle: Gesamtfinanzplan der HH-Pläne 2023–2026 (Finanzierungstätigkeit).")
+    return "\n".join(lines)
+
+
+def format_schulden(rows, query_text, fin=None):
     lines = [f'Anfrage: {query_text}', "", "Schuldenstand Stadt Suhl (Kredite, Kernhaushalt)", _hr(), "",
              f"  {'Jahr':<6} {'Schuldenstand':>16} {'pro Einwohner':>15}", f"  {'─'*42}"]
     for r in rows:
@@ -1927,7 +2006,13 @@ def format_schulden(rows, query_text):
         a, b = rows[0], rows[-1]
         lines += ["", f"  Abbau {a['jahr']}–{b['jahr']}: {fmt_teur(a['schuldenstand_teur'] - b['schuldenstand_teur'])} "
                       f"({fmt_pct((b['schuldenstand_teur'] - a['schuldenstand_teur']) / a['schuldenstand_teur'] * 100, signed=True)})"]
-    lines.append("  Quelle: HH-Plan 2025, Übersicht Schuldenentwicklung. Keine Neuverschuldung seit 2013.")
+    lines.append("  Quelle: HH-Plan 2026, Vorbericht S. 93 (eigene Investitionskredite, ohne ThürKIpG).")
+    kipg = [r for r in (fin or []) if r["kreditaufnahme"] and r["jahr"] >= 2026]
+    if kipg:
+        lines.append(f"  Neue Kredite: Ab {kipg[0]['jahr']} plant die Stadt Kredite nach dem ThürKIpG "
+                     f"({kipg[0]['jahr']}: {fmt_eur(kipg[0]['kreditaufnahme'])}, bis {kipg[-1]['jahr']} zusammen "
+                     f"{fmt_eur(sum(r['kreditaufnahme'] for r in kipg))}); für Zins und Tilgung kommt das Land auf. "
+                     "Bis 2025 keine neuen Investitionskredite seit 2012.")
     return "\n".join(lines)
 
 
@@ -1937,7 +2022,7 @@ def format_unbekannt(begriffe, query_text):
             f"Zu {b} habe ich in den Haushaltsdaten der Stadt Suhl nichts Passendes gefunden.\n"
             "Ich kann Teilpläne (z. B. Soziales, Kultur, Schulen), Produktbereiche (z. B. Feuerwehr, Kitas, "
             "Bibliothek, ÖPNV), einzelne Konten (z. B. Grundsteuer, Gewerbesteuer), Investitionsmaßnahmen, "
-            "Schulden, Personal, HSK, Beteiligungen und die Bilanz abfragen.\n"
+            "Schulden, Kredite, Personal, HSK, Beteiligungen und die Bilanz abfragen.\n"
             "Tipp: 'hilfe' zeigt Beispielfragen.")
 
 
@@ -2449,6 +2534,7 @@ Investitionen (Investitionsplan, Eigenanteil vs. Fördermittel):
 
 Schulden:
   "Wie hat sich der Schuldenstand entwickelt?"
+  "Wie viel Kredit nimmt Suhl 2026 auf?"  /  "Tilgung 2025"
 
 Weitere: Top-N ("Top 5 Ausgaben 2026"), Pflicht/freiwillig ("Freiwillige
 Leistungen 2026"), Stellenplan ("Wie viele Stellen hat TP 09?"), Personal-
@@ -2617,6 +2703,9 @@ def dashboard_weg(con, typ, data):
             weg = "Tab „Investitionen“ (Filter und Suchfeld „Maßnahme suchen“)."
     elif typ == "schulden":
         weg = "Tab „Vermögen“, Unterreiter „Stadt Suhl – Bilanz“, Abschnitt „Schuldenentwicklung 2013–2026“."
+    elif typ == "finanzierung":
+        weg = ("Tab „Vermögen“, Unterreiter „Stadt Suhl – Bilanz“, Abschnitt „Schuldenentwicklung 2013–2026“, "
+               "Tabelle „Kreditaufnahme und Tilgung“.")
     elif typ == "hsk":
         weg = "Tab „HSK & Konsolidierung“ (Maßnahmen-Tabelle mit Status-Filter und Suchfeld)."
     elif typ == "beteiligungen":
@@ -3031,13 +3120,26 @@ def _dispatch(query_text, json_mode, con):
             data = ersatz
         return _ergebnis("beteiligungen", format_beteiligungen(data, query_text), data)
 
+    # Kreditaufnahme / Tilgung (Finanzierungstaetigkeit, seit 2026-12-04) - vor Schulden
+    if detect_finanzierung(query_text):
+        fin = query_finanzierung(con)
+        if fin:
+            return _ergebnis("finanzierung", format_finanzierung(fin, query_text, years, query_schulden(con)),
+                             {"zeilen": fin, "gefragte_jahre": years or []})
+
     # Schulden (vor Bilanz: "Verbindlichkeiten" bleibt Bilanz, "Schulden" hierher)
     if detect_schulden(query_text):
         rows = query_schulden(con)
         if rows:
+            fin = query_finanzierung(con)
             if years:
-                rows = [r for r in rows if years[0] <= r["jahr"] <= max(years[-1], years[0])] or rows
-            return _ergebnis("schulden", format_schulden(rows, query_text), rows)
+                passend = [r for r in rows if years[0] <= r["jahr"] <= max(years[-1], years[0])]
+                # Jahr ausserhalb der Schuldenuebersicht (z. B. 2027), aber im Finanzplan: Kredite/Tilgung zeigen
+                if not passend and any(min(years) <= r["jahr"] <= max(years) for r in fin):
+                    return _ergebnis("finanzierung", format_finanzierung(fin, query_text, years, rows),
+                                     {"zeilen": fin, "gefragte_jahre": years})
+                rows = passend or rows
+            return _ergebnis("schulden", format_schulden(rows, query_text, fin), rows)
 
     # Bilanz / Rueckstellungen
     bilanz_match, bilanz_suchbegriff = detect_bilanz(query_text)

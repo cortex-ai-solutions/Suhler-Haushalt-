@@ -1,9 +1,9 @@
 {
  "jahrgaenge": {
   "2023": {
-   "geprueft_am": "2026-12-03",
-   "werte_db": 34476,
-   "werte_bestaetigt": 34464,
+   "geprueft_am": "2026-12-04",
+   "werte_db": 34758,
+   "werte_bestaetigt": 34746,
    "werte_handgeprueft": 12,
    "werte_ungeklaert": 0,
    "abweichungen": 0,
@@ -29,8 +29,8 @@
    },
    "gesamtfinanzplan": {
     "kontozeilen_pdf": 624,
-    "kontozeilen_db": 456,
-    "werte_gleich": 2736,
+    "kontozeilen_db": 503,
+    "werte_gleich": 3018,
     "abweichungen": [],
     "nur_db_offen": [],
     "nur_db_handgeprueft": [],
@@ -42,135 +42,14 @@
     "abweichungen": []
    },
    "finanzierung_nur_gfp": {
-    "zeilen": 47,
-    "beispiele": [
-     {
-      "konto": "6970001",
-      "pdf": [
-       1228.1,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970001 durchlaufende Gelder Kommissionsware 1.228,10 0 0 0 0 0"
-     },
-     {
-      "konto": "6970005",
-      "pdf": [
-       1355.04,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970005 Durchlaufende Gelder Fremde Amtshilfen 1.355,04 0 0 0 0 0"
-     },
-     {
-      "konto": "6970007",
-      "pdf": [
-       38782.97,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970007 Durchlaufende Gelder G-L 38.782,97 0 0 0 0 0"
-     },
-     {
-      "konto": "6970008",
-      "pdf": [
-       19233.27,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970008 Durchlaufende Gelder A-F 19.233,27 0 0 0 0 0"
-     },
-     {
-      "konto": "6970009",
-      "pdf": [
-       210.03,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970009 Durchlaufende Gelder M-Q 210,03 0 0 0 0 0"
-     },
-     {
-      "konto": "6970010",
-      "pdf": [
-       3409.2,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970010 Durchlaufende Gelder R-Z 3.409,20 0 0 0 0 0"
-     },
-     {
-      "konto": "6970011",
-      "pdf": [
-       2015.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970011 Durchlaufende Gelder Vorschussgelder 2.015,00 0 0 0 0 0"
-     },
-     {
-      "konto": "6970014",
-      "pdf": [
-       283.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970014 Durchlaufende Gelder Vorschussgelder 283,00 0 0 0 0 0"
-     },
-     {
-      "konto": "6970015",
-      "pdf": [
-       988.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970015 Durchlaufende Gelder Vorschussgelder 988,00 0 0 0 0 0"
-     },
-     {
-      "konto": "6970016",
-      "pdf": [
-       600.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970016 Durchlaufende Gelder Vorschussgelder 600,00 0 0 0 0 0"
-     }
-    ]
+    "zeilen": 0,
+    "beispiele": []
    }
   },
   "2024": {
-   "geprueft_am": "2026-12-03",
-   "werte_db": 30924,
-   "werte_bestaetigt": 30918,
+   "geprueft_am": "2026-12-04",
+   "werte_db": 31188,
+   "werte_bestaetigt": 31182,
    "werte_handgeprueft": 6,
    "werte_ungeklaert": 0,
    "abweichungen": 0,
@@ -192,8 +71,8 @@
    },
    "gesamtfinanzplan": {
     "kontozeilen_pdf": 626,
-    "kontozeilen_db": 457,
-    "werte_gleich": 2742,
+    "kontozeilen_db": 501,
+    "werte_gleich": 3006,
     "abweichungen": [],
     "nur_db_offen": [],
     "nur_db_handgeprueft": [],
@@ -205,135 +84,14 @@
     "abweichungen": []
    },
    "finanzierung_nur_gfp": {
-    "zeilen": 44,
-    "beispiele": [
-     {
-      "konto": "6970001",
-      "pdf": [
-       2241.8,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970001 durchlaufende Gelder Kommissionsware 2.241,80 0 0 0 0 0"
-     },
-     {
-      "konto": "6970004",
-      "pdf": [
-       70.72,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970004 Durchlaufende Gelder Fremde Amtshilfen 70,72 0 0 0 0 0"
-     },
-     {
-      "konto": "6970005",
-      "pdf": [
-       293.54,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970005 Durchlaufende Gelder Fremde Amtshilfen 293,54 0 0 0 0 0"
-     },
-     {
-      "konto": "6970007",
-      "pdf": [
-       25644.12,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970007 Durchlaufende Gelder G-L 25.644,12 0 0 0 0 0"
-     },
-     {
-      "konto": "6970008",
-      "pdf": [
-       27116.95,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970008 Durchlaufende Gelder A-F 27.116,95 0 0 0 0 0"
-     },
-     {
-      "konto": "6970009",
-      "pdf": [
-       52565.54,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970009 Durchlaufende Gelder M-Q 52.565,54 0 0 0 0 0"
-     },
-     {
-      "konto": "6970010",
-      "pdf": [
-       1755.88,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970010 Durchlaufende Gelder R-Z 1.755,88 0 0 0 0 0"
-     },
-     {
-      "konto": "6970011",
-      "pdf": [
-       4482.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970011 Durchlaufende Gelder Vorschussgelder 4.482,00 0 0 0 0 0"
-     },
-     {
-      "konto": "6970015",
-      "pdf": [
-       6432.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970015 Durchlaufende Gelder Vorschussgelder 6.432,00 0 0 0 0 0"
-     },
-     {
-      "konto": "6970016",
-      "pdf": [
-       150.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970016 Durchlaufende Gelder Vorschussgelder 150,00 0 0 0 0 0"
-     }
-    ]
+    "zeilen": 0,
+    "beispiele": []
    }
   },
   "2025": {
-   "geprueft_am": "2026-12-03",
-   "werte_db": 32424,
-   "werte_bestaetigt": 32406,
+   "geprueft_am": "2026-12-04",
+   "werte_db": 32610,
+   "werte_bestaetigt": 32592,
    "werte_handgeprueft": 18,
    "werte_ungeklaert": 0,
    "abweichungen": 0,
@@ -355,8 +113,8 @@
    },
    "gesamtfinanzplan": {
     "kontozeilen_pdf": 548,
-    "kontozeilen_db": 461,
-    "werte_gleich": 2754,
+    "kontozeilen_db": 492,
+    "werte_gleich": 2940,
     "abweichungen": [],
     "nur_db_offen": [],
     "nur_db_handgeprueft": [
@@ -377,135 +135,14 @@
     "abweichungen": []
    },
    "finanzierung_nur_gfp": {
-    "zeilen": 31,
-    "beispiele": [
-     {
-      "konto": "6970001",
-      "pdf": [
-       1529.4,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970001 durchlaufende Gelder Kommissionsware 1.529,40 0 0 0 0 0"
-     },
-     {
-      "konto": "6970002",
-      "pdf": [
-       1739.28,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970002 Durchlaufende Gelder Fremde Amtshilfen"
-     },
-     {
-      "konto": "6970003",
-      "pdf": [
-       2295.76,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970003 Durchlaufende Gelder Fremde Amtshilfen"
-     },
-     {
-      "konto": "6970004",
-      "pdf": [
-       107.96,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970004 Durchlaufende Gelder Fremde Amtshilfen"
-     },
-     {
-      "konto": "6970005",
-      "pdf": [
-       334.08,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970005 Durchlaufende Gelder Fremde Amtshilfen"
-     },
-     {
-      "konto": "6970007",
-      "pdf": [
-       28388.73,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970007 Durchlaufende Gelder G-L 28.388,73 0 0 0 0 0"
-     },
-     {
-      "konto": "6970008",
-      "pdf": [
-       30547.31,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970008 Durchlaufende Gelder A-F 30.547,31 0 0 0 0 0"
-     },
-     {
-      "konto": "6970009",
-      "pdf": [
-       123363.89,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970009 Durchlaufende Gelder M-Q 123.363,89 0 0 0 0 0"
-     },
-     {
-      "konto": "6970010",
-      "pdf": [
-       33229.04,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970010 Durchlaufende Gelder R-Z 33.229,04 0 0 0 0 0"
-     },
-     {
-      "konto": "6970011",
-      "pdf": [
-       2447.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970011 Durchlaufende Gelder Vorschussgelder"
-     }
-    ]
+    "zeilen": 0,
+    "beispiele": []
    }
   },
   "2026": {
-   "geprueft_am": "2026-12-03",
-   "werte_db": 32934,
-   "werte_bestaetigt": 32922,
+   "geprueft_am": "2026-12-04",
+   "werte_db": 33186,
+   "werte_bestaetigt": 33174,
    "werte_handgeprueft": 12,
    "werte_ungeklaert": 0,
    "abweichungen": 0,
@@ -531,8 +168,8 @@
    },
    "gesamtfinanzplan": {
     "kontozeilen_pdf": 570,
-    "kontozeilen_db": 470,
-    "werte_gleich": 2820,
+    "kontozeilen_db": 512,
+    "werte_gleich": 3072,
     "abweichungen": [],
     "nur_db_offen": [],
     "nur_db_handgeprueft": [],
@@ -544,132 +181,11 @@
     "abweichungen": []
    },
    "finanzierung_nur_gfp": {
-    "zeilen": 42,
-    "beispiele": [
-     {
-      "konto": "6925510",
-      "pdf": [
-       0.0,
-       0.0,
-       8000000.0,
-       3000000.0,
-       2000000.0,
-       1998520.0
-      ],
-      "text": "6925510 Aufnahme von Krediten für Investitionen"
-     },
-     {
-      "konto": "6945000",
-      "pdf": [
-       41281.91,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6945000 Kredite zur Sicherung der"
-     },
-     {
-      "konto": "6970001",
-      "pdf": [
-       2006.8,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970001 durchlaufende Gelder Kommissionsware 2.006,80 0 0 0 0 0"
-     },
-     {
-      "konto": "6970002",
-      "pdf": [
-       1917.77,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970002 Durchlaufende Gelder Fremde Amtshilfen"
-     },
-     {
-      "konto": "6970003",
-      "pdf": [
-       7451.47,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970003 Durchlaufende Gelder Fremde Amtshilfen"
-     },
-     {
-      "konto": "6970007",
-      "pdf": [
-       33849.11,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970007 Durchlaufende Gelder G-L 33.849,11 0 0 0 0 0"
-     },
-     {
-      "konto": "6970008",
-      "pdf": [
-       88940.14,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970008 Durchlaufende Gelder A-F 88.940,14 0 0 0 0 0"
-     },
-     {
-      "konto": "6970009",
-      "pdf": [
-       638294.04,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970009 Durchlaufende Gelder M-Q 638.294,04 0 0 0 0 0"
-     },
-     {
-      "konto": "6970010",
-      "pdf": [
-       21623.52,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970010 Durchlaufende Gelder R-Z 21.623,52 0 0 0 0 0"
-     },
-     {
-      "konto": "6970016",
-      "pdf": [
-       50.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0,
-       0.0
-      ],
-      "text": "6970016 Durchlaufende Gelder Vorschussgelder"
-     }
-    ]
+    "zeilen": 0,
+    "beispiele": []
    }
   }
  },
- "stand": "2026-12-03",
+ "stand": "2026-12-04",
  "verfahren": "pdfplumber extract_text, je Kontozeile die letzten 6 Zahlen in Textreihenfolge; unabhaengig von der Koordinaten-Zuordnung der Pipelines"
 }

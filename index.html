@@ -803,9 +803,12 @@
       </div>
       <div class="card p-5 mt-4">
         <div class="section-title">Schuldenentwicklung 2013&#8211;2026</div>
-        <p class="text-slate-400 text-xs mb-3">Investitionskredite per 31.12. in T&#8364;&nbsp;&mdash; Quelle: HH-Plan 2025 S.&nbsp;83. Keine Neuverschuldung seit 2013.</p>
+        <p class="text-slate-400 text-xs mb-3">Eigene Investitionskredite per 31.12. in T&#8364;&nbsp;&mdash; Quelle: HH-Plan 2026, Vorbericht S.&nbsp;93.
+          Ohne die ab 2026 geplanten Kredite nach dem Th&uuml;rKIpG, f&uuml;r deren Zins und Tilgung das Land aufkommt (siehe Tabelle unten).</p>
         <div class="kpi-row mb-4" id="schulden-kpi-row"></div>
         <div id="chart-schulden" style="height:300px"></div>
+        <div class="section-title mt-6">Kreditaufnahme und Tilgung</div>
+        <div id="finanzierung-body" class="text-sm mt-2"></div>
       </div>
     </div>
 
@@ -3406,7 +3409,7 @@ function _renderSchulden() {
   // KPI-Chips rendern
   function fmtT(n) { return n.toLocaleString('de-DE') + ' T' + '\u20ac'; }
   var kpiData = [
-    { label: 'Schuldenstand 2025 (Plan)', val: fmtT(s2025), color: '#10b981' },
+    { label: 'Schuldenstand Ende 2025', val: fmtT(s2025), color: '#10b981' },
     { label: 'Pro-Kopf-Verschuldung 2025', val: pk2025.toLocaleString('de-DE') + ' ' + '\u20ac' + '/EW', color: '#3b82f6' },
     { label: 'Schuldenabbau seit 2013', val: '\u2212' + fmtT(abbau) + ' (' + '\u2212' + abbauPct + '%)', color: '#059669' },
   ];
@@ -5438,6 +5441,48 @@ function renderPruefbericht() {
 
   el.innerHTML = h;
 }
+
+// -- Kreditaufnahme und Tilgung (Finanzierungstaetigkeit, patch_finanzierung_schulden.py, 04.12.2026) --
+function _renderFinanzierung() {
+  var el = document.getElementById('finanzierung-body');
+  if (!el || !DATA.finanzierung || !DATA.finanzierung.length) return;
+  var F = DATA.finanzierung;
+  function fT(v) {
+    if (!v) return '&ndash;';
+    return Math.round(v / 1000).toLocaleString('de-DE') + ' T&euro;';
+  }
+  var kipg = 0, kasse = [];
+  var h = '<div style="overflow-x:auto"><table class="w-full text-sm"><thead><tr class="text-slate-400 text-xs">'
+    + '<th class="text-left py-1 pr-2">Jahr</th><th class="text-right py-1 px-2">Kredit&shy;aufnahme</th>'
+    + '<th class="text-right py-1 px-2">Tilgung</th><th class="text-left py-1 pl-2">Grundlage</th></tr></thead><tbody>';
+  for (var i = 0; i < F.length; i++) {
+    var r = F[i];
+    kipg += r.kreditaufnahme || 0;
+    if (r.kassenkredit_aufnahme) kasse.push(r);
+    h += '<tr class="border-t border-slate-700">'
+      + '<td class="py-1 pr-2">' + r.jahr + '</td>'
+      + '<td class="text-right py-1 px-2 whitespace-nowrap' + (r.kreditaufnahme ? ' text-amber-300 font-medium' : '') + '">' + fT(r.kreditaufnahme) + '</td>'
+      + '<td class="text-right py-1 px-2 whitespace-nowrap">' + fT(r.tilgung) + '</td>'
+      + '<td class="py-1 pl-2 text-slate-400 whitespace-nowrap">' + r.grundlage + ' &middot; HH ' + r.haushaltsplan + '</td></tr>';
+  }
+  h += '</tbody></table></div>';
+  var note = 'Aus dem Gesamtfinanzplan (Finanzierungst&auml;tigkeit); HH = Haushaltsplan, aus dem der Wert stammt. ';
+  if (kipg > 0) {
+    note += 'Die geplanten Kreditaufnahmen ab 2026 (zusammen ' + (kipg / 1e6).toLocaleString('de-DE', {maximumFractionDigits: 1})
+      + ' Mio. &euro;) sind Kredite nach dem Th&uuml;ringer Kommunalinvestitionsprogramm (Th&uuml;rKIpG): '
+      + 'Zins und Tilgung tr&auml;gt das Land, deshalb sind sie im Schuldenstand oben nicht enthalten '
+      + 'und die Tilgung dieser Kredite erscheint nicht in der Tabelle. ';
+  }
+  for (var j = 0; j < kasse.length; j++) {
+    note += 'Kassenkredit ' + kasse[j].jahr + ': ' + fT(kasse[j].kassenkredit_aufnahme) + ' aufgenommen, '
+      + fT(kasse[j].kassenkredit_rueckzahlung) + ' im selben Jahr zur&uuml;ckgezahlt. ';
+  }
+  el.innerHTML = h + '<div class="note mt-2">' + note + '</div>';
+}
+(function() {
+  var _origSchulden = _renderSchulden;
+  _renderSchulden = function() { _origSchulden(); _renderFinanzierung(); };
+})();
 </script>
 <!-- Ende Haushalts-Chat -->
 </body>

@@ -1,7 +1,11 @@
 """
 pipeline_schulden.py
-Befüllt schulden_entwicklung aus HH-Plan 2025 S. 83.
-Keine Neuverschuldung seit 2013; 2025/2026 = Planwerte.
+Befüllt schulden_entwicklung aus HH-Plan 2026, Vorbericht 2.4.7 (S. 93); bis 04.12.2026 HH-Plan 2025 S. 83.
+Schuldenstand der eigenen Investitionskredite per 31.12. OHNE die Kredite nach ThürKIpG
+(Kapitaldienstfinanzierung: Zins und Tilgung trägt das Land). Diese plant die Stadt ab 2026
+(2026: 8,0 Mio. EUR, bis 2029 zusammen 15,0 Mio. EUR); sie stehen als Konto 6925510 im
+Gesamtfinanzplan (Produkt 000000, seit import_finanzierung.py in der DB).
+Die frühere Aussage "Keine Neuverschuldung seit 2013" gilt damit nur bis 2025.
 """
 import sqlite3
 
@@ -21,8 +25,8 @@ SCHULDEN = [
     (2022,  7657,  36395,  210, 0),
     (2023,  5739,  36054,  159, 0),
     (2024,  3846,  37009,  104, 0),
-    (2025,  2020,  36307,   56, 1),  # voraussichtlich
-    (2026,   202,  34685,    6, 1),  # voraussichtlich
+    (2025,  2014,  36307,   56, 0),  # HH-Plan 2026: Stand 01.01.2026 = 2.014.282 EUR (Anlage 1)
+    (2026,   193,  34685,    6, 1),  # voraussichtlich (HH-Plan 2026: 192.562 EUR)
 ]
 
 def run():

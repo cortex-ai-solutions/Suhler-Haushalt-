@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Testfaelle fuer skill/budget_query.py bzw. den Abfragedienst api/server.py. Lauf: python tests/testlauf_abfrage.py [--live]. 'typ' = erwarteter Antworttyp (oder Liste), 'erwartet' = Regex, die vorkommen muessen, 'verboten' = Regex, die nicht vorkommen duerfen. Referenzwerte: Satzungen 2023-2026 (Paragraf 1), sonst Stand der DB vom 2026-12-02.",
+  "_hinweis": "Testfaelle fuer skill/budget_query.py bzw. den Abfragedienst api/server.py. Lauf: python tests/testlauf_abfrage.py [--live]. 'typ' = erwarteter Antworttyp (oder Liste), 'erwartet' = Regex, die vorkommen muessen, 'verboten' = Regex, die nicht vorkommen duerfen. Referenzwerte: Satzungen 2023-2026 (Paragraf 1), sonst Stand der DB vom 2026-12-02; Finanzierung (FZ) HH-Plan 2026 S. 93.",
   "faelle": [
     {"id": "GT01", "kat": "Satzung", "frage": "Gesamtaufwendungen 2025", "typ": "jahressumme", "erwartet": ["138,003 Mio", "136,395 Mio", "-1,608 Mio"]},
     {"id": "GT02", "kat": "Satzung", "frage": "Gesamterträge 2026", "typ": "jahressumme", "erwartet": ["141,953 Mio", "144,971 Mio", "-3,019 Mio"]},
@@ -101,6 +101,11 @@
     {"id": "ET01", "kat": "ETL-Pruefung", "frage": "Investitionen 2023", "typ": "investitionen", "erwartet": ["HH-Plan 2023", "9,393 Mio", "7,847 Mio"], "verboten": ["HH-Plan 2026"], "hinweis": "Pruefung 03.12.2026: Jahr wurde ignoriert, Investitionsplan 2023 war unvollstaendig (Satzung: 9.393.360 / 7.846.620)"},
     {"id": "ET02", "kat": "ETL-Pruefung", "frage": "Investitionen 2028", "typ": "investitionen", "erwartet": ["Hinweis", "gezeigt wird 2026"]},
     {"id": "ET03", "kat": "ETL-Pruefung", "frage": "Gewerbesteuer 2022", "erwartet": ["16,295 Mio", "Planansatz 2022: Aufwendungen 1,309 Mio. €, Erträge 15,560 Mio"], "hinweis": "Planvergleich wiederholte bis 03.12.2026 das Ist"},
-    {"id": "ET04", "kat": "ETL-Pruefung", "frage": "Gesamteinnahmen 2024", "typ": "jahressumme", "erwartet": ["124,399 Mio", "123,750 Mio", "5,669 Mio", "3,507 Mio"], "hinweis": "Satzung 2024 Finanzplan (ordentlich + investiv)"}
+    {"id": "ET04", "kat": "ETL-Pruefung", "frage": "Gesamteinnahmen 2024", "typ": "jahressumme", "erwartet": ["124,399 Mio", "123,750 Mio", "5,669 Mio", "3,507 Mio"], "hinweis": "Satzung 2024 Finanzplan (ordentlich + investiv)"},
+
+    {"id": "FZ01", "kat": "Finanzierung", "frage": "Wie viel Kredit nimmt Suhl 2026 auf?", "typ": "finanzierung", "erwartet": ["8,000 Mio", "ThürKIpG", "Zins und Tilgung"], "verboten": ["Keine Neuverschuldung"], "hinweis": "HH-Plan 2026 S. 93: Kreditaufnahme 8.000.000 € nach ThürKIpG"},
+    {"id": "FZ02", "kat": "Finanzierung", "frage": "Tilgung 2025", "typ": "finanzierung", "erwartet": ["1,825 Mio"], "hinweis": "HH-Plan 2026 S. 93: Tilgung 2025 1.825 T€"},
+    {"id": "FZ03", "kat": "Finanzierung", "frage": "Neuverschuldung", "typ": "finanzierung", "erwartet": ["2,292 Mio", "3,000 Mio", "14,999 Mio"], "hinweis": "Tilgung Ist 2022, Kreditaufnahme 2027, Summe 2026-2029"},
+    {"id": "FZ04", "kat": "Finanzierung", "frage": "Wie hat sich der Schuldenstand entwickelt?", "typ": "schulden", "erwartet": ["2\\.014 T€", "193 T€", "ThürKIpG"], "verboten": ["Keine Neuverschuldung seit 2013"], "hinweis": "Schuldenstand laut HH-Plan 2026 S. 93"}
   ]
 }

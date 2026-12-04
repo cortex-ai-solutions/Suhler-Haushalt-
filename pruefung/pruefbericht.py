@@ -50,10 +50,13 @@ QUELL_LUECKEN_INVEST = {
                                         "nennt 2.000 € Einzahlungen, die zugehörige Kontozeile fehlt im PDF.",
 }
 
+# Kontonamen, die in ALLEN Fundstellen der vier Haushaltspläne abgeschnitten gedruckt sind (Spaltenbreite
+# im PDF), geprüft mit repair_konten_abgeschnitten.py am 04.12.2026. Kein Lesefehler, Lücke der Quelle.
+NAMEN_WIE_IM_PDF = {"6222002", "6274900", "6421000", "6424330", "6680001", "6970900", "7244310", "7249120",
+                    "7292033", "7579012", "7595900", "7751026", "7970900",
+                    "6421010", "7249110"}
+
 GRENZEN = [
-    {"titel": "Finanzierungstätigkeit noch nicht übernommen",
-     "text": "Kreditaufnahmen, Tilgungen und durchlaufende Gelder stehen nur im Gesamtfinanzplan und sind noch "
-             "nicht in der Datenbank. Eckwerte, Ergebnis- und Investitionszahlen sind davon nicht betroffen."},
     {"titel": "Eigene Zuordnungen sind nicht durch Nachrechnen prüfbar",
      "text": "Was nicht im Haushaltsplan steht, sondern für das Dashboard zugeordnet wurde, lässt sich nicht gegen "
              "eine zweite Stelle prüfen: Einstufung Pflicht-/freiwillige Leistung, Aufgabenbereiche, "
@@ -230,11 +233,19 @@ def p_zweitlesung():
                     erg, abw == 0 and ung == 0, det, art="zweitlesung", stand=z.get("stand"))]
     ig = sum(j["investitionen_gfp_gegen_teilplaene"]["werte_gleich"] for j in J.values())
     ia = sum(len(j["investitionen_gfp_gegen_teilplaene"]["abweichungen"]) for j in J.values())
+    # Finanzierungstaetigkeit (69/79 ausser 698/798) steht nur im Gesamtfinanzplan; seit 04.12.2026
+    # auf Produkt 000000 uebernommen. Jede Zeile, die nur im PDF steht, ist eine Luecke.
+    fn = sum(j["finanzierung_nur_gfp"]["zeilen"] for j in J.values())
+    erg_gfp = f"{de(ig)} Werte verglichen, {de(ia)} Abweichungen. "
+    erg_gfp += ("Alle Finanzierungszeilen (Kredite, Tilgung, durchlaufende Gelder) sind übernommen." if not fn else
+                f"{de(fn)} Finanzierungszeilen stehen nur im PDF, nicht in der Datenbank.")
     out.append(pruefung("gfp_teilplaene", "Haushaltspläne", "Gesamtfinanzplan gegen Teilfinanzpläne",
                         "Ergeben die Investitionszeilen der einzelnen Teilpläne zusammen genau die Zeilen im "
-                        "Gesamtfinanzplan?",
-                        "Je Investitionskonto Summe über alle Produkte gegen die Zeile im Gesamtfinanzplan, alle Spalten.",
-                        f"{de(ig)} Werte verglichen, {de(ia)} Abweichungen.", ia == 0,
+                        "Gesamtfinanzplan, und sind die Zeilen, die nur dort stehen (Finanzierungstätigkeit), "
+                        "vollständig übernommen?",
+                        "Je Investitionskonto Summe über alle Produkte gegen die Zeile im Gesamtfinanzplan, alle Spalten; "
+                        "Kredit- und Durchlaufzeilen müssen in der Datenbank stehen (Werte prüft das zweite Verfahren).",
+                        erg_gfp, ia == 0 and fn == 0,
                         [{"plan": int(p), "gleich": j["investitionen_gfp_gegen_teilplaene"]["werte_gleich"],
                           "abweichungen": len(j["investitionen_gfp_gegen_teilplaene"]["abweichungen"]),
                           "finanzierungszeilen_nur_gfp": j["finanzierung_nur_gfp"]["zeilen"]} for p, j in sorted(J.items())],
@@ -345,15 +356,23 @@ def p_kontonamen(con):
     ende = re.compile(r"(\s(u\.|und|von|vom|der|des|für|fuer|an|aus|zur|zum|bei|mit|nach|d\.)|[-,/(])\s*$", re.I)
     konten = con.execute("SELECT konto_nummer, bezeichnung FROM konten").fetchall()
     reste = [[k, b] for k, b in konten if b and zahl.search(b)]
-    kurz = [[k, b] for k, b in konten if b and ende.search(b) and not zahl.search(b)]
+    kurz_alle = [[k, b] for k, b in konten if b and ende.search(b) and not zahl.search(b)]
+    kurz = [x for x in kurz_alle if x[0] not in NAMEN_WIE_IM_PDF]
+    quelle = len(kurz_alle) - len(kurz)
+    erg = (f"Keine Zahlenreste in {de(len(konten))} Bezeichnungen. " if not reste else
+           f"{len(reste)} Bezeichnungen mit Zahlenresten. ")
+    erg += (f"{len(kurz)} Namen wirken abgeschnitten (Beträge nicht betroffen). " if kurz else
+            "Keine abgeschnittenen Namen. ")
+    if quelle:
+        erg += f"{quelle} Namen sind schon im Haushaltsplan unvollständig gedruckt und so übernommen."
     return pruefung("kontonamen", "Haushaltspläne", "Kontobezeichnungen",
-                    "Sind die Namen der Konten sauber aus dem PDF übernommen, ohne Zahlenreste?",
-                    "Suche nach Beträgen am Ende von Kontobezeichnungen; Zählung von Namen, die mitten im Wort "
-                    "oder nach einem Bindewort enden (Zeilenumbruch im PDF).",
-                    (f"Keine Zahlenreste in {de(len(konten))} Bezeichnungen. " if not reste else
-                     f"{len(reste)} Bezeichnungen mit Zahlenresten. ")
-                    + f"{len(kurz)} Namen wirken abgeschnitten (offener Befund, Beträge nicht betroffen).",
-                    not reste, [{"zahlenreste": reste, "abgeschnitten_anzahl": len(kurz), "beispiele": kurz[:15]}])
+                    "Sind die Namen der Konten sauber und vollständig aus dem PDF übernommen?",
+                    "Suche nach Beträgen am Ende von Kontobezeichnungen; Suche nach Namen, die mitten im Wort "
+                    "oder nach einem Bindewort enden (Zeilenumbruch im PDF), und Abgleich mit allen Fundstellen "
+                    "desselben Kontos in den vier Haushaltsplänen.",
+                    erg.strip(), not reste and not kurz,
+                    [{"zahlenreste": reste, "abgeschnitten_anzahl": len(kurz), "beispiele": kurz[:15],
+                      "im_pdf_unvollstaendig": [[k, b] for k, b in kurz_alle if k in NAMEN_WIE_IM_PDF]}])
 
 
 def auffaelligkeiten(con):

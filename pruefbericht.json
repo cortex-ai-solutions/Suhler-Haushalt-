@@ -1,44 +1,44 @@
 {
- "erzeugt_am": "2026-12-04T08:52:44",
+ "erzeugt_am": "2026-12-04T17:10:08",
  "stand": "2026-12-04",
  "status": "bestanden",
  "anzahl_pruefungen": 13,
  "bestanden": 13,
  "automatisch": 11,
- "offene_befunde": 2,
+ "offene_befunde": 0,
  "umfang": {
-  "haushaltswerte": 130758,
+  "haushaltswerte": 131742,
   "je_plan": [
    {
     "plan": 2023,
-    "werte": 34476,
+    "werte": 34758,
     "produkte": 272,
-    "kontozeilen": 5746,
-    "kontenarten": 1091,
+    "kontozeilen": 5793,
+    "kontenarten": 1138,
     "seiten": 1131
    },
    {
     "plan": 2024,
-    "werte": 30924,
+    "werte": 31188,
     "produkte": 263,
-    "kontozeilen": 5154,
-    "kontenarten": 1040,
+    "kontozeilen": 5198,
+    "kontenarten": 1084,
     "seiten": 1118
    },
    {
     "plan": 2025,
-    "werte": 32424,
+    "werte": 32610,
     "produkte": 264,
-    "kontozeilen": 5404,
-    "kontenarten": 1051,
+    "kontozeilen": 5435,
+    "kontenarten": 1082,
     "seiten": 1116
    },
    {
     "plan": 2026,
-    "werte": 32934,
+    "werte": 33186,
     "produkte": 263,
-    "kontozeilen": 5489,
-    "kontenarten": 1083,
+    "kontozeilen": 5531,
+    "kontenarten": 1125,
     "seiten": 1120
    }
   ],
@@ -258,7 +258,7 @@
    "titel": "Abgleich zwischen den Jahrgängen",
    "frage": "Jeder Haushaltsplan wiederholt die Ansätze des Vorjahres. Stimmen sie mit dem Vorjahresplan überein, der getrennt eingelesen wurde?",
    "methode": "„Ansatz Vorjahr“ im Plan N gegen „Planansatz“ im Plan N−1, je Produkt und Konto.",
-   "ergebnis": "18.478 Positionen verglichen, 0 Abweichungen.",
+   "ergebnis": "18.630 Positionen verglichen, 0 Abweichungen.",
    "bestanden": true,
    "art": "automatisch",
    "stand": "2026-12-04",
@@ -267,7 +267,7 @@
      "jahr": 2023,
      "plan_aus": "HH 2023",
      "vergleich_aus": "HH 2024",
-     "positionen": 6245,
+     "positionen": 6299,
      "abweichungen": 0,
      "beispiele": []
     },
@@ -275,7 +275,7 @@
      "jahr": 2024,
      "plan_aus": "HH 2024",
      "vergleich_aus": "HH 2025",
-     "positionen": 6041,
+     "positionen": 6089,
      "abweichungen": 0,
      "beispiele": []
     },
@@ -283,7 +283,7 @@
      "jahr": 2025,
      "plan_aus": "HH 2025",
      "vergleich_aus": "HH 2026",
-     "positionen": 6192,
+     "positionen": 6242,
      "abweichungen": 0,
      "beispiele": []
     }
@@ -302,148 +302,148 @@
    "details": [
     {
      "plan": 2023,
-     "kontozeilen": 5746,
+     "kontozeilen": 5793,
      "spalten": [
       [
        2021,
        "IST_ERGEBNIS",
-       5746
+       5793
       ],
       [
        2022,
        "ANSATZ_VORJAHR",
-       5746
+       5793
       ],
       [
        2023,
        "PLAN_ANSATZ",
-       5746
+       5793
       ],
       [
        2024,
        "FINANZPLANUNG",
-       5746
+       5793
       ],
       [
        2025,
        "FINANZPLANUNG",
-       5746
+       5793
       ],
       [
        2026,
        "FINANZPLANUNG",
-       5746
+       5793
       ]
      ],
      "vollstaendig": true
     },
     {
      "plan": 2024,
-     "kontozeilen": 5154,
+     "kontozeilen": 5198,
      "spalten": [
       [
        2022,
        "IST_ERGEBNIS",
-       5154
+       5198
       ],
       [
        2023,
        "ANSATZ_VORJAHR",
-       5154
+       5198
       ],
       [
        2024,
        "PLAN_ANSATZ",
-       5154
+       5198
       ],
       [
        2025,
        "FINANZPLANUNG",
-       5154
+       5198
       ],
       [
        2026,
        "FINANZPLANUNG",
-       5154
+       5198
       ],
       [
        2027,
        "FINANZPLANUNG",
-       5154
+       5198
       ]
      ],
      "vollstaendig": true
     },
     {
      "plan": 2025,
-     "kontozeilen": 5404,
+     "kontozeilen": 5435,
      "spalten": [
       [
        2023,
        "IST_ERGEBNIS",
-       5404
+       5435
       ],
       [
        2024,
        "ANSATZ_VORJAHR",
-       5404
+       5435
       ],
       [
        2025,
        "PLAN_ANSATZ",
-       5404
+       5435
       ],
       [
        2026,
        "FINANZPLANUNG",
-       5404
+       5435
       ],
       [
        2027,
        "FINANZPLANUNG",
-       5404
+       5435
       ],
       [
        2028,
        "FINANZPLANUNG",
-       5404
+       5435
       ]
      ],
      "vollstaendig": true
     },
     {
      "plan": 2026,
-     "kontozeilen": 5489,
+     "kontozeilen": 5531,
      "spalten": [
       [
        2024,
        "IST_ERGEBNIS",
-       5489
+       5531
       ],
       [
        2025,
        "ANSATZ_VORJAHR",
-       5489
+       5531
       ],
       [
        2026,
        "PLAN_ANSATZ",
-       5489
+       5531
       ],
       [
        2027,
        "FINANZPLANUNG",
-       5489
+       5531
       ],
       [
        2028,
        "FINANZPLANUNG",
-       5489
+       5531
       ],
       [
        2029,
        "FINANZPLANUNG",
-       5489
+       5531
       ]
      ],
      "vollstaendig": true
@@ -460,46 +460,46 @@
    "titel": "Zweites, unabhängiges Leseverfahren",
    "frage": "Liest ein zweites, anders arbeitendes Verfahren aus denselben PDFs dieselben Zahlen?",
    "methode": "Die Pipelines ordnen Zahlen über ihre Position auf der Seite zu; das zweite Verfahren liest den Text zeilenweise ohne Positionen. Fehler, die nur eines der Verfahren macht, fallen auf.",
-   "ergebnis": "130.710 von 130.758 Werten vom zweiten Verfahren bestätigt, 48 Werte aus 8 Zeilen einzeln von Hand mit dem PDF verglichen, 0 Abweichungen.",
+   "ergebnis": "131.694 von 131.742 Werten vom zweiten Verfahren bestätigt, 48 Werte aus 8 Zeilen einzeln von Hand mit dem PDF verglichen, 0 Abweichungen.",
    "bestanden": true,
    "art": "zweitlesung",
-   "stand": "2026-12-03",
+   "stand": "2026-12-04",
    "details": [
     {
      "plan": 2023,
-     "werte": 34476,
-     "bestaetigt": 34464,
+     "werte": 34758,
+     "bestaetigt": 34746,
      "handgeprueft": 12,
      "ungeklaert": 0,
      "abweichungen": 0,
-     "stand": "2026-12-03"
+     "stand": "2026-12-04"
     },
     {
      "plan": 2024,
-     "werte": 30924,
-     "bestaetigt": 30918,
+     "werte": 31188,
+     "bestaetigt": 31182,
      "handgeprueft": 6,
      "ungeklaert": 0,
      "abweichungen": 0,
-     "stand": "2026-12-03"
+     "stand": "2026-12-04"
     },
     {
      "plan": 2025,
-     "werte": 32424,
-     "bestaetigt": 32406,
+     "werte": 32610,
+     "bestaetigt": 32592,
      "handgeprueft": 18,
      "ungeklaert": 0,
      "abweichungen": 0,
-     "stand": "2026-12-03"
+     "stand": "2026-12-04"
     },
     {
      "plan": 2026,
-     "werte": 32934,
-     "bestaetigt": 32922,
+     "werte": 33186,
+     "bestaetigt": 33174,
      "handgeprueft": 12,
      "ungeklaert": 0,
      "abweichungen": 0,
-     "stand": "2026-12-03"
+     "stand": "2026-12-04"
     }
    ]
   },
@@ -507,36 +507,36 @@
    "id": "gfp_teilplaene",
    "gruppe": "Haushaltspläne",
    "titel": "Gesamtfinanzplan gegen Teilfinanzpläne",
-   "frage": "Ergeben die Investitionszeilen der einzelnen Teilpläne zusammen genau die Zeilen im Gesamtfinanzplan?",
-   "methode": "Je Investitionskonto Summe über alle Produkte gegen die Zeile im Gesamtfinanzplan, alle Spalten.",
-   "ergebnis": "2.172 Werte verglichen, 0 Abweichungen.",
+   "frage": "Ergeben die Investitionszeilen der einzelnen Teilpläne zusammen genau die Zeilen im Gesamtfinanzplan, und sind die Zeilen, die nur dort stehen (Finanzierungstätigkeit), vollständig übernommen?",
+   "methode": "Je Investitionskonto Summe über alle Produkte gegen die Zeile im Gesamtfinanzplan, alle Spalten; Kredit- und Durchlaufzeilen müssen in der Datenbank stehen (Werte prüft das zweite Verfahren).",
+   "ergebnis": "2.172 Werte verglichen, 0 Abweichungen. Alle Finanzierungszeilen (Kredite, Tilgung, durchlaufende Gelder) sind übernommen.",
    "bestanden": true,
    "art": "zweitlesung",
-   "stand": "2026-12-03",
+   "stand": "2026-12-04",
    "details": [
     {
      "plan": 2023,
      "gleich": 726,
      "abweichungen": 0,
-     "finanzierungszeilen_nur_gfp": 47
+     "finanzierungszeilen_nur_gfp": 0
     },
     {
      "plan": 2024,
      "gleich": 750,
      "abweichungen": 0,
-     "finanzierungszeilen_nur_gfp": 44
+     "finanzierungszeilen_nur_gfp": 0
     },
     {
      "plan": 2025,
      "gleich": 348,
      "abweichungen": 0,
-     "finanzierungszeilen_nur_gfp": 31
+     "finanzierungszeilen_nur_gfp": 0
     },
     {
      "plan": 2026,
      "gleich": 348,
      "abweichungen": 0,
-     "finanzierungszeilen_nur_gfp": 42
+     "finanzierungszeilen_nur_gfp": 0
     }
    ]
   },
@@ -544,76 +544,77 @@
    "id": "kontonamen",
    "gruppe": "Haushaltspläne",
    "titel": "Kontobezeichnungen",
-   "frage": "Sind die Namen der Konten sauber aus dem PDF übernommen, ohne Zahlenreste?",
-   "methode": "Suche nach Beträgen am Ende von Kontobezeichnungen; Zählung von Namen, die mitten im Wort oder nach einem Bindewort enden (Zeilenumbruch im PDF).",
-   "ergebnis": "Keine Zahlenreste in 1.347 Bezeichnungen. 159 Namen wirken abgeschnitten (offener Befund, Beträge nicht betroffen).",
+   "frage": "Sind die Namen der Konten sauber und vollständig aus dem PDF übernommen?",
+   "methode": "Suche nach Beträgen am Ende von Kontobezeichnungen; Suche nach Namen, die mitten im Wort oder nach einem Bindewort enden (Zeilenumbruch im PDF), und Abgleich mit allen Fundstellen desselben Kontos in den vier Haushaltsplänen.",
+   "ergebnis": "Keine Zahlenreste in 1.367 Bezeichnungen. Keine abgeschnittenen Namen. 15 Namen sind schon im Haushaltsplan unvollständig gedruckt und so übernommen.",
    "bestanden": true,
    "art": "automatisch",
    "stand": "2026-12-04",
    "details": [
     {
      "zahlenreste": [],
-     "abgeschnitten_anzahl": 159,
-     "beispiele": [
+     "abgeschnitten_anzahl": 0,
+     "beispiele": [],
+     "im_pdf_unvollstaendig": [
       [
-       "4415119",
-       "privatrechtliche Nutzungs-, Teilnehmer- und"
+       "6274900",
+       "Zuweisungen und Zuschuesse fuer lfd. Zwecke im Bereich d. soz. Sicherung von der"
       ],
       [
-       "5625130",
-       "Sachverständigen- und Gerichtskosten, Honorare u.ä. -"
+       "7249110",
+       "Sonstige Verwaltungs- und Betriebsauszahlungen bis 250 € ohne Ust.-"
       ],
       [
-       "4422255",
-       "Kostenerstattungen u. -umlagen von priv. Untern., mit"
+       "7249120",
+       "Sonstige Verwaltungs- und Ust.- EDV-"
       ],
       [
-       "5237001",
-       "Unterhaltung der Betriebs- und Geschäftsausstattung - mit"
+       "7579012",
+       "SGB IX-stationaere Leistung fuer Kinder u. Jugendliche zur Teilhabe am Leben in der Gemein-"
       ],
       [
-       "5232102",
-       "Glas-, Gebäude- und sonstige Reinigungsleistungen - mit"
+       "6680001",
+       "Sonstige laufende Einzahlungen aus"
       ],
       [
-       "6820055",
-       "Einzahlungen aus Beiträgen und ähnlichen Entgelten -"
+       "7244310",
+       "Sachausgaben für"
       ],
       [
-       "4310119",
-       "Verwaltungsgebühren - Feinstaubplaketten (Prüfung USt-"
+       "6222002",
+       "Unterhaltsansprüche gegen bürgerlich-"
       ],
       [
-       "5522300",
-       "Aufgabenbezogene Leistungsbeteiligung an die ARGE bei"
+       "6421000",
+       "Kostenerstattungen /-umlagen von"
       ],
       [
-       "7857120",
-       "Auszahlungen für bewegl. Sachen d. Anlageverm. über der"
+       "6424330",
+       "Kostenerstattungen /-umlagen von"
       ],
       [
-       "4274202",
-       "Zuweis. und Zuschüsse für lfd. Zwecke im Bereich d."
+       "7292033",
+       "Sonstige Auszahlungen für Dienstleistungen-"
       ],
       [
-       "7857140",
-       "Auszahlungen für bewegl. Sachen des Anl.vermögen mit"
+       "7595900",
+       "Zuschüsse für lfd. Zwecke des Bereichs der"
       ],
       [
-       "6111100",
-       "Schluesselzuweisungen fuer"
+       "6421010",
+       "Kostenerstattungen /-umlagen von"
       ],
       [
-       "6132001",
-       "Leistungen aus Neugliederungspraemie nach"
+       "7751026",
+       "Zinsauszahlung an inlaendische Kreditinstitute- Investitionskredite-"
       ],
       [
-       "6144202",
-       "Zuweisungen vom Land -"
+       "6970900",
+       "Durchlaufende Gelder Verwahrgelder- EB-"
       ],
       [
-       "6144700",
-       "Zuweisungen und Zuschuesse lfd. Zwecke von"
+       "7970900",
+       "Durchlaufende Gelder Verwahrgelder- EB-"
       ]
      ]
     }
@@ -773,10 +774,6 @@
  },
  "grenzen": [
   {
-   "titel": "Finanzierungstätigkeit noch nicht übernommen",
-   "text": "Kreditaufnahmen, Tilgungen und durchlaufende Gelder stehen nur im Gesamtfinanzplan und sind noch nicht in der Datenbank. Eckwerte, Ergebnis- und Investitionszahlen sind davon nicht betroffen."
-  },
-  {
    "titel": "Eigene Zuordnungen sind nicht durch Nachrechnen prüfbar",
    "text": "Was nicht im Haushaltsplan steht, sondern für das Dashboard zugeordnet wurde, lässt sich nicht gegen eine zweite Stelle prüfen: Einstufung Pflicht-/freiwillige Leistung, Aufgabenbereiche, Rechtsgrundlagen je Produkt (teils bekannt unzutreffend, im Chatbot ausgeblendet) und die Zuordnung der HSK-Maßnahmen zu Teilplänen. Diese Angaben sind Orientierung, keine amtliche Einstufung; eine fachliche Durchsicht steht aus."
   },
@@ -918,25 +915,36 @@
     "commit": "cf68708"
    },
    {
-    "gefunden": "2026-12-03",
-    "behoben": null,
-    "status": "offen",
-    "bereich": "Kontobezeichnungen",
-    "befund": "Rund 160 Kontobezeichnungen, vor allem im Gesamtfinanzplan, sind am Zeilenumbruch des PDFs abgeschnitten, z. B. „Schluesselzuweisungen fuer“.",
-    "auswirkung": "Nur der angezeigte Name ist unvollständig; Beträge und Kontonummern stimmen.",
-    "entdeckt_durch": "Prüfung „Kontobezeichnungen“ (erster Prüfbericht).",
-    "behebung": "Geplant: vollständige Namen aus dem PDF nachlesen.",
+    "gefunden": "2026-12-04",
+    "behoben": "2026-12-04",
+    "status": "behoben",
+    "bereich": "Schulden, Dashboard und Chatbot",
+    "befund": "Dashboard und Chatbot nannten als Quelle den HH-Plan 2025 und den Satz „Keine Neuverschuldung seit 2013“. Der HH-Plan 2026 plant aber Kredite nach dem ThürKIpG (2026: 8,0 Mio. €, bis 2029 zusammen 15,0 Mio. €; Zins und Tilgung trägt das Land). Auf „Wie viel Kredit nimmt Suhl 2026 auf?“ antwortete der Chatbot deshalb irreführend. Außerdem standen für Ende 2025/2026 noch die Prognosen des Vorjahres (2.020 / 202 T€ statt 2.014 / 193 T€).",
+    "auswirkung": "Die neuen Kredite wurden verschwiegen. Der Schuldenstand der eigenen Investitionskredite war bis auf die leicht veraltete Prognose richtig.",
+    "entdeckt_durch": "Übernahme der Finanzierungstätigkeit: Die Kreditaufnahme 2026 passte nicht zur Aussage im Dashboard.",
+    "behebung": "Schuldenstand nach HH-Plan 2026 (S. 93), Hinweis auf die ThürKIpG-Kredite in Dashboard und Chatbot, neue Testfälle FZ01–FZ04 im Regressionstest.",
     "commit": null
    },
    {
     "gefunden": "2026-12-03",
-    "behoben": null,
-    "status": "offen",
+    "behoben": "2026-12-04",
+    "status": "behoben",
     "bereich": "Gesamtfinanzplan, Finanzierungstätigkeit",
     "befund": "Kreditaufnahmen, Tilgungen und durchlaufende Gelder (Kontengruppen 69/79 im Gesamtfinanzplan) sind nicht in die Datenbank übernommen, weil sie in keinem Teilplan stehen.",
     "auswirkung": "Fragen nach Kreditaufnahme oder Tilgung im Haushaltsplan (z. B. 8 Mio. € Kreditaufnahme 2026) kann das Dashboard nicht beantworten. Satzungseckwerte, Ergebnis- und Investitionszahlen sind nicht betroffen; der Schuldenstand kommt aus einer eigenen Quelle.",
     "entdeckt_durch": "Neuer Abgleich Gesamtfinanzplan gegen die Summe der Teilfinanzpläne (erster Prüfbericht).",
-    "behebung": "Geplant: Zeilen aus dem Gesamtfinanzplan zusätzlich übernehmen.",
+    "behebung": "984 Werte (164 Zeilen, vier Haushaltspläne) aus dem Gesamtfinanzplan übernommen (import_finanzierung.py), die Pipelines übernehmen sie künftig selbst. Das zweite Leseverfahren bestätigt alle Werte; Tilgung und Kreditaufnahme stimmen zusätzlich mit dem Vorbericht des HH-Plans 2026 (S. 92 f.) überein. Im Dashboard steht eine Tabelle „Kreditaufnahme und Tilgung“, der Chatbot beantwortet Kreditfragen.",
+    "commit": null
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-04",
+    "status": "behoben",
+    "bereich": "Kontobezeichnungen",
+    "befund": "165 Kontobezeichnungen, vor allem im Gesamtfinanzplan, waren am Zeilenumbruch des PDFs abgeschnitten, z. B. „Schluesselzuweisungen fuer“; einigen fehlte der Anfang („aus Beitraegen und aehnlichen Entgelten -“).",
+    "auswirkung": "Nur der angezeigte Name ist unvollständig; Beträge und Kontonummern stimmen.",
+    "entdeckt_durch": "Prüfung „Kontobezeichnungen“ (erster Prüfbericht).",
+    "behebung": "150 Namen aus allen Fundstellen desselben Kontos in den vier Haushaltsplänen vervollständigt, 2 weitere auf die gedruckte Fassung gebracht (repair_konten_abgeschnitten.py). 15 Namen sind schon im Haushaltsplan selbst unvollständig gedruckt und bleiben so; der Prüfbericht weist sie gesondert aus.",
     "commit": null
    }
   ]
