@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-12-04T08:47:56",
+ "erzeugt_am": "2026-12-04T08:52:44",
  "stand": "2026-12-04",
  "status": "bestanden",
  "anzahl_pruefungen": 13,
@@ -762,7 +762,7 @@
    "ergebnis": "93 von 93 bestanden (live).",
    "bestanden": true,
    "art": "manuell",
-   "stand": "2026-12-03",
+   "stand": "2026-12-04",
    "details": []
   }
  ],
