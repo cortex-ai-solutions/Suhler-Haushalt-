@@ -1,0 +1,944 @@
+{
+ "erzeugt_am": "2026-12-04T08:46:52",
+ "stand": "2026-12-04",
+ "status": "bestanden",
+ "anzahl_pruefungen": 13,
+ "bestanden": 13,
+ "automatisch": 11,
+ "offene_befunde": 2,
+ "umfang": {
+  "haushaltswerte": 130758,
+  "je_plan": [
+   {
+    "plan": 2023,
+    "werte": 34476,
+    "produkte": 272,
+    "kontozeilen": 5746,
+    "kontenarten": 1091,
+    "seiten": 1131
+   },
+   {
+    "plan": 2024,
+    "werte": 30924,
+    "produkte": 263,
+    "kontozeilen": 5154,
+    "kontenarten": 1040,
+    "seiten": 1118
+   },
+   {
+    "plan": 2025,
+    "werte": 32424,
+    "produkte": 264,
+    "kontozeilen": 5404,
+    "kontenarten": 1051,
+    "seiten": 1116
+   },
+   {
+    "plan": 2026,
+    "werte": 32934,
+    "produkte": 263,
+    "kontozeilen": 5489,
+    "kontenarten": 1083,
+    "seiten": 1120
+   }
+  ],
+  "weitere": [
+   {
+    "bereich": "Investitionsmaßnahmen",
+    "anzahl": 115,
+    "zusatz": "288 Einträge in 4 Investitionsplänen, 625 Kontozeilen"
+   },
+   {
+    "bereich": "Stellenplan",
+    "anzahl": 387,
+    "zusatz": "Zeilen (Teilplan × Besoldungsgruppe × Jahr), 2024/2025"
+   },
+   {
+    "bereich": "HSK-Maßnahmen",
+    "anzahl": 78,
+    "zusatz": "1014 Jahreswerte 2013–2025"
+   },
+   {
+    "bereich": "Beteiligungen",
+    "anzahl": 16,
+    "zusatz": "46 Jahres-Kennzahlensätze"
+   },
+   {
+    "bereich": "Bilanzpositionen",
+    "anzahl": 160,
+    "zusatz": "Jahresabschlüsse 2020/2021"
+   }
+  ]
+ },
+ "pruefungen": [
+  {
+   "id": "satzung",
+   "gruppe": "Haushaltspläne",
+   "titel": "Eckwerte der Haushaltssatzung",
+   "frage": "Ergibt die Summe aller eingelesenen Einzelwerte genau die Beträge, die der Stadtrat in der Haushaltssatzung (§ 1) beschlossen hat?",
+   "methode": "Summe aller Kontozeilen je Eckwert gegen § 1 der Haushaltssatzung 2023–2026, auf den Euro.",
+   "ergebnis": "Alle 24 Eckwerte stimmen auf den Euro.",
+   "bestanden": true,
+   "art": "automatisch",
+   "stand": "2026-12-04",
+   "details": [
+    {
+     "jahr": 2023,
+     "eckwert": "Erträge",
+     "satzung": 129315250,
+     "daten": 129315250.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2023,
+     "eckwert": "Aufwendungen",
+     "satzung": 129724490,
+     "daten": 129724490.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2023,
+     "eckwert": "Ordentliche Einzahlungen",
+     "satzung": 124088080,
+     "daten": 124088080.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2023,
+     "eckwert": "Ordentliche Auszahlungen",
+     "satzung": 120677820,
+     "daten": 120677820.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2023,
+     "eckwert": "Investive Einzahlungen",
+     "satzung": 7846620,
+     "daten": 7846620.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2023,
+     "eckwert": "Investive Auszahlungen",
+     "satzung": 9393360,
+     "daten": 9393360.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2024,
+     "eckwert": "Erträge",
+     "satzung": 130353020,
+     "daten": 130353020.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2024,
+     "eckwert": "Aufwendungen",
+     "satzung": 133802080,
+     "daten": 133802080.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2024,
+     "eckwert": "Ordentliche Einzahlungen",
+     "satzung": 124398580,
+     "daten": 124398580.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2024,
+     "eckwert": "Ordentliche Auszahlungen",
+     "satzung": 123750200,
+     "daten": 123750200.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2024,
+     "eckwert": "Investive Einzahlungen",
+     "satzung": 5669040,
+     "daten": 5669040.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2024,
+     "eckwert": "Investive Auszahlungen",
+     "satzung": 3506940,
+     "daten": 3506940.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2025,
+     "eckwert": "Erträge",
+     "satzung": 136395290,
+     "daten": 136395290.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2025,
+     "eckwert": "Aufwendungen",
+     "satzung": 138003230,
+     "daten": 138003230.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2025,
+     "eckwert": "Ordentliche Einzahlungen",
+     "satzung": 130348500,
+     "daten": 130348500.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2025,
+     "eckwert": "Ordentliche Auszahlungen",
+     "satzung": 128830370,
+     "daten": 128830370.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2025,
+     "eckwert": "Investive Einzahlungen",
+     "satzung": 6017330,
+     "daten": 6017330.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2025,
+     "eckwert": "Investive Auszahlungen",
+     "satzung": 5147150,
+     "daten": 5147150.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2026,
+     "eckwert": "Erträge",
+     "satzung": 141952900,
+     "daten": 141952900.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2026,
+     "eckwert": "Aufwendungen",
+     "satzung": 144971430,
+     "daten": 144971430.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2026,
+     "eckwert": "Ordentliche Einzahlungen",
+     "satzung": 135116810,
+     "daten": 135116810.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2026,
+     "eckwert": "Ordentliche Auszahlungen",
+     "satzung": 134286770,
+     "daten": 134286770.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2026,
+     "eckwert": "Investive Einzahlungen",
+     "satzung": 4583090,
+     "daten": 4583090.0,
+     "differenz": 0.0
+    },
+    {
+     "jahr": 2026,
+     "eckwert": "Investive Auszahlungen",
+     "satzung": 7798730,
+     "daten": 7798730.0,
+     "differenz": 0.0
+    }
+   ]
+  },
+  {
+   "id": "jahrgang",
+   "gruppe": "Haushaltspläne",
+   "titel": "Abgleich zwischen den Jahrgängen",
+   "frage": "Jeder Haushaltsplan wiederholt die Ansätze des Vorjahres. Stimmen sie mit dem Vorjahresplan überein, der getrennt eingelesen wurde?",
+   "methode": "„Ansatz Vorjahr“ im Plan N gegen „Planansatz“ im Plan N−1, je Produkt und Konto.",
+   "ergebnis": "18.478 Positionen verglichen, 0 Abweichungen.",
+   "bestanden": true,
+   "art": "automatisch",
+   "stand": "2026-12-04",
+   "details": [
+    {
+     "jahr": 2023,
+     "plan_aus": "HH 2023",
+     "vergleich_aus": "HH 2024",
+     "positionen": 6245,
+     "abweichungen": 0,
+     "beispiele": []
+    },
+    {
+     "jahr": 2024,
+     "plan_aus": "HH 2024",
+     "vergleich_aus": "HH 2025",
+     "positionen": 6041,
+     "abweichungen": 0,
+     "beispiele": []
+    },
+    {
+     "jahr": 2025,
+     "plan_aus": "HH 2025",
+     "vergleich_aus": "HH 2026",
+     "positionen": 6192,
+     "abweichungen": 0,
+     "beispiele": []
+    }
+   ]
+  },
+  {
+   "id": "vollstaendig",
+   "gruppe": "Haushaltspläne",
+   "titel": "Vollständigkeit und Eindeutigkeit",
+   "frage": "Hat jede Kontozeile alle sechs Spalten (Ist, Vorjahr, Plan, drei Jahre Finanzplanung), und ist kein Wert doppelt oder ohne Zuordnung?",
+   "methode": "Zählung je Plan und Spalte; Suche nach doppelten Schlüsseln und Werten ohne Produkt/Konto.",
+   "ergebnis": "Alle Kontozeilen vollständig, keine Dubletten, keine Werte ohne Zuordnung.",
+   "bestanden": true,
+   "art": "automatisch",
+   "stand": "2026-12-04",
+   "details": [
+    {
+     "plan": 2023,
+     "kontozeilen": 5746,
+     "spalten": [
+      [
+       2021,
+       "IST_ERGEBNIS",
+       5746
+      ],
+      [
+       2022,
+       "ANSATZ_VORJAHR",
+       5746
+      ],
+      [
+       2023,
+       "PLAN_ANSATZ",
+       5746
+      ],
+      [
+       2024,
+       "FINANZPLANUNG",
+       5746
+      ],
+      [
+       2025,
+       "FINANZPLANUNG",
+       5746
+      ],
+      [
+       2026,
+       "FINANZPLANUNG",
+       5746
+      ]
+     ],
+     "vollstaendig": true
+    },
+    {
+     "plan": 2024,
+     "kontozeilen": 5154,
+     "spalten": [
+      [
+       2022,
+       "IST_ERGEBNIS",
+       5154
+      ],
+      [
+       2023,
+       "ANSATZ_VORJAHR",
+       5154
+      ],
+      [
+       2024,
+       "PLAN_ANSATZ",
+       5154
+      ],
+      [
+       2025,
+       "FINANZPLANUNG",
+       5154
+      ],
+      [
+       2026,
+       "FINANZPLANUNG",
+       5154
+      ],
+      [
+       2027,
+       "FINANZPLANUNG",
+       5154
+      ]
+     ],
+     "vollstaendig": true
+    },
+    {
+     "plan": 2025,
+     "kontozeilen": 5404,
+     "spalten": [
+      [
+       2023,
+       "IST_ERGEBNIS",
+       5404
+      ],
+      [
+       2024,
+       "ANSATZ_VORJAHR",
+       5404
+      ],
+      [
+       2025,
+       "PLAN_ANSATZ",
+       5404
+      ],
+      [
+       2026,
+       "FINANZPLANUNG",
+       5404
+      ],
+      [
+       2027,
+       "FINANZPLANUNG",
+       5404
+      ],
+      [
+       2028,
+       "FINANZPLANUNG",
+       5404
+      ]
+     ],
+     "vollstaendig": true
+    },
+    {
+     "plan": 2026,
+     "kontozeilen": 5489,
+     "spalten": [
+      [
+       2024,
+       "IST_ERGEBNIS",
+       5489
+      ],
+      [
+       2025,
+       "ANSATZ_VORJAHR",
+       5489
+      ],
+      [
+       2026,
+       "PLAN_ANSATZ",
+       5489
+      ],
+      [
+       2027,
+       "FINANZPLANUNG",
+       5489
+      ],
+      [
+       2028,
+       "FINANZPLANUNG",
+       5489
+      ],
+      [
+       2029,
+       "FINANZPLANUNG",
+       5489
+      ]
+     ],
+     "vollstaendig": true
+    },
+    {
+     "dubletten": 0,
+     "ohne_zuordnung": 0
+    }
+   ]
+  },
+  {
+   "id": "zweitlesung",
+   "gruppe": "Haushaltspläne",
+   "titel": "Zweites, unabhängiges Leseverfahren",
+   "frage": "Liest ein zweites, anders arbeitendes Verfahren aus denselben PDFs dieselben Zahlen?",
+   "methode": "Die Pipelines ordnen Zahlen über ihre Position auf der Seite zu; das zweite Verfahren liest den Text zeilenweise ohne Positionen. Fehler, die nur eines der Verfahren macht, fallen auf.",
+   "ergebnis": "130.710 von 130.758 Werten vom zweiten Verfahren bestätigt, 48 Werte aus 8 Zeilen einzeln von Hand mit dem PDF verglichen, 0 Abweichungen.",
+   "bestanden": true,
+   "art": "zweitlesung",
+   "stand": "2026-12-03",
+   "details": [
+    {
+     "plan": 2023,
+     "werte": 34476,
+     "bestaetigt": 34464,
+     "handgeprueft": 12,
+     "ungeklaert": 0,
+     "abweichungen": 0,
+     "stand": "2026-12-03"
+    },
+    {
+     "plan": 2024,
+     "werte": 30924,
+     "bestaetigt": 30918,
+     "handgeprueft": 6,
+     "ungeklaert": 0,
+     "abweichungen": 0,
+     "stand": "2026-12-03"
+    },
+    {
+     "plan": 2025,
+     "werte": 32424,
+     "bestaetigt": 32406,
+     "handgeprueft": 18,
+     "ungeklaert": 0,
+     "abweichungen": 0,
+     "stand": "2026-12-03"
+    },
+    {
+     "plan": 2026,
+     "werte": 32934,
+     "bestaetigt": 32922,
+     "handgeprueft": 12,
+     "ungeklaert": 0,
+     "abweichungen": 0,
+     "stand": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "gfp_teilplaene",
+   "gruppe": "Haushaltspläne",
+   "titel": "Gesamtfinanzplan gegen Teilfinanzpläne",
+   "frage": "Ergeben die Investitionszeilen der einzelnen Teilpläne zusammen genau die Zeilen im Gesamtfinanzplan?",
+   "methode": "Je Investitionskonto Summe über alle Produkte gegen die Zeile im Gesamtfinanzplan, alle Spalten.",
+   "ergebnis": "2.172 Werte verglichen, 0 Abweichungen.",
+   "bestanden": true,
+   "art": "zweitlesung",
+   "stand": "2026-12-03",
+   "details": [
+    {
+     "plan": 2023,
+     "gleich": 726,
+     "abweichungen": 0,
+     "finanzierungszeilen_nur_gfp": 47
+    },
+    {
+     "plan": 2024,
+     "gleich": 750,
+     "abweichungen": 0,
+     "finanzierungszeilen_nur_gfp": 44
+    },
+    {
+     "plan": 2025,
+     "gleich": 348,
+     "abweichungen": 0,
+     "finanzierungszeilen_nur_gfp": 31
+    },
+    {
+     "plan": 2026,
+     "gleich": 348,
+     "abweichungen": 0,
+     "finanzierungszeilen_nur_gfp": 42
+    }
+   ]
+  },
+  {
+   "id": "kontonamen",
+   "gruppe": "Haushaltspläne",
+   "titel": "Kontobezeichnungen",
+   "frage": "Sind die Namen der Konten sauber aus dem PDF übernommen, ohne Zahlenreste?",
+   "methode": "Suche nach Beträgen am Ende von Kontobezeichnungen; Zählung von Namen, die mitten im Wort oder nach einem Bindewort enden (Zeilenumbruch im PDF).",
+   "ergebnis": "Keine Zahlenreste in 1.347 Bezeichnungen. 159 Namen wirken abgeschnitten (offener Befund, Beträge nicht betroffen).",
+   "bestanden": true,
+   "art": "automatisch",
+   "stand": "2026-12-04",
+   "details": [
+    {
+     "zahlenreste": [],
+     "abgeschnitten_anzahl": 159,
+     "beispiele": [
+      [
+       "4415119",
+       "privatrechtliche Nutzungs-, Teilnehmer- und"
+      ],
+      [
+       "5625130",
+       "Sachverständigen- und Gerichtskosten, Honorare u.ä. -"
+      ],
+      [
+       "4422255",
+       "Kostenerstattungen u. -umlagen von priv. Untern., mit"
+      ],
+      [
+       "5237001",
+       "Unterhaltung der Betriebs- und Geschäftsausstattung - mit"
+      ],
+      [
+       "5232102",
+       "Glas-, Gebäude- und sonstige Reinigungsleistungen - mit"
+      ],
+      [
+       "6820055",
+       "Einzahlungen aus Beiträgen und ähnlichen Entgelten -"
+      ],
+      [
+       "4310119",
+       "Verwaltungsgebühren - Feinstaubplaketten (Prüfung USt-"
+      ],
+      [
+       "5522300",
+       "Aufgabenbezogene Leistungsbeteiligung an die ARGE bei"
+      ],
+      [
+       "7857120",
+       "Auszahlungen für bewegl. Sachen d. Anlageverm. über der"
+      ],
+      [
+       "4274202",
+       "Zuweis. und Zuschüsse für lfd. Zwecke im Bereich d."
+      ],
+      [
+       "7857140",
+       "Auszahlungen für bewegl. Sachen des Anl.vermögen mit"
+      ],
+      [
+       "6111100",
+       "Schluesselzuweisungen fuer"
+      ],
+      [
+       "6132001",
+       "Leistungen aus Neugliederungspraemie nach"
+      ],
+      [
+       "6144202",
+       "Zuweisungen vom Land -"
+      ],
+      [
+       "6144700",
+       "Zuweisungen und Zuschuesse lfd. Zwecke von"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "investitionsplan",
+   "gruppe": "Investitionen",
+   "titel": "Investitionsplan gegen Satzung und Kontozeilen",
+   "frage": "Ergeben die Maßnahmen des Investitionsplans die Investitionssummen der Satzung, und passt bei jeder Maßnahme die Summe zu ihren Kontozeilen?",
+   "methode": "Summe aller Maßnahmen je Jahr gegen § 1 der Satzung; je Maßnahme Summenzeile gegen Kontozeilen.",
+   "ergebnis": "Alle 4 Jahre stimmen mit der Satzung, alle Maßnahmen mit ihren Kontozeilen (außer 1 bekannter Lücke in der Quelle).",
+   "bestanden": true,
+   "art": "automatisch",
+   "stand": "2026-12-04",
+   "details": [
+    {
+     "jahr": 2023,
+     "massnahmen": 68,
+     "einzahlungen": 7846620.0,
+     "auszahlungen": 9393360.0,
+     "diff_einzahlungen": 0.0,
+     "diff_auszahlungen": 0.0
+    },
+    {
+     "jahr": 2024,
+     "massnahmen": 65,
+     "einzahlungen": 5669040.0,
+     "auszahlungen": 3506940.0,
+     "diff_einzahlungen": 0.0,
+     "diff_auszahlungen": 0.0
+    },
+    {
+     "jahr": 2025,
+     "massnahmen": 70,
+     "einzahlungen": 6017330.0,
+     "auszahlungen": 5147150.0,
+     "diff_einzahlungen": 0.0,
+     "diff_auszahlungen": 0.0
+    },
+    {
+     "jahr": 2026,
+     "massnahmen": 85,
+     "einzahlungen": 4583090.0,
+     "auszahlungen": 7798730.0,
+     "diff_einzahlungen": 0.0,
+     "diff_auszahlungen": 0.0
+    },
+    {
+     "abweichungen": [],
+     "quell_luecken": [
+      [
+       2024,
+       "2010000007",
+       "EINZAHLUNG",
+       2000.0,
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bilanz",
+   "gruppe": "Bilanz",
+   "titel": "Bilanz: Aktiva = Passiva",
+   "frage": "Ist die Bilanz ausgeglichen, und ergeben die Unterpositionen die Hauptpositionen?",
+   "methode": "Summe Aktiva gegen Summe Passiva; Summe der Gliederungsebene 2 gegen Ebene 1.",
+   "ergebnis": "Beide Jahre ausgeglichen, Untergliederung stimmig.",
+   "bestanden": true,
+   "art": "automatisch",
+   "stand": "2026-12-04",
+   "details": [
+    {
+     "jahr": 2020,
+     "aktiva": 281118512.78,
+     "passiva": 281118512.78,
+     "stimmig": true
+    },
+    {
+     "jahr": 2021,
+     "aktiva": 279459462.32,
+     "passiva": 279459462.32,
+     "stimmig": true
+    }
+   ]
+  },
+  {
+   "id": "hsk",
+   "gruppe": "HSK",
+   "titel": "HSK: Jahreswerte gegen Maßnahmensummen",
+   "frage": "Ergeben die Jahreswerte jeder HSK-Maßnahme ihre ausgewiesenen Summen?",
+   "methode": "Je Maßnahme: Summe 2013–2022 gegen „kumuliert“, Einzeljahre 2023–2025, Gesamtsumme.",
+   "ergebnis": "Alle 78 Maßnahmen stimmig.",
+   "bestanden": true,
+   "art": "automatisch",
+   "stand": "2026-12-04",
+   "details": [
+    {
+     "nicht_stimmig": []
+    }
+   ]
+  },
+  {
+   "id": "schulden",
+   "gruppe": "Schulden",
+   "titel": "Schulden pro Kopf",
+   "frage": "Passt die Verschuldung pro Kopf zu Schuldenstand und Einwohnerzahl?",
+   "methode": "Schuldenstand / Einwohner gegen den ausgewiesenen Pro-Kopf-Wert (±1 €).",
+   "ergebnis": "Alle 14 Jahre stimmig.",
+   "bestanden": true,
+   "art": "automatisch",
+   "stand": "2026-12-04",
+   "details": []
+  },
+  {
+   "id": "veroeffentlicht",
+   "gruppe": "Dashboard",
+   "titel": "Dashboard zeigt die geprüften Eckwerte",
+   "frage": "Stimmen die im Dashboard angezeigten Eckwerte mit der Satzung überein?",
+   "methode": "Eckwerte je Jahr in budget_data.json gegen § 1 der Satzung (Ein-/Auszahlungen in der Zeitreihe: ordentlich + investiv).",
+   "ergebnis": "Alle angezeigten Eckwerte stimmen.",
+   "bestanden": true,
+   "art": "automatisch",
+   "stand": "2026-12-04",
+   "details": []
+  },
+  {
+   "id": "stellenplan_pdf",
+   "gruppe": "Stellenplan",
+   "titel": "Stellenplan gegen die Summenzeilen im PDF",
+   "frage": "Stimmen die Stellen je Teilplan mit den Summenzeilen im Haushaltsplan überein?",
+   "methode": "Von Hand durchgeführt.",
+   "ergebnis": "2025 je Teilplan exakt; 2024 Abweichungen nur durch Rundung im PDF (±0,001 Stellen).",
+   "bestanden": true,
+   "art": "manuell",
+   "stand": "2026-12-03",
+   "details": []
+  },
+  {
+   "id": "chatbot_regression",
+   "gruppe": "Chatbot",
+   "titel": "Regressionstest des Chatbots",
+   "frage": "Beantwortet der Chatbot 93 festgelegte Fragen mit den richtigen Zahlen?",
+   "methode": "Von Hand durchgeführt.",
+   "ergebnis": "93 von 93 bestanden (live).",
+   "bestanden": true,
+   "art": "manuell",
+   "stand": "2026-12-03",
+   "details": []
+  }
+ ],
+ "auffaelligkeiten": {
+  "anzahl": 21,
+  "durchgesehen": false,
+  "erklaerung": "Eine Suche markiert Werte, die sich gegenüber dem Vorjahresansatz ungewöhnlich verhalten: genau zehn-, hundert- oder tausendfach (wie bei einer verrutschten Stelle), Vorzeichenwechsel oder Sprünge um das Zehnfache außerhalb der Investitionen. Das sind keine Fehler, sondern Hinweise für eine Durchsicht von Hand. Alle markierten Werte stehen so im PDF (vom zweiten Leseverfahren bestätigt)."
+ },
+ "grenzen": [
+  {
+   "titel": "Finanzierungstätigkeit noch nicht übernommen",
+   "text": "Kreditaufnahmen, Tilgungen und durchlaufende Gelder stehen nur im Gesamtfinanzplan und sind noch nicht in der Datenbank. Eckwerte, Ergebnis- und Investitionszahlen sind davon nicht betroffen."
+  },
+  {
+   "titel": "Eigene Zuordnungen sind nicht durch Nachrechnen prüfbar",
+   "text": "Was nicht im Haushaltsplan steht, sondern für das Dashboard zugeordnet wurde, lässt sich nicht gegen eine zweite Stelle prüfen: Einstufung Pflicht-/freiwillige Leistung, Aufgabenbereiche, Rechtsgrundlagen je Produkt (teils bekannt unzutreffend, im Chatbot ausgeblendet) und die Zuordnung der HSK-Maßnahmen zu Teilplänen. Diese Angaben sind Orientierung, keine amtliche Einstufung; eine fachliche Durchsicht steht aus."
+  },
+  {
+   "titel": "Lücke in der Quelle",
+   "text": "Investitionsplan 2024, „Ausstattung Hort Schulen“: Die Maßnahmensumme nennt 2.000 € Einzahlungen, die zugehörige Kontozeile fehlt im PDF."
+  },
+  {
+   "titel": "Nicht abgedeckte Jahre",
+   "text": "Stellenplan nur 2024/2025 (2023 noch nicht eingelesen), Bilanz nur 2020/2021, Beteiligungen 2021–2024."
+  },
+  {
+   "titel": "Reiter „Förderung & Vergabe“",
+   "text": "Maschinell abgeleitet und ausdrücklich als Entwurf gekennzeichnet; nicht Teil dieser Prüfung."
+  }
+ ],
+ "korrekturen": {
+  "hinweis": "Korrekturverlauf der Datenbasis. Jeder gefundene Fehler wird hier mit Ursache, Auswirkung und Behebung dokumentiert, auch wenn er klein ist. Geführt seit dem 03.12.2026; die Einträge von diesem Tag stammen aus der ersten Gesamtprüfung.",
+  "eintraege": [
+   {
+    "gefunden": "2026-12-01",
+    "behoben": "2026-12-03",
+    "status": "behoben",
+    "bereich": "Haushaltspläne 2023–2026, Werte je Produkt und Konto",
+    "befund": "Beträge stehen im PDF rechtsbündig, das Ausleseverfahren hat sie aber über die linke Kante einer Spalte zugeordnet. Lange Zahlen rutschten dadurch eine Spalte (ein Jahr) nach links.",
+    "auswirkung": "Betraf vor allem Planansätze, Finanzplanung und Ist-Werte der Pläne 2023 und 2025 auf Produktebene (z. B. Produkt 365500, Plan 2025: 12,37 Mio. € statt 0,2 Mio. €). Die Eckwerte im Kopf des Dashboards (Satzungswerte) waren nicht betroffen; seit 01.12. zeigte das Dashboard für 2025 bereits die richtigen Werte aus dem HH-Plan 2026.",
+    "entdeckt_durch": "Satzungsabgleich: Aufwendungen 2025 lagen 4,3 % über der Haushaltssatzung.",
+    "behebung": "Zuordnung über die rechte Spaltenkante, alle vier Jahrgänge neu eingelesen.",
+    "commit": "e5e28a2"
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-03",
+    "status": "behoben",
+    "bereich": "Haushaltsplan 2023, Investitionskonten",
+    "befund": "Die Investitionskonten der einzelnen Produkte (Kontengruppen 68/78) wurden nicht übernommen.",
+    "auswirkung": "Im Jahrgang 2023 fehlten 776 Kontozeilen bzw. 9,4 Mio. € geplante Investitionsauszahlungen.",
+    "entdeckt_durch": "Satzungsabgleich der Investitionssummen.",
+    "behebung": "Pipeline korrigiert, Jahrgang 2023 neu eingelesen.",
+    "commit": "224a941"
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-03",
+    "status": "behoben",
+    "bereich": "Haushaltsplan 2024, Gesamtfinanzplan",
+    "befund": "Im Gesamtfinanzplan 2024 war der Spaltenfehler noch enthalten, zusätzlich wurden interne Konten doppelt gezählt.",
+    "auswirkung": "Ein- und Auszahlungen 2024 lagen 5,9 Mio. € über der Satzung; z. B. Gewerbesteuer Ist 2022: 16,00 statt 16,68 Mio. €.",
+    "entdeckt_durch": "Satzungsabgleich der ordentlichen Ein- und Auszahlungen.",
+    "behebung": "Gesamtfinanzplan 2024 neu eingelesen.",
+    "commit": "224a941"
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-03",
+    "status": "behoben",
+    "bereich": "Investitionsplan 2023–2026",
+    "befund": "Fünf Maßnahmen ohne eigene Überschrift wurden nicht als eigene Maßnahme erkannt; ihre Beträge wurden der vorherigen Maßnahme zugerechnet.",
+    "auswirkung": "Einzelne Maßnahmen zeigten zu hohe Beträge (z. B. VHS 2023: 217.000 € statt 4.800 €). Die Summen je Jahr waren richtig.",
+    "entdeckt_durch": "Abgleich Investitionsplan gegen Teilfinanzpläne je Maßnahme.",
+    "behebung": "Erkennung der Maßnahmen erweitert, Investitionsnummern aus der Übersicht ergänzt; alle vier Jahre stimmen mit der Satzung.",
+    "commit": "224a941"
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-03",
+    "status": "behoben",
+    "bereich": "Stellenplan 2024/2025",
+    "befund": "Zwei Beamtenstellen (A 10) standen beim Teilplan 10 statt beim Teilplan 11, weil die Überschrift im PDF erst nach dem Block steht.",
+    "auswirkung": "Stellen je Teilplan 10/11 um je 2 verschoben; Gesamtzahl richtig.",
+    "entdeckt_durch": "Abgleich mit den Summenzeilen je Teilplan im PDF.",
+    "behebung": "Zuordnung über die Summenzeile des Blocks.",
+    "commit": "224a941"
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-03",
+    "status": "behoben",
+    "bereich": "Haushaltspläne 2024 und 2025, Einzelzeilen",
+    "befund": "Eine Kontozeile mit Tippfehler im PDF (2024, „2221200.5633000“) und zwei technisch nicht lesbare Zeilen im Gesamtfinanzplan 2025.",
+    "auswirkung": "90 € (2024) bzw. 15.200 € (2025) fehlten.",
+    "entdeckt_durch": "Satzungsabgleich auf den Euro.",
+    "behebung": "Tippfehler wird toleriert, die zwei Zeilen von Hand aus dem PDF (S. 128) nachgetragen und als Handprüfung dokumentiert.",
+    "commit": "224a941"
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-03",
+    "status": "behoben",
+    "bereich": "Prüfwert, kein Datenfehler",
+    "befund": "Für die Auszahlungen 2025 war in der Prüfung der Gesamtbetrag (inkl. Investitionen und Finanzierung) statt der ordentlichen Auszahlungen hinterlegt. Die gemeldete Abweichung von 1,38 Mio. € war deshalb kein Lesefehler.",
+    "auswirkung": "Keine auf die Daten.",
+    "entdeckt_durch": "Nachrechnen der Haushaltssatzung § 1.",
+    "behebung": "Richtigen Satzungswert hinterlegt.",
+    "commit": "224a941"
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-03",
+    "status": "behoben",
+    "bereich": "Dashboard, Reiter Zeitreihe",
+    "befund": "Die Zeitreihe zählte die innere Leistungsverrechnung (Konten 48/58) mit.",
+    "auswirkung": "Erträge und Aufwendungen lagen rund 0,4 Mio. € über den Satzungswerten (z. B. Erträge 2026: 142,40 statt 141,95 Mio. €); das Jahresergebnis war richtig.",
+    "entdeckt_durch": "Abgleich Zeitreihe gegen die Eckwerte.",
+    "behebung": "Zeitreihe ohne innere Leistungsverrechnung.",
+    "commit": "224a941"
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-03",
+    "status": "behoben",
+    "bereich": "Chatbot",
+    "befund": "„Investitionen 2023“ zeigte die Maßnahmen des Plans 2026; der Planansatz eines abgeschlossenen Jahres wiederholte das Ist; ein veralteter Hinweis nannte die Finanzplanung unzuverlässig.",
+    "auswirkung": "Falsche bzw. irreführende Antworten bei diesen Fragen.",
+    "entdeckt_durch": "Durchsicht der Chatbot-Antworten.",
+    "behebung": "Abfrage korrigiert, 4 neue Regressionstests (93 von 93 bestanden).",
+    "commit": "27ea1fd"
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-03",
+    "status": "behoben",
+    "bereich": "Kontobezeichnungen",
+    "befund": "24 von 1.347 Kontobezeichnungen enthielten am Ende die Beträge ihrer Zeile, z. B. „Investitionszuwendungen vom Land 0,00 0 310 0 0 0“.",
+    "auswirkung": "Nur der angezeigte Kontoname war betroffen (in Detailansichten und Chatbot-Antworten); die Beträge waren richtig zugeordnet.",
+    "entdeckt_durch": "Durchsicht der Auffälligkeitsliste beim ersten Prüfbericht; seitdem feste Prüfung „Kontobezeichnungen“.",
+    "behebung": "Zahlenreste entfernt (repair_konten_zahlenreste.py).",
+    "commit": null
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": "2026-12-04",
+    "status": "behoben",
+    "bereich": "Dashboard, Beschriftung",
+    "befund": "Zwei Kacheln hießen „Finanzierungssaldo“, rechneten aber verschieden: im Überblick nur die laufende Verwaltung (ordentliche Ein- und Auszahlungen laut Satzung, 2026: +0,8 Mio. €), in der Zeitreihe laufende Verwaltung und Investitionen (2026: −2,4 Mio. €).",
+    "auswirkung": "Beide Zahlen waren richtig, die gleiche Bezeichnung konnte aber als Widerspruch gelesen werden.",
+    "entdeckt_durch": "Abgleich der veröffentlichten Werte mit der Satzung beim ersten Prüfbericht.",
+    "behebung": "Eindeutige Beschriftung: „Saldo laufende Verwaltung“ (Überblick) und „Finanzmittelsaldo inkl. Investitionen“ (Zeitreihe), mit Erklärung (patch_beschriftung_finanzsaldo.py).",
+    "commit": null
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": null,
+    "status": "offen",
+    "bereich": "Kontobezeichnungen",
+    "befund": "Rund 160 Kontobezeichnungen, vor allem im Gesamtfinanzplan, sind am Zeilenumbruch des PDFs abgeschnitten, z. B. „Schluesselzuweisungen fuer“.",
+    "auswirkung": "Nur der angezeigte Name ist unvollständig; Beträge und Kontonummern stimmen.",
+    "entdeckt_durch": "Prüfung „Kontobezeichnungen“ (erster Prüfbericht).",
+    "behebung": "Geplant: vollständige Namen aus dem PDF nachlesen.",
+    "commit": null
+   },
+   {
+    "gefunden": "2026-12-03",
+    "behoben": null,
+    "status": "offen",
+    "bereich": "Gesamtfinanzplan, Finanzierungstätigkeit",
+    "befund": "Kreditaufnahmen, Tilgungen und durchlaufende Gelder (Kontengruppen 69/79 im Gesamtfinanzplan) sind nicht in die Datenbank übernommen, weil sie in keinem Teilplan stehen.",
+    "auswirkung": "Fragen nach Kreditaufnahme oder Tilgung im Haushaltsplan (z. B. 8 Mio. € Kreditaufnahme 2026) kann das Dashboard nicht beantworten. Satzungseckwerte, Ergebnis- und Investitionszahlen sind nicht betroffen; der Schuldenstand kommt aus einer eigenen Quelle.",
+    "entdeckt_durch": "Neuer Abgleich Gesamtfinanzplan gegen die Summe der Teilfinanzpläne (erster Prüfbericht).",
+    "behebung": "Geplant: Zeilen aus dem Gesamtfinanzplan zusätzlich übernehmen.",
+    "commit": null
+   }
+  ]
+ }
+}

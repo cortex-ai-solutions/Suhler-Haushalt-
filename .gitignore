@@ -51,3 +51,6 @@ CLAUDE.md
 # Server-Deployment des Abfragedienstes (Ports, Pfade, nginx) – nur lokal
 api/deploy/
 chatbase/
+
+# Prüfbericht: Auffälligkeitsliste nur intern (öffentlich nur die Anzahl)
+pruefung/auffaelligkeiten.json

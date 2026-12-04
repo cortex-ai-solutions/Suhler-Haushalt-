@@ -1,0 +1,13 @@
+{
+  "hinweis": "Kontozeilen, die das zweite Leseverfahren (zweitlesung.py) nicht selbst erkennt und die deshalb einzeln von Hand mit dem PDF verglichen wurden. Seite = gedruckte Seitenzahl im jeweiligen Haushaltsplan.",
+  "zeilen": [
+    {"plan": 2023, "produkt": "511100", "konto": "7857130", "seite": 241, "grund": "Kontoname läuft über zwei Zeilen („- KAG Oberzentrum“)", "geprueft_am": "2026-12-03", "ergebnis": "stimmt"},
+    {"plan": 2023, "produkt": "313000", "konto": "4211077", "seite": 623, "grund": "Kontoname läuft über zwei Zeilen („- ohne USt“)", "geprueft_am": "2026-12-03", "ergebnis": "stimmt"},
+    {"plan": 2024, "produkt": "221200", "konto": "5633000", "seite": 753, "grund": "Tippfehler im PDF: „2221200.5633000“ statt „221200.5633000“", "geprueft_am": "2026-12-03", "ergebnis": "stimmt"},
+    {"plan": 2025, "produkt": "351700", "konto": "4424901", "seite": 678, "grund": "Kontoname läuft über zwei Zeilen („- BIWAQ“)", "geprueft_am": "2026-12-03", "ergebnis": "stimmt"},
+    {"plan": 2025, "produkt": "000000", "konto": "6310019", "seite": 128, "grund": "Gesamtfinanzplan: Zeile technisch nicht lesbar, von Hand nachgetragen", "geprueft_am": "2026-12-03", "ergebnis": "stimmt"},
+    {"plan": 2025, "produkt": "000000", "konto": "6310219", "seite": 128, "grund": "Gesamtfinanzplan: Zeile technisch nicht lesbar, von Hand nachgetragen", "geprueft_am": "2026-12-03", "ergebnis": "stimmt"},
+    {"plan": 2026, "produkt": "128000", "konto": "5235103", "seite": 510, "grund": "Kontoname läuft über zwei Zeilen („- Bundesfahrzeuge“)", "geprueft_am": "2026-12-03", "ergebnis": "stimmt"},
+    {"plan": 2026, "produkt": "351700", "konto": "4425101", "seite": 689, "grund": "Kontoname läuft über zwei Zeilen („- BIWAQ“)", "geprueft_am": "2026-12-03", "ergebnis": "stimmt"}
+  ]
+}

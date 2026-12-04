@@ -1559,3 +1559,10 @@ def make_investitionsprojekte(con) -> dict | None:
 
 if __name__ == "__main__":
     main()
+    # Pruefbericht (seit 2026-12-03): schnelle Pruefungen gegen die DB -> pruefbericht.json.
+    # Schlaegt eine Pruefung fehl, NICHT veroeffentlichen (Exit-Code 1).
+    import subprocess, sys
+    rc = subprocess.call([sys.executable, os.path.join(BASE_DIR, "pruefung", "pruefbericht.py"), "--db", DB_PATH])
+    if rc:
+        print("\n[ACHTUNG] Pruefbericht: mindestens eine Pruefung nicht bestanden - vor dem Commit klaeren!")
+    sys.exit(rc)

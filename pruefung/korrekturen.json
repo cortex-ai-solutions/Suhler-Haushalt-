@@ -1,0 +1,148 @@
+{
+  "hinweis": "Korrekturverlauf der Datenbasis. Jeder gefundene Fehler wird hier mit Ursache, Auswirkung und Behebung dokumentiert, auch wenn er klein ist. Geführt seit dem 03.12.2026; die Einträge von diesem Tag stammen aus der ersten Gesamtprüfung.",
+  "eintraege": [
+    {
+      "gefunden": "2026-12-01",
+      "behoben": "2026-12-03",
+      "status": "behoben",
+      "bereich": "Haushaltspläne 2023–2026, Werte je Produkt und Konto",
+      "befund": "Beträge stehen im PDF rechtsbündig, das Ausleseverfahren hat sie aber über die linke Kante einer Spalte zugeordnet. Lange Zahlen rutschten dadurch eine Spalte (ein Jahr) nach links.",
+      "auswirkung": "Betraf vor allem Planansätze, Finanzplanung und Ist-Werte der Pläne 2023 und 2025 auf Produktebene (z. B. Produkt 365500, Plan 2025: 12,37 Mio. € statt 0,2 Mio. €). Die Eckwerte im Kopf des Dashboards (Satzungswerte) waren nicht betroffen; seit 01.12. zeigte das Dashboard für 2025 bereits die richtigen Werte aus dem HH-Plan 2026.",
+      "entdeckt_durch": "Satzungsabgleich: Aufwendungen 2025 lagen 4,3 % über der Haushaltssatzung.",
+      "behebung": "Zuordnung über die rechte Spaltenkante, alle vier Jahrgänge neu eingelesen.",
+      "commit": "e5e28a2"
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": "2026-12-03",
+      "status": "behoben",
+      "bereich": "Haushaltsplan 2023, Investitionskonten",
+      "befund": "Die Investitionskonten der einzelnen Produkte (Kontengruppen 68/78) wurden nicht übernommen.",
+      "auswirkung": "Im Jahrgang 2023 fehlten 776 Kontozeilen bzw. 9,4 Mio. € geplante Investitionsauszahlungen.",
+      "entdeckt_durch": "Satzungsabgleich der Investitionssummen.",
+      "behebung": "Pipeline korrigiert, Jahrgang 2023 neu eingelesen.",
+      "commit": "224a941"
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": "2026-12-03",
+      "status": "behoben",
+      "bereich": "Haushaltsplan 2024, Gesamtfinanzplan",
+      "befund": "Im Gesamtfinanzplan 2024 war der Spaltenfehler noch enthalten, zusätzlich wurden interne Konten doppelt gezählt.",
+      "auswirkung": "Ein- und Auszahlungen 2024 lagen 5,9 Mio. € über der Satzung; z. B. Gewerbesteuer Ist 2022: 16,00 statt 16,68 Mio. €.",
+      "entdeckt_durch": "Satzungsabgleich der ordentlichen Ein- und Auszahlungen.",
+      "behebung": "Gesamtfinanzplan 2024 neu eingelesen.",
+      "commit": "224a941"
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": "2026-12-03",
+      "status": "behoben",
+      "bereich": "Investitionsplan 2023–2026",
+      "befund": "Fünf Maßnahmen ohne eigene Überschrift wurden nicht als eigene Maßnahme erkannt; ihre Beträge wurden der vorherigen Maßnahme zugerechnet.",
+      "auswirkung": "Einzelne Maßnahmen zeigten zu hohe Beträge (z. B. VHS 2023: 217.000 € statt 4.800 €). Die Summen je Jahr waren richtig.",
+      "entdeckt_durch": "Abgleich Investitionsplan gegen Teilfinanzpläne je Maßnahme.",
+      "behebung": "Erkennung der Maßnahmen erweitert, Investitionsnummern aus der Übersicht ergänzt; alle vier Jahre stimmen mit der Satzung.",
+      "commit": "224a941"
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": "2026-12-03",
+      "status": "behoben",
+      "bereich": "Stellenplan 2024/2025",
+      "befund": "Zwei Beamtenstellen (A 10) standen beim Teilplan 10 statt beim Teilplan 11, weil die Überschrift im PDF erst nach dem Block steht.",
+      "auswirkung": "Stellen je Teilplan 10/11 um je 2 verschoben; Gesamtzahl richtig.",
+      "entdeckt_durch": "Abgleich mit den Summenzeilen je Teilplan im PDF.",
+      "behebung": "Zuordnung über die Summenzeile des Blocks.",
+      "commit": "224a941"
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": "2026-12-03",
+      "status": "behoben",
+      "bereich": "Haushaltspläne 2024 und 2025, Einzelzeilen",
+      "befund": "Eine Kontozeile mit Tippfehler im PDF (2024, „2221200.5633000“) und zwei technisch nicht lesbare Zeilen im Gesamtfinanzplan 2025.",
+      "auswirkung": "90 € (2024) bzw. 15.200 € (2025) fehlten.",
+      "entdeckt_durch": "Satzungsabgleich auf den Euro.",
+      "behebung": "Tippfehler wird toleriert, die zwei Zeilen von Hand aus dem PDF (S. 128) nachgetragen und als Handprüfung dokumentiert.",
+      "commit": "224a941"
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": "2026-12-03",
+      "status": "behoben",
+      "bereich": "Prüfwert, kein Datenfehler",
+      "befund": "Für die Auszahlungen 2025 war in der Prüfung der Gesamtbetrag (inkl. Investitionen und Finanzierung) statt der ordentlichen Auszahlungen hinterlegt. Die gemeldete Abweichung von 1,38 Mio. € war deshalb kein Lesefehler.",
+      "auswirkung": "Keine auf die Daten.",
+      "entdeckt_durch": "Nachrechnen der Haushaltssatzung § 1.",
+      "behebung": "Richtigen Satzungswert hinterlegt.",
+      "commit": "224a941"
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": "2026-12-03",
+      "status": "behoben",
+      "bereich": "Dashboard, Reiter Zeitreihe",
+      "befund": "Die Zeitreihe zählte die innere Leistungsverrechnung (Konten 48/58) mit.",
+      "auswirkung": "Erträge und Aufwendungen lagen rund 0,4 Mio. € über den Satzungswerten (z. B. Erträge 2026: 142,40 statt 141,95 Mio. €); das Jahresergebnis war richtig.",
+      "entdeckt_durch": "Abgleich Zeitreihe gegen die Eckwerte.",
+      "behebung": "Zeitreihe ohne innere Leistungsverrechnung.",
+      "commit": "224a941"
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": "2026-12-03",
+      "status": "behoben",
+      "bereich": "Chatbot",
+      "befund": "„Investitionen 2023“ zeigte die Maßnahmen des Plans 2026; der Planansatz eines abgeschlossenen Jahres wiederholte das Ist; ein veralteter Hinweis nannte die Finanzplanung unzuverlässig.",
+      "auswirkung": "Falsche bzw. irreführende Antworten bei diesen Fragen.",
+      "entdeckt_durch": "Durchsicht der Chatbot-Antworten.",
+      "behebung": "Abfrage korrigiert, 4 neue Regressionstests (93 von 93 bestanden).",
+      "commit": "27ea1fd"
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": "2026-12-03",
+      "status": "behoben",
+      "bereich": "Kontobezeichnungen",
+      "befund": "24 von 1.347 Kontobezeichnungen enthielten am Ende die Beträge ihrer Zeile, z. B. „Investitionszuwendungen vom Land 0,00 0 310 0 0 0“.",
+      "auswirkung": "Nur der angezeigte Kontoname war betroffen (in Detailansichten und Chatbot-Antworten); die Beträge waren richtig zugeordnet.",
+      "entdeckt_durch": "Durchsicht der Auffälligkeitsliste beim ersten Prüfbericht; seitdem feste Prüfung „Kontobezeichnungen“.",
+      "behebung": "Zahlenreste entfernt (repair_konten_zahlenreste.py).",
+      "commit": null
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": "2026-12-04",
+      "status": "behoben",
+      "bereich": "Dashboard, Beschriftung",
+      "befund": "Zwei Kacheln hießen „Finanzierungssaldo“, rechneten aber verschieden: im Überblick nur die laufende Verwaltung (ordentliche Ein- und Auszahlungen laut Satzung, 2026: +0,8 Mio. €), in der Zeitreihe laufende Verwaltung und Investitionen (2026: −2,4 Mio. €).",
+      "auswirkung": "Beide Zahlen waren richtig, die gleiche Bezeichnung konnte aber als Widerspruch gelesen werden.",
+      "entdeckt_durch": "Abgleich der veröffentlichten Werte mit der Satzung beim ersten Prüfbericht.",
+      "behebung": "Eindeutige Beschriftung: „Saldo laufende Verwaltung“ (Überblick) und „Finanzmittelsaldo inkl. Investitionen“ (Zeitreihe), mit Erklärung (patch_beschriftung_finanzsaldo.py).",
+      "commit": null
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": null,
+      "status": "offen",
+      "bereich": "Kontobezeichnungen",
+      "befund": "Rund 160 Kontobezeichnungen, vor allem im Gesamtfinanzplan, sind am Zeilenumbruch des PDFs abgeschnitten, z. B. „Schluesselzuweisungen fuer“.",
+      "auswirkung": "Nur der angezeigte Name ist unvollständig; Beträge und Kontonummern stimmen.",
+      "entdeckt_durch": "Prüfung „Kontobezeichnungen“ (erster Prüfbericht).",
+      "behebung": "Geplant: vollständige Namen aus dem PDF nachlesen.",
+      "commit": null
+    },
+    {
+      "gefunden": "2026-12-03",
+      "behoben": null,
+      "status": "offen",
+      "bereich": "Gesamtfinanzplan, Finanzierungstätigkeit",
+      "befund": "Kreditaufnahmen, Tilgungen und durchlaufende Gelder (Kontengruppen 69/79 im Gesamtfinanzplan) sind nicht in die Datenbank übernommen, weil sie in keinem Teilplan stehen.",
+      "auswirkung": "Fragen nach Kreditaufnahme oder Tilgung im Haushaltsplan (z. B. 8 Mio. € Kreditaufnahme 2026) kann das Dashboard nicht beantworten. Satzungseckwerte, Ergebnis- und Investitionszahlen sind nicht betroffen; der Schuldenstand kommt aus einer eigenen Quelle.",
+      "entdeckt_durch": "Neuer Abgleich Gesamtfinanzplan gegen die Summe der Teilfinanzpläne (erster Prüfbericht).",
+      "behebung": "Geplant: Zeilen aus dem Gesamtfinanzplan zusätzlich übernehmen.",
+      "commit": null
+    }
+  ]
+}
