@@ -131,7 +131,7 @@
       "auswirkung": "Die neuen Kredite wurden verschwiegen. Der Schuldenstand der eigenen Investitionskredite war bis auf die leicht veraltete Prognose richtig.",
       "entdeckt_durch": "Übernahme der Finanzierungstätigkeit: Die Kreditaufnahme 2026 passte nicht zur Aussage im Dashboard.",
       "behebung": "Schuldenstand nach HH-Plan 2026 (S. 93), Hinweis auf die ThürKIpG-Kredite in Dashboard und Chatbot, neue Testfälle FZ01–FZ04 im Regressionstest.",
-      "commit": null
+      "commit": "efcbd6e"
     },
     {
       "gefunden": "2026-12-03",
@@ -142,7 +142,7 @@
       "auswirkung": "Fragen nach Kreditaufnahme oder Tilgung im Haushaltsplan (z. B. 8 Mio. € Kreditaufnahme 2026) kann das Dashboard nicht beantworten. Satzungseckwerte, Ergebnis- und Investitionszahlen sind nicht betroffen; der Schuldenstand kommt aus einer eigenen Quelle.",
       "entdeckt_durch": "Neuer Abgleich Gesamtfinanzplan gegen die Summe der Teilfinanzpläne (erster Prüfbericht).",
       "behebung": "984 Werte (164 Zeilen, vier Haushaltspläne) aus dem Gesamtfinanzplan übernommen (import_finanzierung.py), die Pipelines übernehmen sie künftig selbst. Das zweite Leseverfahren bestätigt alle Werte; Tilgung und Kreditaufnahme stimmen zusätzlich mit dem Vorbericht des HH-Plans 2026 (S. 92 f.) überein. Im Dashboard steht eine Tabelle „Kreditaufnahme und Tilgung“, der Chatbot beantwortet Kreditfragen.",
-      "commit": null
+      "commit": "efcbd6e"
     },
     {
       "gefunden": "2026-12-03",
@@ -153,7 +153,7 @@
       "auswirkung": "Nur der angezeigte Name ist unvollständig; Beträge und Kontonummern stimmen.",
       "entdeckt_durch": "Prüfung „Kontobezeichnungen“ (erster Prüfbericht).",
       "behebung": "150 Namen aus allen Fundstellen desselben Kontos in den vier Haushaltsplänen vervollständigt, 2 weitere auf die gedruckte Fassung gebracht (repair_konten_abgeschnitten.py). 15 Namen sind schon im Haushaltsplan selbst unvollständig gedruckt und bleiben so; der Prüfbericht weist sie gesondert aus.",
-      "commit": null
+      "commit": "efcbd6e"
     }
   ]
 }
