@@ -109,7 +109,7 @@
       "auswirkung": "Nur der angezeigte Kontoname war betroffen (in Detailansichten und Chatbot-Antworten); die Beträge waren richtig zugeordnet.",
       "entdeckt_durch": "Durchsicht der Auffälligkeitsliste beim ersten Prüfbericht; seitdem feste Prüfung „Kontobezeichnungen“.",
       "behebung": "Zahlenreste entfernt (repair_konten_zahlenreste.py).",
-      "commit": null
+      "commit": "cf68708"
     },
     {
       "gefunden": "2026-12-03",
@@ -120,7 +120,7 @@
       "auswirkung": "Beide Zahlen waren richtig, die gleiche Bezeichnung konnte aber als Widerspruch gelesen werden.",
       "entdeckt_durch": "Abgleich der veröffentlichten Werte mit der Satzung beim ersten Prüfbericht.",
       "behebung": "Eindeutige Beschriftung: „Saldo laufende Verwaltung“ (Überblick) und „Finanzmittelsaldo inkl. Investitionen“ (Zeitreihe), mit Erklärung (patch_beschriftung_finanzsaldo.py).",
-      "commit": null
+      "commit": "cf68708"
     },
     {
       "gefunden": "2026-12-03",
