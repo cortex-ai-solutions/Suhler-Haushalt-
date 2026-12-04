@@ -81,8 +81,8 @@ MANUELL = [
      "bestanden": True, "stand": "2026-12-03"},
     {"id": "chatbot_regression", "gruppe": "Chatbot",
      "titel": "Regressionstest des Chatbots",
-     "frage": "Beantwortet der Chatbot 97 festgelegte Fragen mit den richtigen Zahlen?",
-     "ergebnis": "97 von 97 bestanden (live).",
+     "frage": "Beantwortet der Chatbot 103 festgelegte Fragen mit den richtigen Zahlen?",
+     "ergebnis": "103 von 103 bestanden (live).",
      "bestanden": True, "stand": "2026-12-04"},
 ]
 

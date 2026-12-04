@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-12-04T18:38:41",
+ "erzeugt_am": "2026-12-04T21:17:00",
  "stand": "2026-12-04",
  "status": "bestanden",
  "anzahl_pruefungen": 13,
@@ -758,9 +758,9 @@
    "id": "chatbot_regression",
    "gruppe": "Chatbot",
    "titel": "Regressionstest des Chatbots",
-   "frage": "Beantwortet der Chatbot 97 festgelegte Fragen mit den richtigen Zahlen?",
+   "frage": "Beantwortet der Chatbot 103 festgelegte Fragen mit den richtigen Zahlen?",
    "methode": "Von Hand durchgeführt.",
-   "ergebnis": "97 von 97 bestanden (live).",
+   "ergebnis": "103 von 103 bestanden (live).",
    "bestanden": true,
    "art": "manuell",
    "stand": "2026-12-04",
