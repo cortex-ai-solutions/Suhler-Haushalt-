@@ -34,7 +34,8 @@ monthlyRunningCost: 0
 - [x] Chat-Auswertung (2026-12-03): Gespräche des Haushalts-Agenten werden im Business-Dashboard archiviert und ausgewertet (Projektseite → Tab „Chatbot“: Instruktionsversionen, Fragearten, Antworten ohne Treffer, Werkzeug-Typen, Verbesserungsliste). Texte werden nach 12 Monaten gelöscht, Kennzahlen bleiben
 - [x] Verbesserungsliste aus der Chat-Auswertung abgearbeitet (2026-12-03, deployed): SNG-Entwicklung (Kürzel schlägt Stichwort „Beteiligung“, Hinweis auf fehlende Jahre, EAV-Erklärung) und Entwicklung/Vergleich der freiwilligen Leistungen (neuer Scope Steuerungskategorie). 89/89 Tests lokal und live
 - [ ] Datenschutzerklärung auf cortex-ai.de um Chatbase ergänzen (erwähnt es bisher nicht); dabei die lokale Archivierung der Chatverläufe (12 Monate) nennen
-- [ ] Chatbase: Temperatur auf ~0,2 senken, Credit-Limit je Agent setzen (Tobias)
+- [x] Chatbase: Temperatur auf 0 gesetzt (Tobias, 2026-12-04)
+- [ ] Chatbase: Credit-Limit je Agent setzen (Tobias)
 - [x] Investitionsplan-Drilldown: 9. Tab "Investitionen" — Projekt-Ebene Eigenanteil vs.
       Fördermittel + Kostenentwicklungs-Ranking (Jahres-Prognose-Drift 2023–2026), auf
       Stadtrats-Anfrage. Committet + gepusht (445e070, 23525eb). Umfassender Validitäts-Pruflauf
