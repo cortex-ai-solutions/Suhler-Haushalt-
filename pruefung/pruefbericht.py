@@ -3,7 +3,8 @@ pruefbericht.py - Pruefbericht der Datenbasis (seit 2026-12-03)
 
 Fuehrt die schnellen Pruefungen gegen die Datenbank aus (Sekunden), uebernimmt das Ergebnis
 des zweiten Leseverfahrens (zweitlesung_ergebnis.json), den Korrekturverlauf
-(korrekturen.json) und schreibt pruefbericht.json fuer das Dashboard (Reiter "Datenqualitaet").
+(korrekturen.json) und schreibt pruefbericht.json fuer das Dashboard (Pruefbericht, geoeffnet ueber den
+Hinweis im Kopf bzw. den Link in der Fusszeile; seit 04.12.2026 kein eigener Reiter mehr).
 
 Grundidee: Fehler, die man noch nicht kennt, findet man nur ueber Redundanz. Jede Pruefung
 vergleicht eine Zahl mit einer zweiten, unabhaengigen Stelle (Satzung, Folgejahrgang,
@@ -67,7 +68,7 @@ GRENZEN = [
      "text": QUELL_LUECKEN_INVEST[(2024, "2010000007", "EINZAHLUNG")]},
     {"titel": "Nicht abgedeckte Jahre",
      "text": "Stellenplan nur 2024/2025 (2023 noch nicht eingelesen), Bilanz nur 2020/2021, Beteiligungen 2021–2024."},
-    {"titel": "Reiter „Förderung & Vergabe“",
+    {"titel": "Bereich „Ausgaben › Förderung & Vergabe“",
      "text": "Maschinell abgeleitet und ausdrücklich als Entwurf gekennzeichnet; nicht Teil dieser Prüfung."},
 ]
 

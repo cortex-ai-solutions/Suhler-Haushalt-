@@ -47,6 +47,15 @@
   .mobile-tab-item:hover { background: #273549; color: #e2e8f0; }
   .mobile-tab-item.active { background: #1e3a5f; color: #60a5fa; font-weight: 500; }
 
+  /* Navigation nach Themen (patch_navigation_themen.py) */
+  #unternav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: -0.5rem 0 1.5rem; }
+  #unternav.hidden { display: none; }
+  .unav-btn { font-size: 0.8125rem; padding: 0.3rem 0.85rem; border-radius: 9999px; border: 1px solid #475569; color: #94a3b8; background: transparent; cursor: pointer; }
+  .unav-btn:hover { border-color: #60a5fa; color: #e2e8f0; }
+  .unav-btn.active { border-color: #60a5fa; background: #172554; color: #e2e8f0; font-weight: 500; }
+  #tab-jahresvergleich.jv-modus-ein [data-jv="aus"], #tab-jahresvergleich.jv-modus-aus [data-jv="ein"] { display: none !important; }
+  .themen-kachel { display: block; border-top-width: 3px; transition: border-color 0.15s, background 0.15s; }
+  .themen-kachel:hover { background: #22324a; }
 </style>
 </head>
 <body class="min-h-screen p-4 md:p-8">
@@ -62,9 +71,9 @@
 </div>
 
 <!-- ─── JAHRES-AUSWAHL ─────────────────────────────────────────────────── -->
-<div class="flex items-center gap-3 mb-4">
+<div class="flex flex-wrap items-center gap-3 mb-4">
   <span class="text-xs text-slate-500 uppercase tracking-wider">Haushaltsjahr:</span>
-  <div class="flex gap-1.5" id="jahr-toggle">
+  <div class="flex flex-wrap gap-1.5" id="jahr-toggle">
     <button onclick="switchYear(2023)" data-jahr="2023"
       class="year-pill text-sm px-4 py-1.5 rounded-full border border-slate-600 text-slate-400 hover:border-blue-400 hover:text-slate-200 transition-colors">
       2023
@@ -84,8 +93,51 @@
   </div>
 </div>
 
+<div id="navanker"></div>
+<!-- Navigation nach Themen (patch_navigation_themen.py) -->
+<div class="md:hidden" id="mobile-nav">
+  <button type="button" id="mobile-nav-btn" onclick="_mobileNavToggle()">
+    <span id="mobile-nav-label">Auf einen Blick</span>
+    <span>&#9660;</span>
+  </button>
+  <div id="mobile-nav-dropdown" class="hidden">
+    <div class="mobile-tab-item active" data-nav="blick">Auf einen Blick</div>
+    <div class="mobile-tab-item" data-nav="einnahmen">Einnahmen</div>
+    <div class="mobile-tab-item" data-nav="ausgaben">Ausgaben</div>
+    <div class="mobile-tab-item" data-nav="schulden">Schulden &amp; Verm&ouml;gen</div>
+    <div class="mobile-tab-item" data-nav="sparen">Sparen &amp; Konsolidieren</div>
+  </div>
+</div>
+<div class="tabbar" id="hauptnav">
+  <div class="tab active" data-nav="blick">Auf einen Blick</div>
+  <div class="tab" data-nav="einnahmen">Einnahmen</div>
+  <div class="tab" data-nav="ausgaben">Ausgaben</div>
+  <div class="tab" data-nav="schulden">Schulden &amp; Verm&ouml;gen</div>
+  <div class="tab" data-nav="sparen">Sparen &amp; Konsolidieren</div>
+</div>
+<div id="unternav" class="hidden"></div>
+<!-- Alte Reiter: unsichtbar, schalten weiterhin die Bereiche um (setupTabs, Querverweise) -->
+<div class="tabbar" id="tabbar" style="display:none">
+  <div class="tab active" data-tab="overview">&Uuml;berblick</div>
+  <div class="tab" data-tab="einnahmen">Einnahmen</div>
+  <div class="tab" data-tab="bereiche">Ausgaben nach Bereichen</div>
+  <div class="tab" data-tab="details">Details</div>
+  <div class="tab" data-tab="personal">Personal</div>
+  <div class="tab" data-tab="jahresvergleich">Jahresvergleich</div>
+  <div class="tab" data-tab="zeitreihe">Zeitreihe</div>
+  <div class="tab" data-tab="hsk">HSK &amp; Konsolidierung</div>
+  <div class="tab" data-tab="simulator">Konsolidierungs-Simulator</div>
+  <div class="tab" data-tab="schulden">Schulden &amp; Kredite</div>
+  <div class="tab" data-tab="vermoegen">Verm&ouml;gen</div>
+  <div class="tab" data-tab="investitionen">Investitionen</div>
+  <div class="tab" data-tab="foerderung">F&ouml;rderung &amp; Vergabe</div>
+  <div class="tab" data-tab="pruefbericht">Datenqualit&auml;t</div>
+</div>
+
+<!-- ══════════ TAB: ÜBERBLICK ══════════ -->
+<div id="tab-overview">
 <!-- ─── KPI CARDS ──────────────────────────────────────────────────────── -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8" id="kpi-cards">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6" id="kpi-cards">
   <div class="card p-4">
     <div class="kpi-label">Gesamterträge</div>
     <div class="kpi-value text-emerald-400" id="kpi-ertraege">–</div>
@@ -108,11 +160,10 @@
   </div>
 </div>
 
-<!-- ─── TABS ──────────────────────────────────────────────────────────── -->
 
 <div class="mb-8">
   <div class="text-sm font-medium text-slate-400 mb-2">Finanzplan (Zahlungsrechnung &ndash; laufende Verwaltungst&auml;tigkeit, ohne Investitionen)</div>
-  <div class="grid grid-cols-3 gap-4" id="kpi-finanzplan-row">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="kpi-finanzplan-row">
     <div class="card p-4">
       <div class="kpi-label">Einzahlungen</div>
       <div class="kpi-value text-emerald-400" id="kpi-einzahlungen">&ndash;</div>
@@ -130,42 +181,40 @@
     </div>
   </div>
 </div>
-<!-- Mobile Navigation -->
-<div class="md:hidden" id="mobile-nav">
-  <button type="button" id="mobile-nav-btn" onclick="_mobileNavToggle()">
-    <span id="mobile-nav-label">Überblick</span>
-    <span>&#9660;</span>
-  </button>
-  <div id="mobile-nav-dropdown" class="hidden">
-    <div class="mobile-tab-item active" data-tab="overview">Überblick</div>
-    <div class="mobile-tab-item" data-tab="details">Details</div>
-    <div class="mobile-tab-item" data-tab="personal">Personal</div>
-    <div class="mobile-tab-item" data-tab="jahresvergleich">Jahresvergleich</div>
-    <div class="mobile-tab-item" data-tab="zeitreihe">Zeitreihe</div>
-    <div class="mobile-tab-item" data-tab="hsk">HSK &amp; Konsolidierung</div>
-    <div class="mobile-tab-item" data-tab="simulator">Konsolidierungs-Simulator</div>
-    <div class="mobile-tab-item" data-tab="vermoegen">Verm&ouml;gen &amp; Beteiligungen</div>
-  <div class="mobile-tab-item" data-tab="investitionen">Investitionen</div>
-  <div class="mobile-tab-item" data-tab="foerderung">F&ouml;rderung &amp; Vergabe <span class="text-amber-400 text-[10px]">Entwurf</span></div>
-  <div class="mobile-tab-item" data-tab="pruefbericht">Datenqualit&auml;t</div>
+  <div class="text-sm font-medium text-slate-400 mb-2">Die wichtigsten Themen &ndash; ein Klick f&uuml;hrt hin</div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="blick-themen"></div>
+  <!-- A) Haushaltslage im Zeitverlauf -->
+  <div class="card p-5 mb-6">
+    <div class="section-title">Haushaltslage im Zeitverlauf</div>
+    <p class="text-slate-400 text-sm mb-4">
+      Jahresergebnis (Ertr&auml;ge &minus; Aufwendungen) und Finanzmittelsaldo
+      (alle Ein- und Auszahlungen aus laufender Verwaltung <strong>und Investitionen</strong>,
+      ohne Kredite) 2022&ndash;2026.
+      Gr&uuml;n&nbsp;= &Uuml;berschuss/positiv &middot; Rot&nbsp;= Fehlbetrag/negativ.
+      IST 2022&ndash;2024 &middot; Plan 2025&ndash;2026.
+    </p>
+    <div class="kpi-row mb-5" id="hl-kpi-row"></div>
+    <div id="chart-hl" class="plotly-chart" style="min-height:300px;"></div>
+    <div class="note mt-2">
+      IST-Werte aus Haushaltsjahresabschluss-Ergebnissen 2022&ndash;2024.
+      Plan 2025/2026 = Planansatz gem&auml;&szlig; Haushaltsplan.
+      Der Finanzmittelsaldo enth&auml;lt auch die Investitionen und weicht deshalb vom
+      &bdquo;Saldo laufende Verwaltung&ldquo; oben ab, der nur die ordentlichen
+      Ein- und Auszahlungen laut Haushaltssatzung zeigt.
+    </div>
+  </div>
+  <!-- bestehend: Ertraege & Aufwendungen -->
+  <div class="card p-5 mb-6">
+    <div class="section-title">Erträge & Aufwendungen 2022–2029</div>
+    <div id="chart-zeitreihe" class="plotly-chart" style="min-height:420px;"></div>
+    <div class="note mt-2">Schraffiert = Finanzplanung (Prognose). Quellen: Haushaltspläne Suhl 2023, 2024, 2025 &amp; 2026</div>
   </div>
 </div>
-<div class="tabbar" id="tabbar">
-  <div class="tab active" data-tab="overview">Überblick</div>
-  <div class="tab" data-tab="details">Details</div>
-  <div class="tab" data-tab="personal">Personal</div>
-  <div class="tab" data-tab="jahresvergleich">Jahresvergleich</div>
-  <div class="tab" data-tab="zeitreihe">Zeitreihe</div>
-  <div class="tab" data-tab="hsk">HSK &amp; Konsolidierung</div>
-  <div class="tab" data-tab="simulator">Konsolidierungs-Simulator</div>
-  <div class="tab" data-tab="vermoegen">Verm&ouml;gen</div>
-  <div class="tab" data-tab="investitionen">Investitionen</div>
-  <div class="tab" data-tab="foerderung">F&ouml;rderung &amp; Vergabe <span class="text-amber-400 text-[10px] align-top">Entwurf</span></div>
-  <div class="tab" data-tab="pruefbericht">Datenqualit&auml;t</div>
-</div>
 
-<!-- ══════════ TAB: ÜBERBLICK ══════════ -->
-<div id="tab-overview">
+<!-- ══════════ EINNAHMEN: HERKUNFT (patch_navigation_themen.py) ══════════ -->
+<div id="tab-einnahmen" class="hidden">
+  <p class="text-slate-400 text-sm mb-4">Woher kommt das Geld? Die Ertr&auml;ge der Stadt nach Herkunft im oben gew&auml;hlten Jahr.
+    Das Diagramm verteilt jede Quelle rechnerisch anteilig auf die Teilpl&auml;ne; ein Klick auf eine Quelle zeigt die Aufteilung.</p>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 
     <!-- Sankey -->
@@ -184,6 +233,18 @@
 
   </div>
 
+  <div class="card p-4 mb-6 text-sm text-slate-400">
+    <strong class="text-slate-300">F&ouml;rdermittel</strong> f&uuml;r Bauprojekte (Zuwendungen von Land und Bund) stehen bei den einzelnen Ma&szlig;nahmen unter
+    <a href="#ausgaben/investitionen" class="text-sky-400 hover:underline">Ausgaben &rsaquo; Investitionen</a>.
+    Wie sich die Einnahmen zwischen zwei Jahren ver&auml;ndert haben, zeigt
+    <a href="#einnahmen/vergleich" class="text-sky-400 hover:underline">Entwicklung &amp; Vergleich</a>.
+  </div>
+</div>
+
+<!-- ══════════ AUSGABEN: NACH BEREICHEN (patch_navigation_themen.py) ══════════ -->
+<div id="tab-bereiche" class="hidden">
+  <p class="text-slate-400 text-sm mb-4">Wof&uuml;r wird das Geld ausgegeben? Aufwendungen nach Teilplan und Steuerungstyp im oben gew&auml;hlten Jahr.
+    Einzelne Produkte und Konten stehen unter <a href="#ausgaben/details" class="text-sky-400 hover:underline">Im Detail</a>.</p>
   <!-- Treemap (volle Breite) -->
   <div class="card p-5 mb-6">
     <div class="flex items-center justify-between mb-3">
@@ -546,18 +607,18 @@
   <div class="card p-4 mb-6 flex flex-wrap items-center gap-6">
     <div class="flex items-center gap-3">
       <span class="text-xs text-slate-400 uppercase tracking-wider shrink-0">Basis-Jahr:</span>
-      <div id="jv-basis-picker" class="flex gap-1.5"></div>
+      <div id="jv-basis-picker" class="flex flex-wrap gap-1.5"></div>
     </div>
     <span class="text-slate-600 text-xl">→</span>
     <div class="flex items-center gap-3">
       <span class="text-xs text-slate-400 uppercase tracking-wider shrink-0">Vergleichs-Jahr:</span>
-      <div id="jv-vergl-picker" class="flex gap-1.5"></div>
+      <div id="jv-vergl-picker" class="flex flex-wrap gap-1.5"></div>
     </div>
     <div class="ml-auto text-sm text-slate-400 font-mono" id="jv-summary"></div>
   </div>
 
   <!-- Ertragsquellen Vergleich -->
-  <div class="card p-5 mb-6">
+  <div class="card p-5 mb-6" data-jv="ein">
     <div class="section-title mb-1">Ertragsquellen: <span id="jv-eq-title" class="text-blue-400 font-normal"></span></div>
     <div class="note mb-3">Sortiert nach absolutem Zuwachs</div>
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-0">
@@ -568,7 +629,7 @@
   </div>
 
   <!-- TP-Aufwendungen Vergleich -->
-  <div class="card p-5 mb-6">
+  <div class="card p-5 mb-6" data-jv="aus">
     <div class="section-title mb-1">Aufwendungen je Teilplan: <span id="jv-tp-title" class="text-blue-400 font-normal"></span></div>
     <div class="note mb-3 text-sky-600">Klick auf einen Balken wählt den Teilplan im Detail-Panel unten aus</div>
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-0">
@@ -579,7 +640,7 @@
   </div>
 
   <!-- Produkt Drill-Down (immer sichtbar nach Init) -->
-  <div class="card p-5 mb-6" id="jv-drilldown" style="display:none;">
+  <div class="card p-5 mb-6" id="jv-drilldown" data-jv="aus" style="display:none;">
     <div class="flex flex-wrap items-center gap-4 mb-3">
       <div class="section-title mb-0" id="jv-dd-title">Produkt-Vergleich</div>
       <div class="flex items-center gap-2">
@@ -601,47 +662,7 @@
 </div>
 
 <!-- ══════════ TAB: ZEITREIHE ══════════ -->
-<div id="tab-zeitreihe" class="hidden">
-  <!-- A) Haushaltslage im Zeitverlauf -->
-  <div class="card p-5 mb-6">
-    <div class="section-title">Haushaltslage im Zeitverlauf</div>
-    <p class="text-slate-400 text-sm mb-4">
-      Jahresergebnis (Ertr&auml;ge &minus; Aufwendungen) und Finanzmittelsaldo
-      (alle Ein- und Auszahlungen aus laufender Verwaltung <strong>und Investitionen</strong>,
-      ohne Kredite) 2022&ndash;2026.
-      Gr&uuml;n&nbsp;= &Uuml;berschuss/positiv &middot; Rot&nbsp;= Fehlbetrag/negativ.
-      IST 2022&ndash;2024 &middot; Plan 2025&ndash;2026.
-    </p>
-    <div class="kpi-row mb-5" id="hl-kpi-row"></div>
-    <div id="chart-hl" class="plotly-chart" style="min-height:300px;"></div>
-    <div class="note mt-2">
-      IST-Werte aus Haushaltsjahresabschluss-Ergebnissen 2022&ndash;2024.
-      Plan 2025/2026 = Planansatz gem&auml;&szlig; Haushaltsplan.
-      Der Finanzmittelsaldo enth&auml;lt auch die Investitionen und weicht deshalb vom
-      &bdquo;Saldo laufende Verwaltung&ldquo; im &Uuml;berblick ab, der nur die ordentlichen
-      Ein- und Auszahlungen laut Haushaltssatzung zeigt.
-    </div>
-  </div>
-  <!-- bestehend: Ertraege & Aufwendungen -->
-  <div class="card p-5 mb-6">
-    <div class="section-title">Erträge & Aufwendungen 2022–2029</div>
-    <div id="chart-zeitreihe" class="plotly-chart" style="min-height:420px;"></div>
-    <div class="note mt-2">Schraffiert = Finanzplanung (Prognose). Quellen: Haushaltspläne Suhl 2023, 2024, 2025 &amp; 2026</div>
-  </div>
-  <!-- C) Investitionen & Substanzerhalt -->
-  <div class="card p-5 mb-6">
-    <div class="section-title">Investitionen &amp; Substanzerhalt</div>
-    <p class="text-slate-400 text-sm mb-4">
-      Bilanzielle Abschreibungen (AfA, Konten 53xx) vs. Investitions-Auszahlungen
-      (KK7 Konten 78xx). Eine Investitionsquote &lt;&nbsp;100&nbsp;% bedeutet
-      Substanzverzehr &mdash; die Stadt investiert weniger als sie abschreibt.
-    </p>
-    <div id="chart-invest" class="plotly-chart" style="min-height:340px;"></div>
-    <div class="note mt-2">
-      Quelle: Haushaltspl&auml;ne Suhl 2023&ndash;2026 (IST-Ergebnis 2022&ndash;2024, Planansatz 2025&ndash;2026).
-      Rote gestrichelte Linie = 100&nbsp;% (Substanzerhalt-Schwelle).
-    </div>
-  </div>
+<div id="tab-zeitreihe" class="hidden"><!-- Inhalt verteilt (patch_navigation_themen.py) -->
 </div>
 
 <!-- ══════════ TAB: SIMULATOR ══════════ -->
@@ -722,11 +743,28 @@
 
 <!-- ─── DRILL-DOWN MODAL ─────────────────────────────────────────────────── -->
 
+<!-- ══════════ SCHULDEN & KREDITE (patch_navigation_themen.py) ══════════ -->
+<div id="tab-schulden" class="hidden">
+  <div class="card p-5 mb-6">
+        <div class="section-title">Schuldenentwicklung 2013&#8211;2026</div>
+        <p class="text-slate-400 text-xs mb-3">Eigene Investitionskredite per 31.12. in T&#8364;&nbsp;&mdash; Quelle: HH-Plan 2026, Vorbericht S.&nbsp;93.
+          Ohne die ab 2026 geplanten Kredite nach dem Th&uuml;rKIpG, f&uuml;r deren Zins und Tilgung das Land aufkommt (siehe Tabelle unten).</p>
+        <div class="kpi-row mb-4" id="schulden-kpi-row"></div>
+        <div id="chart-schulden" style="height:300px"></div>
+        <div class="section-title mt-6">Kreditaufnahme und Tilgung</div>
+        <div id="finanzierung-body" class="text-sm mt-2"></div>
+      </div>
+  <div class="note mb-6">Alle Verbindlichkeiten laut Jahresabschluss (auch Lieferungen und Leistungen) zeigt
+    <a href="#schulden/bilanz" class="text-sky-400 hover:underline">Bilanz</a>;
+    die Schulden der st&auml;dtischen Gesellschaften stehen in deren Bilanzen
+    (<a href="#schulden/unternehmen" class="text-sky-400 hover:underline">St&auml;dtische Unternehmen</a>).</div>
+</div>
+
 <!-- ══════════ TAB: VERMÖGEN & BETEILIGUNGEN ══════════ -->
 <div id="tab-vermoegen" class="hidden">
   <div class="card p-5 mb-6">
     <!-- Subtab-Leiste -->
-    <div style="display:flex;gap:0;margin-bottom:1.5rem;border-bottom:1px solid #334155;">
+    <div id="vm-subtabs" style="display:flex;flex-wrap:wrap;gap:0;margin-bottom:1.5rem;border-bottom:1px solid #334155;">
       <button class="vermoegen-subtab" data-vtab="bilanz" onclick="_switchVTab('bilanz')"
               style="padding:0.5rem 1.25rem;background:transparent;border:none;
                      color:#60a5fa;border-bottom:2px solid #60a5fa;font-weight:500;cursor:pointer;font-size:0.875rem;">
@@ -735,7 +773,7 @@
       <button class="vermoegen-subtab" data-vtab="ebkds" onclick="_switchVTab('ebkds')"
               style="padding:0.5rem 1.25rem;background:transparent;border:none;
                      color:#94a3b8;border-bottom:2px solid transparent;cursor:pointer;font-size:0.875rem;">
-        EB KDS
+        Eigenbetrieb KDS
       </button>
       <button class="vermoegen-subtab" data-vtab="beteiligungen" onclick="_switchVTab('beteiligungen')"
               style="padding:0.5rem 1.25rem;background:transparent;border:none;
@@ -800,15 +838,6 @@
         <div class="section-title">Bilanzentwicklung seit 01.01.2013</div>
         <div id="bilanz-entwicklung-body" class="text-sm mt-2"></div>
       </div>
-      </div>
-      <div class="card p-5 mt-4">
-        <div class="section-title">Schuldenentwicklung 2013&#8211;2026</div>
-        <p class="text-slate-400 text-xs mb-3">Eigene Investitionskredite per 31.12. in T&#8364;&nbsp;&mdash; Quelle: HH-Plan 2026, Vorbericht S.&nbsp;93.
-          Ohne die ab 2026 geplanten Kredite nach dem Th&uuml;rKIpG, f&uuml;r deren Zins und Tilgung das Land aufkommt (siehe Tabelle unten).</p>
-        <div class="kpi-row mb-4" id="schulden-kpi-row"></div>
-        <div id="chart-schulden" style="height:300px"></div>
-        <div class="section-title mt-6">Kreditaufnahme und Tilgung</div>
-        <div id="finanzierung-body" class="text-sm mt-2"></div>
       </div>
     </div>
 
@@ -1042,6 +1071,20 @@
     </div>
   </div>
 
+  <!-- C) Investitionen & Substanzerhalt -->
+  <div class="card p-5 mb-6">
+    <div class="section-title">Investitionen &amp; Substanzerhalt</div>
+    <p class="text-slate-400 text-sm mb-4">
+      Bilanzielle Abschreibungen (AfA, Konten 53xx) vs. Investitions-Auszahlungen
+      (KK7 Konten 78xx). Eine Investitionsquote &lt;&nbsp;100&nbsp;% bedeutet
+      Substanzverzehr &mdash; die Stadt investiert weniger als sie abschreibt.
+    </p>
+    <div id="chart-invest" class="plotly-chart" style="min-height:340px;"></div>
+    <div class="note mt-2">
+      Quelle: Haushaltspl&auml;ne Suhl 2023&ndash;2026 (IST-Ergebnis 2022&ndash;2024, Planansatz 2025&ndash;2026).
+      Rote gestrichelte Linie = 100&nbsp;% (Substanzerhalt-Schwelle).
+    </div>
+  </div>
 </div>
 <div id="drilldown-overlay" class="hidden" onclick="if(event.target===this)closeDrillDown()">
   <div id="drilldown-card" class="card">
@@ -1071,6 +1114,7 @@
 <div class="mt-8 text-center note">
   Datenquelle: Haushaltspläne Stadt Suhl 2023, 2024, 2025 &amp; 2026 (öffentliche Dokumente) ·
   Generiert mit Cortex AI Solutions ·
+  <a href="#pruefbericht" onclick="pbOeffnen(); return false;" class="text-sky-500 hover:underline">Pr&uuml;fbericht zur Datenbasis</a> ·
   <span id="generiert-am"></span>
 </div>
 
@@ -3602,7 +3646,7 @@ function _renderZvb() {
 
 
 function setupTabs() {
-  const TABS = ["overview", "details", "personal", "jahresvergleich", "zeitreihe", "hsk", "simulator", "vermoegen", "investitionen", "foerderung", "pruefbericht"];
+  const TABS = ["overview", "einnahmen", "bereiche", "details", "personal", "jahresvergleich", "zeitreihe", "hsk", "simulator", "schulden", "vermoegen", "investitionen", "foerderung", "pruefbericht"];
   document.querySelectorAll("#tabbar .tab").forEach(tab => {
     tab.addEventListener("click", () => {
       document.querySelectorAll("#tabbar .tab").forEach(t => t.classList.remove("active"));
@@ -5482,6 +5526,217 @@ function _renderFinanzierung() {
 (function() {
   var _origSchulden = _renderSchulden;
   _renderSchulden = function() { _origSchulden(); _renderFinanzierung(); };
+})();
+
+// -- Navigation nach Themen (patch_navigation_themen.py, 04.12.2026) --
+// Fuenf Reiter mit Unterreitern; die alten Reiter (#tabbar, unsichtbar) schalten die Bereiche um.
+var NAV = [
+  { id: "blick", label: "Auf einen Blick", subs: [ { id: "blick", label: "", pane: "overview" } ] },
+  { id: "einnahmen", label: "Einnahmen", subs: [
+    { id: "herkunft", label: "Herkunft", pane: "einnahmen" },
+    { id: "vergleich", label: "Entwicklung &amp; Vergleich", pane: "jahresvergleich", jv: "ein" } ] },
+  { id: "ausgaben", label: "Ausgaben", subs: [
+    { id: "bereiche", label: "Nach Bereichen", pane: "bereiche" },
+    { id: "details", label: "Im Detail", pane: "details" },
+    { id: "personal", label: "Personal", pane: "personal" },
+    { id: "investitionen", label: "Investitionen", pane: "investitionen" },
+    { id: "foerderung", label: "F&ouml;rderung &amp; Vergabe <span class=\"text-amber-400 text-[10px] align-top\">Entwurf</span>", pane: "foerderung" },
+    { id: "vergleich", label: "Entwicklung &amp; Vergleich", pane: "jahresvergleich", jv: "aus" } ] },
+  { id: "schulden", label: "Schulden &amp; Verm&ouml;gen", subs: [
+    { id: "schulden", label: "Schulden &amp; Kredite", pane: "schulden" },
+    { id: "bilanz", label: "Bilanz", pane: "vermoegen", vtab: "bilanz" },
+    { id: "unternehmen", label: "St&auml;dtische Unternehmen", pane: "vermoegen", vtab: "beteiligungen" } ] },
+  { id: "sparen", label: "Sparen &amp; Konsolidieren", subs: [
+    { id: "hsk", label: "HSK-Ma&szlig;nahmen", pane: "hsk" },
+    { id: "simulator", label: "Simulator", pane: "simulator" } ] }
+];
+// Alte Reiter-Kennungen und Kurzformen -> neuer Ort
+var NAV_ALIAS = {
+  overview: "blick", ueberblick: "blick", zeitreihe: "blick", details: "ausgaben/details",
+  personal: "ausgaben/personal", stellenplan: "ausgaben/personal", jahresvergleich: "ausgaben/vergleich",
+  bereiche: "ausgaben/bereiche", investitionen: "ausgaben/investitionen", foerderung: "ausgaben/foerderung",
+  hsk: "sparen/hsk", simulator: "sparen/simulator", vermoegen: "schulden/bilanz", bilanz: "schulden/bilanz",
+  beteiligungen: "schulden/unternehmen", unternehmen: "schulden/unternehmen", zweckverbaende: "schulden/unternehmen",
+  kredite: "schulden/schulden", herkunft: "einnahmen/herkunft"
+};
+var _navPfad = "", _navIntern = false, _navVtab = "beteiligungen", _navLetzteSub = {};
+
+function navHaupt(id) {
+  for (var i = 0; i < NAV.length; i++) if (NAV[i].id === id) return NAV[i];
+  return null;
+}
+
+function navAufloesen(pfad, tiefe) {
+  pfad = String(pfad || "").replace(/^#/, "").toLowerCase();
+  if (pfad === "pruefbericht" || pfad === "datenqualitaet") return { pb: true };
+  var teile = pfad.split("/"), m = navHaupt(teile[0]);
+  if (!m) {
+    if (NAV_ALIAS[teile[0]] && !tiefe) return navAufloesen(NAV_ALIAS[teile[0]], 1);
+    return null;
+  }
+  var s = null;
+  for (var i = 0; i < m.subs.length; i++) if (m.subs[i].id === teile[1]) s = m.subs[i];
+  if (!s && _navLetzteSub[m.id]) s = _navLetzteSub[m.id];
+  return { main: m, sub: s || m.subs[0] };
+}
+
+function navMarkieren(mainId, subId) {
+  var m = mainId ? navHaupt(mainId) : null;
+  document.querySelectorAll("#hauptnav .tab").forEach(function(t) {
+    t.classList.toggle("active", t.getAttribute("data-nav") === mainId);
+  });
+  document.querySelectorAll(".mobile-tab-item[data-nav]").forEach(function(t) {
+    t.classList.toggle("active", t.getAttribute("data-nav") === mainId);
+  });
+  var lab = document.getElementById("mobile-nav-label");
+  if (lab) lab.innerHTML = m ? m.label : "Pr&uuml;fbericht zur Datenbasis";
+  var un = document.getElementById("unternav");
+  if (!un) return;
+  if (!m || m.subs.length < 2) { un.innerHTML = ""; un.classList.add("hidden"); return; }
+  var h = "";
+  for (var i = 0; i < m.subs.length; i++) {
+    var s = m.subs[i];
+    h += '<button type="button" class="unav-btn' + (s.id === subId ? " active" : "") + '" onclick="navGehe(\'' + m.id + "/" + s.id + '\')">' + s.label + "</button>";
+  }
+  un.innerHTML = h;
+  un.classList.remove("hidden");
+}
+
+function navGroesse(pane) {
+  setTimeout(function() {
+    var el = document.getElementById("tab-" + pane);
+    if (!el || typeof Plotly === "undefined") return;
+    var ps = el.querySelectorAll(".js-plotly-plot");
+    for (var i = 0; i < ps.length; i++) {
+      if (ps[i].offsetParent !== null) { try { Plotly.Plots.resize(ps[i]); } catch (e) {} }
+    }
+  }, 40);
+}
+
+function navAdresse(pfad) {
+  _navPfad = pfad;
+  try { history.replaceState(null, "", "#" + pfad); } catch (e) {}
+}
+
+function navGehe(pfad, opt) {
+  opt = opt || {};
+  var z = navAufloesen(pfad);
+  if (!z) z = navAufloesen("blick");
+  if (z.pb) { pbOeffnen(); return; }
+  if (typeof DATA === "undefined" || !DATA) return;
+  var m = z.main, s = z.sub;
+  _navIntern = true;
+  try {
+    var t = document.querySelector('#tabbar .tab[data-tab="' + s.pane + '"]');
+    if (t) t.click();
+  } finally { _navIntern = false; }
+  var jv = document.getElementById("tab-jahresvergleich");
+  if (jv) {
+    jv.classList.toggle("jv-modus-ein", s.jv === "ein");
+    jv.classList.toggle("jv-modus-aus", s.jv === "aus");
+  }
+  if (s.pane === "vermoegen") {
+    var bar = document.getElementById("vm-subtabs");
+    if (bar) bar.style.display = s.id === "bilanz" ? "none" : "flex";
+    var bb = document.querySelector('.vermoegen-subtab[data-vtab="bilanz"]');
+    if (bb) bb.style.display = "none";
+    _switchVTab(s.id === "bilanz" ? "bilanz" : (_navVtab || s.vtab));
+  }
+  if (s.pane === "schulden" && typeof _renderSchulden === "function") _renderSchulden();
+  _navLetzteSub[m.id] = s;
+  navMarkieren(m.id, s.id);
+  navAdresse(m.subs.length > 1 ? m.id + "/" + s.id : m.id);
+  navGroesse(s.pane);
+  if (opt.scroll !== false) {
+    var anker = document.getElementById("navanker");
+    if (anker && anker.getBoundingClientRect().top < 0) anker.scrollIntoView({ block: "start" });
+  }
+}
+
+// Wird ein alter Reiter von anderem Code angeklickt (Querverweise), Navigation nachziehen
+function navNachziehen(pane) {
+  if (pane === "pruefbericht") { navMarkieren(null, null); navAdresse("pruefbericht"); return; }
+  var cur = navAufloesen(_navPfad);
+  if (cur && cur.sub && cur.sub.pane === pane) return;
+  var ziel = NAV_ALIAS[pane] || pane;
+  setTimeout(function() { navGehe(ziel, { scroll: false }); }, 0);
+}
+
+function navEsc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+}
+
+// Themen-Kacheln auf "Auf einen Blick" (nur Werte, die das Dashboard schon an anderer Stelle zeigt)
+function _renderBlickThemen() {
+  var el = document.getElementById("blick-themen");
+  if (!el || !DATA) return;
+  var k = [];
+  var eq = ((getYD() || {}).ertragsquellen || []).slice().sort(function(a, b) { return b.betrag - a.betrag; });
+  if (eq.length) {
+    k.push({ ziel: "einnahmen/herkunft", thema: "Einnahmen", farbe: "#10b981",
+      label: "Gr&ouml;&szlig;te Einnahmequelle " + activeJahr, wert: navEsc(eq[0].gruppe),
+      note: fmtMio(eq[0].betrag) + " &middot; alle Quellen im Mittelfluss" });
+  }
+  var pq = (DATA.personal && DATA.personal.personalquote_zeitreihe) || [];
+  var p = null;
+  for (var i = 0; i < pq.length; i++) if (pq[i].jahr === activeJahr) p = pq[i];
+  if (p) {
+    k.push({ ziel: "ausgaben/personal", thema: "Ausgaben &rsaquo; Personal", farbe: "#f43f5e",
+      label: "Personalquote " + navEsc(p.label), wert: fmt(p.quote_pct, 1) + " %",
+      note: "Personalaufwand " + fmt(p.personal_teur / 1000, 1) + " Mio. &euro; von " + fmt(p.kk5_teur / 1000, 1) + " Mio. &euro;" });
+  }
+  var ip = DATA.investitionsprojekte;
+  if (ip && ip.kpis) {
+    k.push({ ziel: "ausgaben/investitionen", thema: "Ausgaben &rsaquo; Investitionen", farbe: "#3b82f6",
+      label: "Investitionen " + ip.aktuelles_jahr + " (Plan)", wert: fmtMio(ip.kpis.ansatz_summe),
+      note: "davon F&ouml;rdermittel " + fmtMio(ip.kpis.foerderung_ansatz_summe)
+        + (ip.kpis.foerderquote_ansatz_pct != null ? " (" + fmt(ip.kpis.foerderquote_ansatz_pct, 0) + " %)" : "") });
+  }
+  var S = DATA.schulden || [], st = null;
+  for (var j = 0; j < S.length; j++) if (!S[j].ist_prognose) st = S[j];
+  if (st) {
+    var kr = null, F = DATA.finanzierung || [];
+    for (var n = 0; n < F.length; n++) if (!kr && F[n].kreditaufnahme > 0 && F[n].jahr > st.jahr) kr = F[n];
+    k.push({ ziel: "schulden/schulden", thema: "Schulden &amp; Verm&ouml;gen", farbe: "#f59e0b",
+      label: "Schuldenstand Ende " + st.jahr, wert: fmt(st.schuldenstand_teur / 1000, 1) + " Mio. &euro;",
+      note: kr ? "Neue Kredite " + kr.jahr + ": " + fmtMio(kr.kreditaufnahme) + " (Th&uuml;rKIpG, Zins und Tilgung tr&auml;gt das Land)"
+               : "eigene Investitionskredite" });
+  }
+  el.innerHTML = k.map(function(c) {
+    return '<a href="#' + c.ziel + '" class="card p-4 themen-kachel" style="border-top-color:' + c.farbe + '">'
+      + '<div class="kpi-label">' + c.label + "</div>"
+      + '<div class="text-xl font-bold text-slate-100 mt-1 leading-tight">' + c.wert + "</div>"
+      + '<div class="note mt-1">' + c.note + "</div>"
+      + '<div class="text-xs text-sky-400 mt-2">' + c.thema + " &rarr;</div></a>";
+  }).join("");
+}
+
+(function() {
+  document.querySelectorAll("#tabbar .tab").forEach(function(t) {
+    t.addEventListener("click", function() {
+      if (!_navIntern) navNachziehen(t.getAttribute("data-tab"));
+    });
+  });
+  document.querySelectorAll("#hauptnav .tab, .mobile-tab-item[data-nav]").forEach(function(t) {
+    t.addEventListener("click", function() { navGehe(t.getAttribute("data-nav")); });
+  });
+  window.addEventListener("hashchange", function() {
+    var h = location.hash.replace(/^#/, "");
+    if (h && h !== _navPfad) navGehe(h);
+  });
+  var _oSVT = _switchVTab;
+  _switchVTab = function(name) { _oSVT(name); if (name !== "bilanz") _navVtab = name; };
+  var _oNHT = navigateToHskTP;
+  navigateToHskTP = function(nr, name) { navGehe("sparen/hsk", { scroll: false }); _oNHT(nr, name); };
+  var _oSY = switchYear;
+  switchYear = function(j) { _oSY(j); _renderBlickThemen(); };
+  var _oInit = init;
+  init = function() {
+    _oInit();
+    _renderBlickThemen();
+    var h = location.hash.replace(/^#/, "");
+    if (h) navGehe(h, { scroll: false }); else navMarkieren("blick", "blick");
+  };
 })();
 </script>
 <!-- Ende Haushalts-Chat -->

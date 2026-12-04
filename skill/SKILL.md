@@ -1,6 +1,6 @@
 ---
 name: budget-suhl
-description: "Haushalt und Finanzen der Stadt Suhl (2021-2029): Ausgaben, Einnahmen, Jahresergebnis, Teilplaene, Jahresvergleiche, Entwicklung/Zeitreihen ueber mehrere Jahre ('letzte 4 Jahre', 'seit 2022'), einzelne Aufgabenbereiche (Feuerwehr, Kitas, Jugendhilfe, Hilfen zur Erziehung, Sozialhilfe, Kosten der Unterkunft, Asyl, Schulen, Bibliothek, Museum, Musikschule, VHS, Baeder, Sport, Tourismus, OePNV, Friedhof, Strassenreinigung, Gruenanlagen, Abfall), einzelne Steuern und Zuweisungen (Grundsteuer, Gewerbesteuer, Einkommensteuer-Anteil, Schluesselzuweisungen, Hundesteuer), einzelne Produkte nach ihrem Namen im Haushaltsplan (z. B. Stadtrat, Strassenbeleuchtung, Ortsteilverwaltung, Weihnachtsmarkt, Waffenmuseum, Eingliederungshilfe), Investitionsmassnahmen mit Foerdermitteln und Eigenanteil (z. B. Ottilienbad, Aue-Schule, Bruecken), Schuldenstand/Verschuldung pro Kopf, Kreditaufnahme/Neuverschuldung und Tilgung je Jahr (ThuerKIpG-Kredite ab 2026), Top-Ausgaben, Pflicht- vs. freiwillige Leistungen (auch deren Entwicklung ueber mehrere Jahre), Fragen wo die Stadt sparen oder kuerzen koennte (Uebersicht der freiwilligen Leistungen mit Hinweis auf die Verantwortung des Stadtrats), Ist-Ergebnisse abgeschlossener Jahre, Gruende und Begruendungen fuer Veraenderungen ("Warum steigen die Sozialkosten?", aus den Vorberichten der Haushaltsplaene). Ausserdem: Stellenplan/Personalstellen, Personalausgaben/Personalquote, Haushaltssicherungskonzept HSK, Beteiligungen der Stadt (Stadtwerke, GeWo, EBKDS, SNG, CCS ...), Bilanz 2020/2021. Verwende diesen Skill bei jeder Frage zu Haushalt, Finanzen, Kosten eines Bereichs, Steuern, Investitionen, Foerdermitteln, Schulden, Personal, HSK, Beteiligungen oder Bilanz der Stadt Suhl."
+description: "Haushalt und Finanzen der Stadt Suhl (2021-2029): Ausgaben, Einnahmen, Jahresergebnis, Teilplaene, Jahresvergleiche, Entwicklung/Zeitreihen ueber mehrere Jahre ('letzte 4 Jahre', 'seit 2022'), einzelne Aufgabenbereiche (Feuerwehr, Kitas, Jugendhilfe, Hilfen zur Erziehung, Sozialhilfe, Kosten der Unterkunft, Asyl, Schulen, Bibliothek, Museum, Musikschule, VHS, Baeder, Sport, Tourismus, OePNV, Friedhof, Strassenreinigung, Gruenanlagen, Abfall), einzelne Steuern und Zuweisungen (Grundsteuer, Gewerbesteuer, Einkommensteuer-Anteil, Schluesselzuweisungen, Hundesteuer), einzelne Produkte nach ihrem Namen im Haushaltsplan (z. B. Stadtrat, Strassenbeleuchtung, Ortsteilverwaltung, Weihnachtsmarkt, Waffenmuseum, Eingliederungshilfe), Investitionsmassnahmen mit Foerdermitteln und Eigenanteil (z. B. Ottilienbad, Aue-Schule, Bruecken), Schuldenstand/Verschuldung pro Kopf, Kreditaufnahme/Neuverschuldung und Tilgung je Jahr (ThuerKIpG-Kredite ab 2026), Top-Ausgaben, Pflicht- vs. freiwillige Leistungen (auch deren Entwicklung ueber mehrere Jahre), Fragen wo die Stadt sparen oder kuerzen koennte (Uebersicht der freiwilligen Leistungen mit Hinweis auf die Verantwortung des Stadtrats), Ist-Ergebnisse abgeschlossener Jahre, Gruende und Begruendungen fuer Veraenderungen ("Warum steigen die Sozialkosten?", aus den Vorberichten der Haushaltsplaene). Ausserdem: Stellenplan/Personalstellen, Personalausgaben/Personalquote, Haushaltssicherungskonzept HSK, Beteiligungen der Stadt (Stadtwerke, GeWo, EBKDS, SNG, CCS ...), Bilanz 2020/2021, Wegweiser durch das Haushalts-Dashboard ('Wo finde ich ... im Dashboard?', Aufbau, Direktlinks). Verwende diesen Skill bei jeder Frage zu Haushalt, Finanzen, Kosten eines Bereichs, Steuern, Investitionen, Foerdermitteln, Schulden, Personal, HSK, Beteiligungen oder Bilanz der Stadt Suhl."
 metadata: { "openclaw": { "emoji": "🏛️" } }
 ---
 
@@ -14,7 +14,7 @@ Die Ausgabe ist fertig formatiert (deutsche Zahlen, "35,281 Mio. €" = 35,3 Mil
 Hinweise und Warnungen am Ende der Ausgabe (Ist/Plan gemischt, Finanzplanung
 nur Planungsdaten, Satzungswert) bitte sinngemaess an den Nutzer weitergeben.
 Die letzte Zeile "Im Dashboard: ..." beschreibt, wo die Zahl im oeffentlichen Dashboard
-(https://cortex-ai-solutions.github.io/Suhler-Haushalt-/) zu finden ist: mitgeben.
+(https://cortex-ai-solutions.github.io/Suhler-Haushalt-/) zu finden ist, mit Direktlink: mitgeben.
 Wenn die Ausgabe "nichts Passendes gefunden" meldet: das ehrlich so sagen,
 keine Zahlen aus anderen Quellen ergaenzen.
 
@@ -157,6 +157,16 @@ budget-suhl "Gibt es Rueckstellungen?"
 budget-suhl "Bilanzuebersicht 2021"
 ```
 
+### Dashboard-Wegweiser (wo steht was im Dashboard?)
+```bash
+budget-suhl "Wie ist das Dashboard aufgebaut?"
+budget-suhl "Wo finde ich im Dashboard die Schulden?"
+budget-suhl "Wo sehe ich im Dashboard die Stadtwerke?"
+```
+Seit 2026-12-04 ist das Dashboard nach Themen geordnet: Auf einen Blick, Einnahmen, Ausgaben,
+Schulden & Vermoegen, Sparen & Konsolidieren (mit Unterreitern). Reiter und Direktlinks immer aus
+der Ausgabe uebernehmen, nicht aus dem Gedaechtnis beschreiben.
+
 ### Sonstiges
 ```bash
 budget-suhl "hilfe"
@@ -190,6 +200,7 @@ Diese Datei ist im Projekt-Repo unter `skill/SKILL.md` versioniert und wird per
 fuer eine Nutzerfrage in Betracht zieht — bei jeder Erweiterung von
 `budget_query.py` um neue Fragetypen muss diese Datei mit aktualisiert und
 neu hochgeladen werden, sonst "kennt" Orsi die neue Faehigkeit nicht.
-Zuletzt aktualisiert: 2026-12-02 (echte Produktnamen, Spar-/Kuerzungsfragen mit
+Zuletzt aktualisiert: 2026-12-04 (Dashboard nach Themen geordnet: neue Wege mit Direktlinks,
+Fragetyp "dashboard"; davor 2026-12-04 Kreditaufnahme/Tilgung). 2026-12-02: echte Produktnamen, Spar-/Kuerzungsfragen mit
 Stadtrat-Hinweis, Ist-Ergebnisse fuer abgeschlossene Jahre, Jahre ohne Daten,
 Routing-Korrekturen; Regressionstest tests/testlauf_abfrage.py).

@@ -2536,6 +2536,9 @@ Schulden:
   "Wie hat sich der Schuldenstand entwickelt?"
   "Wie viel Kredit nimmt Suhl 2026 auf?"  /  "Tilgung 2025"
 
+Dashboard (wo steht was?):
+  "Wo finde ich im Dashboard die Schulden?"  /  "Wie ist das Dashboard aufgebaut?"
+
 Weitere: Top-N ("Top 5 Ausgaben 2026"), Pflicht/freiwillig ("Freiwillige
 Leistungen 2026"), Stellenplan ("Wie viele Stellen hat TP 09?"), Personal-
 ausgaben ("Personalkosten 2023 vs 2025"), HSK ("HSK Übersicht"),
@@ -2561,6 +2564,7 @@ FP_WARNUNG = ("\nHinweis: Finanzplanungswerte (Jahre nach dem aktuellen Haushalt
 # plan_wt), der Skill fuer abgeschlossene Jahre das Ist -> dann Hinweis anhaengen.
 # Details-Tab hat Konten nur fuer 2024-2026 (b24/b25/b26), 2023 -> Jahresvergleich.
 
+DASHBOARD_URL = "https://cortex-ai-solutions.github.io/Suhler-Haushalt-/"
 DASHBOARD_IST_HINWEIS = ("Achtung: Das Dashboard zeigt dort die Planansätze; die Ist-Ergebnisse "
                          "aus den Jahresabschlüssen stehen nur hier im Chat.")
 SK_FILTER = {"FREIWILLIG": "Freiwillig", "PFLICHT_ERMESSEN": "Pflicht (Ermessen)"}
@@ -2617,8 +2621,14 @@ def _produktnummern(con, scope):
     return []
 
 
+def _ort(reiter, unter=None):
+    return f"Reiter „{reiter}“" + (f" › „{unter}“" if unter else "")
+
+
 def dashboard_weg(con, typ, data):
-    """Kurze Wegbeschreibung ins Dashboard fuer einen Antworttyp, sonst None."""
+    """Kurze Wegbeschreibung ins Dashboard fuer einen Antworttyp, sonst None.
+    Seit 2026-12-04 nach Themen geordnet (patch_navigation_themen.py): fuenf Reiter mit
+    Unterreitern, jede Stelle hat einen Direktlink (DASHBOARD_URL + '#reiter/unterreiter')."""
     d = data if isinstance(data, dict) else {}
     sc = d.get("scope") or (d.get("a") or {}).get("scope") or {}
     kind = sc.get("kind")
@@ -2633,25 +2643,30 @@ def dashboard_weg(con, typ, data):
             return _tp_der_konten(con, sc.get("like"), jahr or d.get("year_b"))
         return []
 
-    weg, ist = None, False
+    weg, ist, pfad = None, False, None
     if kind == "sk" and typ in ("zeitreihe", "vergleich"):
         # Das Dashboard filtert nur im Simulator nach Steuerungskategorie (ein Jahr)
         filt = SK_FILTER.get(sc.get("code"))
-        weg = (f"Tab „Konsolidierungs-Simulator“, Filter „{filt}“ wählen; dort stehen die Produkte "
-               "dieser Kategorie mit ihrem Planansatz. Eine Entwicklung über mehrere Jahre zeigt "
-               "das Dashboard für diese Kategorie nicht." if filt else None)
+        if filt:
+            weg = (f"{_ort('Sparen & Konsolidieren', 'Simulator')}, Filter „{filt}“ wählen; dort stehen die "
+                   "Produkte dieser Kategorie mit ihrem Planansatz. Eine Entwicklung über mehrere Jahre zeigt "
+                   "das Dashboard für diese Kategorie nicht.")
+            pfad = "sparen/simulator"
     elif typ in ("teilplan", "bereich", "produkt", "konto"):
         ist = d.get("wert_typ") == "IST_ERGEBNIS"
         knopf = _tp_knoepfe(con, tps())
         if jahr and jahr > 2026:
-            weg = "Finanzplanungsjahre nach 2026 zeigt nur der Tab „Zeitreihe“, und zwar für den Gesamthaushalt."
+            weg = (f"Finanzplanungsjahre nach 2026 zeigt nur {_ort('Auf einen Blick')} (Diagramm „Erträge & "
+                   "Aufwendungen 2022–2029“), und zwar für den Gesamthaushalt.")
+            pfad = "blick"
         elif jahr and jahr < 2024:
             knopf = _tp_knoepfe(con, tps(), " – ")
-            weg = f"Tab „Jahresvergleich“, als Basis-Jahr {jahr} wählen" + (
+            weg = f"{_ort('Ausgaben', 'Entwicklung & Vergleich')}, als Basis-Jahr {jahr} wählen" + (
                 f", dann unten bei „Teilplan“ {knopf} auswählen." if knopf else ".")
+            pfad = "ausgaben/vergleich"
         else:
-            weg = (f"Tab „Details“, oben das Jahr {jahr or 2026} wählen"
-                   + (f" und {knopf} anklicken" if knopf else " und den Teilplan anklicken"))
+            weg = (f"{_ort('Ausgaben', 'Im Detail')} (Erträge und Aufwendungen je Produkt), oben das Jahr "
+                   f"{jahr or 2026} wählen" + (f" und {knopf} anklicken" if knopf else " und den Teilplan anklicken"))
             nrs = _produktnummern(con, sc)
             if kind == "konto":
                 weg += f", dann „{sc.get('label', '')}“ ins Suchfeld „Produkt oder Konto suchen“ eingeben."
@@ -2661,63 +2676,178 @@ def dashboard_weg(con, typ, data):
                 weg += f"; dort stehen die Produkte {', '.join(nrs[:-1])} und {nrs[-1]}."
             else:
                 weg += "; dort stehen Produkte und Konten."
+            pfad = "ausgaben/details"
     elif typ == "jahressumme":
         ist = d.get("wert_typ") == "IST_ERGEBNIS"
-        weg = (f"oben das Jahr {jahr} wählen; Erträge, Aufwendungen und Jahresergebnis stehen "
-               "in den Kennzahlen ganz oben, die Aufteilung im Tab „Überblick“.") if jahr else None
+        if jahr:
+            weg = (f"oben das Jahr {jahr} wählen; Erträge, Aufwendungen und Jahresergebnis stehen im "
+                   f"{_ort('Auf einen Blick')}, woher das Geld kommt unter „Einnahmen“ › „Herkunft“, "
+                   "wofür es ausgegeben wird unter „Ausgaben“ › „Nach Bereichen“.")
+            pfad = "blick"
     elif typ == "vergleich":
         ya, yb = d.get("year_a"), d.get("year_b")
         ist = "IST_ERGEBNIS" in ((d.get("a") or {}).get("wert_typ"), (d.get("b") or {}).get("wert_typ"))
         knopf = _tp_knoepfe(con, tps(), " – ") if kind and kind != "gesamt" else None
-        weg = (f"Tab „Jahresvergleich“, Basis-Jahr {ya} und Vergleichs-Jahr {yb} wählen"
+        weg = (f"{_ort('Ausgaben', 'Entwicklung & Vergleich')}, Basis-Jahr {ya} und Vergleichs-Jahr {yb} wählen"
                + (f", dann unten bei „Teilplan“ {knopf} auswählen." if knopf
-                  else "; darunter folgen Ertragsquellen und Aufwendungen je Teilplan."))
+                  else f"; die Ertragsquellen derselben Jahre stehen unter {_ort('Einnahmen', 'Entwicklung & Vergleich')}."))
+        pfad = "ausgaben/vergleich"
     elif typ == "zeitreihe":
         pk = d.get("punkte") or []
         if kind in (None, "gesamt"):
-            weg = "Tab „Zeitreihe“ (Haushaltslage sowie Erträge und Aufwendungen über die Jahre)."
+            weg = f"{_ort('Auf einen Blick')} (Haushaltslage sowie Erträge und Aufwendungen über die Jahre)."
+            pfad = "blick"
         elif pk:
             ist = any(p.get("basis") == "Ist" for p in pk)
             knopf = _tp_knoepfe(con, tps(), " – ")
-            weg = (f"Tab „Jahresvergleich“, Basis-Jahr {pk[0]['jahr']} und Vergleichs-Jahr "
+            weg = (f"{_ort('Ausgaben', 'Entwicklung & Vergleich')}, Basis-Jahr {pk[0]['jahr']} und Vergleichs-Jahr "
                    f"{min(pk[-1]['jahr'], 2026)} wählen"
                    + (f", dann unten bei „Teilplan“ {knopf} auswählen" if knopf else "")
-                   + ". Einzelne Konten lassen sich im Tab „Details“ mit ⊕ auf den Merkzettel legen, "
-                     "der ihre Jahresentwicklung zeigt.")
+                   + f". Einzelne Konten lassen sich unter {_ort('Ausgaben', 'Im Detail')} mit ⊕ auf den Merkzettel "
+                     "legen, der ihre Jahresentwicklung zeigt.")
+            pfad = "ausgaben/vergleich"
     elif typ == "topn":
-        weg = (f"oben das Jahr {jahr or 2026} wählen; der Tab „Überblick“ zeigt die Aufwendungen je Teilplan, "
-               "einzelne Produkte stehen im Tab „Details“.")
+        weg = (f"oben das Jahr {jahr or 2026} wählen; {_ort('Ausgaben', 'Nach Bereichen')} zeigt die Aufwendungen "
+               "je Teilplan, einzelne Produkte stehen unter „Im Detail“.")
+        pfad = "ausgaben/bereiche"
     elif typ in ("steuerung", "kuerzungsfrage"):
         filt = SK_FILTER.get(d.get("sk_code"))
-        weg = (f"Tab „Konsolidierungs-Simulator“, Filter „{filt}“ wählen; die Produkte sind dort nach "
-               "Teilplan gruppiert." if filt else
-               "Tab „Überblick“, Diagramm „Aufwendungen nach Teilplan & Steuerungstyp“.")
+        if filt:
+            weg = (f"{_ort('Sparen & Konsolidieren', 'Simulator')}, Filter „{filt}“ wählen; die Produkte sind dort "
+                   "nach Teilplan gruppiert.")
+            pfad = "sparen/simulator"
+        else:
+            weg = f"{_ort('Ausgaben', 'Nach Bereichen')}, Diagramm „Aufwendungen nach Teilplan & Steuerungstyp“."
+            pfad = "ausgaben/bereiche"
     elif typ.startswith("stellenplan") or typ.startswith("personalausgaben"):
-        weg = "Tab „Personal“ (Personalkosten je Teilplan und Stellenplan)."
+        weg = f"{_ort('Ausgaben', 'Personal')} (Personalkosten, Personalquote und Stellenplan)."
+        pfad = "ausgaben/personal"
     elif typ == "investitionen":
         ms = d.get("massnahmen") or []
         such = d.get("suche") or []
         if such and 0 < len(ms) <= 3:
-            weg = f"Tab „Investitionen“, „{such[0].capitalize()}“ ins Suchfeld „Maßnahme suchen“ eingeben."
+            weg = f"{_ort('Ausgaben', 'Investitionen')}, „{such[0].capitalize()}“ ins Suchfeld „Maßnahme suchen“ eingeben."
         else:
-            weg = "Tab „Investitionen“ (Filter und Suchfeld „Maßnahme suchen“)."
+            weg = f"{_ort('Ausgaben', 'Investitionen')} (Filter und Suchfeld „Maßnahme suchen“)."
+        pfad = "ausgaben/investitionen"
     elif typ == "schulden":
-        weg = "Tab „Vermögen“, Unterreiter „Stadt Suhl – Bilanz“, Abschnitt „Schuldenentwicklung 2013–2026“."
+        weg = f"{_ort('Schulden & Vermögen', 'Schulden & Kredite')}."
+        pfad = "schulden/schulden"
     elif typ == "finanzierung":
-        weg = ("Tab „Vermögen“, Unterreiter „Stadt Suhl – Bilanz“, Abschnitt „Schuldenentwicklung 2013–2026“, "
-               "Tabelle „Kreditaufnahme und Tilgung“.")
+        weg = f"{_ort('Schulden & Vermögen', 'Schulden & Kredite')}, Tabelle „Kreditaufnahme und Tilgung“."
+        pfad = "schulden/schulden"
     elif typ == "hsk":
-        weg = "Tab „HSK & Konsolidierung“ (Maßnahmen-Tabelle mit Status-Filter und Suchfeld)."
+        weg = f"{_ort('Sparen & Konsolidieren', 'HSK-Maßnahmen')} (Maßnahmen-Tabelle mit Status-Filter und Suchfeld)."
+        pfad = "sparen/hsk"
     elif typ == "beteiligungen":
-        weg = "Tab „Vermögen“, Unterreiter „Beteiligungen“."
+        weg = f"{_ort('Schulden & Vermögen', 'Städtische Unternehmen')} (Beteiligungen, Eigenbetrieb KDS, Zweckverbände)."
+        pfad = "schulden/unternehmen"
     elif typ == "bilanz":
-        weg = "Tab „Vermögen“, Unterreiter „Stadt Suhl – Bilanz“."
+        weg = f"{_ort('Schulden & Vermögen', 'Bilanz')}."
+        pfad = "schulden/bilanz"
     if not weg:
         return None
     weg = "Im Dashboard: " + weg[0].upper() + weg[1:] if weg[0].islower() else "Im Dashboard: " + weg
     if ist:
         weg += " " + DASHBOARD_IST_HINWEIS
+    if pfad:
+        weg += f" Direktlink: {DASHBOARD_URL}#{pfad}"
     return weg
+
+
+# ── Fragen zum Dashboard selbst ("Wo finde ich ... im Dashboard?") ──────────
+# Seit 2026-12-04. Aufbau wie in index.html (NAV in patch_navigation_themen.py) - bei Aenderungen
+# der Navigation beide Stellen anpassen.
+DASHBOARD_AUFBAU = [
+    ("Auf einen Blick", "blick", "Kennzahlen (Erträge, Aufwendungen, Jahresergebnis, Finanzplan), die wichtigsten "
+     "Themen mit Sprung dorthin, Haushaltslage und Entwicklung 2022–2029", []),
+    ("Einnahmen", "einnahmen", "Woher kommt das Geld?", [
+        ("Herkunft", "herkunft", "Ertragsquellen (Steuern, Schlüsselzuweisungen, Gebühren …) und Mittelfluss in die Teilpläne"),
+        ("Entwicklung & Vergleich", "vergleich", "Ertragsquellen zweier Jahre im Vergleich")]),
+    ("Ausgaben", "ausgaben", "Wofür wird das Geld ausgegeben?", [
+        ("Nach Bereichen", "bereiche", "Aufwendungen je Teilplan und Steuerungstyp (Pflicht/freiwillig)"),
+        ("Im Detail", "details", "Produkte und Konten je Teilplan, Suchfeld, Merkzettel mit Jahresentwicklung"),
+        ("Personal", "personal", "Personalkosten, Personalquote, Stellenplan"),
+        ("Investitionen", "investitionen", "Investitionsplan mit Fördermitteln und Eigenanteil, Substanzerhalt"),
+        ("Förderung & Vergabe", "foerderung", "Förderprogramme und Vergaben (Entwurf)"),
+        ("Entwicklung & Vergleich", "vergleich", "Aufwendungen je Teilplan und Produkt zweier Jahre")]),
+    ("Schulden & Vermögen", "schulden", "Was schuldet die Stadt, was gehört ihr?", [
+        ("Schulden & Kredite", "schulden", "Schuldenentwicklung seit 2013, Kreditaufnahme und Tilgung"),
+        ("Bilanz", "bilanz", "Vermögen und Verbindlichkeiten laut Jahresabschluss"),
+        ("Städtische Unternehmen", "unternehmen", "Beteiligungen (Stadtwerke, GeWo, SNG …), Eigenbetrieb KDS, Zweckverbände")]),
+    ("Sparen & Konsolidieren", "sparen", "Wo wurde und wird gespart?", [
+        ("HSK-Maßnahmen", "hsk", "Maßnahmen des Haushaltssicherungskonzepts mit Status"),
+        ("Simulator", "simulator", "eigene Kürzungsszenarien durchspielen")]),
+]
+PRUEFBERICHT_WEG = ("Den Prüfbericht zur Datenbasis öffnet der grüne Hinweis „Datenbasis geprüft …“ oben unter "
+                    "dem Titel; er ist auch in der Fußzeile verlinkt.")
+# Stichwort -> Ort; erste passende Zeile gewinnt (Reihenfolge beachten: "steuerung" vor "steuer")
+DASHBOARD_THEMEN = [
+    (("prüfbericht", "pruefbericht", "datenqualit", "geprüft", "geprueft", "datenbasis"), "pruefbericht"),
+    (("kredit", "schulden", "verschuld", "tilgung"), "schulden/schulden"),
+    (("beteiligung", "stadtwerk", "swsz", "gewo", "sng", "ccs", "unternehmen", "gesellschaft", "eigenbetrieb",
+      "kds", "zweckverb"), "schulden/unternehmen"),
+    (("bilanz", "rückstellung", "rueckstellung", "eigenkapital", "verbindlichkeit", "vermögen", "vermoegen"),
+     "schulden/bilanz"),
+    (("hsk", "haushaltssicherung"), "sparen/hsk"),
+    (("simulator", "sparen", "kürz", "kuerz", "konsolid"), "sparen/simulator"),
+    (("vergabe",), "ausgaben/foerderung"),
+    (("investition", "förder", "foerder", "zuwendung", "bauprojekt", "baumaßnahme", "baumassnahme", "substanz"),
+     "ausgaben/investitionen"),
+    (("personal", "stellenplan", "planstellen", "wie viele stellen", "mitarbeiter", "beschäftigt", "beschaeftigt"), "ausgaben/personal"),
+    (("pflicht", "freiwillig", "steuerung"), "ausgaben/bereiche"),
+    (("vergleich", "veränder", "veraender"), "ausgaben/vergleich"),
+    (("steuer", "einnahm", "ertragsquelle", "zuweisung", "gebühr", "gebuehr", "woher"), "einnahmen/herkunft"),
+    (("produkt", "konto", "konten", "teilplan", "detail", "merkzettel"), "ausgaben/details"),
+    (("ausgab", "aufwend", "kosten", "wofür", "wofuer"), "ausgaben/bereiche"),
+    (("jahresergebnis", "defizit", "überblick", "ueberblick", "kennzahl", "haushaltslage", "entwicklung",
+      "zeitreihe", "finanzplanung"), "blick"),
+]
+DASHBOARD_WOERTER = ("dashboard", "reiter", "registerkarte", "menü", "menue", "webseite", "website")
+DASHBOARD_FRAGEN = ("wo finde", "wo sehe", "wo steht", "wo stehen", "wo ist", "wo sind", "wie finde", "wo kann ich",
+                    "wo gibt es", "wie komme ich", "aufgebaut", "aufbau", "was zeigt", "was gibt es", "was steht",
+                    "wie funktioniert", "wie benutze", "bedien", "navig", "zurecht")
+
+
+def detect_dashboard_frage(text):
+    t = text.lower()
+    return any(w in t for w in DASHBOARD_WOERTER) and any(w in t for w in DASHBOARD_FRAGEN)
+
+
+def _dashboard_ort(pfad):
+    reiter, _, unter = pfad.partition("/")
+    for name, rid, frage, subs in DASHBOARD_AUFBAU:
+        if rid == reiter:
+            for sname, sid, inhalt in subs:
+                if sid == unter:
+                    return _ort(name, sname), inhalt
+            return _ort(name), frage
+    return None, None
+
+
+def format_dashboard(query_text):
+    t = query_text.lower()
+    # Stichwoerter nur ausserhalb der Navigationsfrage suchen ("Wie ist das Dashboard aufgebaut?" hat keins)
+    ziel = next((z for woerter, z in DASHBOARD_THEMEN if any(w in t for w in woerter)), None)
+    lines = [f"Anfrage: {query_text}", ""]
+    if ziel == "pruefbericht":
+        lines += [PRUEFBERICHT_WEG, f"Direktlink: {DASHBOARD_URL}#pruefbericht", ""]
+    elif ziel:
+        ort, inhalt = _dashboard_ort(ziel)
+        lines += [f"Im Dashboard: {ort}" + (f" – {inhalt}." if inhalt else "."),
+                  f"Direktlink: {DASHBOARD_URL}#{ziel}", ""]
+    lines += [f"Aufbau des Dashboards ({DASHBOARD_URL}), nach Themen geordnet; oben wird das Haushaltsjahr "
+              "(2023–2026) gewählt:"]
+    for i, (name, rid, frage, subs) in enumerate(DASHBOARD_AUFBAU, 1):
+        if not subs:
+            lines.append(f"  {i}. {name}: {frage}. Direktlink: {DASHBOARD_URL}#{rid}")
+            continue
+        lines.append(f"  {i}. {name} – {frage}")
+        for sname, sid, inhalt in subs:
+            lines.append(f"     • {sname}: {inhalt}. Direktlink: {DASHBOARD_URL}#{rid}/{sid}")
+    lines += ["  " + PRUEFBERICHT_WEG,
+              "  Zu jeder Zahlenantwort nenne ich außerdem den Weg zur passenden Stelle im Dashboard."]
+    return "\n".join(lines), ziel
 
 
 # ── Gruende aus den Vorberichten ────────────────────────────────────────────
@@ -2955,6 +3085,11 @@ def _dispatch(query_text, json_mode, con):
     if tokens(t) in (["hilfe"], ["help"]) or any(w in t for w in (
             "was kannst du", "was kann der skill", "was kann ich fragen", "welche fragen")):
         return _ergebnis("hilfe", format_hilfe(query_text))
+
+    # Fragen zum Dashboard selbst ("Wo finde ich die Schulden im Dashboard?", seit 2026-12-04)
+    if detect_dashboard_frage(query_text):
+        text, ziel = format_dashboard(query_text)
+        return _ergebnis("dashboard", text, {"ziel": ziel})
 
     # Verfuegbare Jahre
     if any(w in t for w in ("verfuegbar", "verfügbar", "welche jahre", "welche daten", "datenstand")):
@@ -3297,7 +3432,8 @@ def dispatch(query_text, json_mode, con):
     """Antwort plus Wegweiser ins Dashboard (siehe dashboard_weg)."""
     result, err = _dispatch(query_text, json_mode, con)
     if (result and not err and detect_gruende(query_text)
-            and result.get("type") not in ("gruende", "unbekannt", "fremde_kommune", "hilfe", "keine_daten")):
+            and result.get("type") not in ("gruende", "unbekannt", "fremde_kommune", "hilfe", "keine_daten",
+                                           "dashboard")):
         result["text"] = result["text"].rstrip() + (
             "\n\n  Eine Begründung dazu steht nicht in den Vorberichten der Haushaltspläne 2023–2026"
             + (" (siehe aber die Erläuterung der Maßnahme oben)." if result.get("type") == "investitionen"

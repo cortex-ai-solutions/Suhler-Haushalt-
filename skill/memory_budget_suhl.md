@@ -226,9 +226,17 @@ TP12 Einrichtungen Sozialdezernat
 ## Web-Dashboard (zusaetzlich)
 
 https://cortex-ai-solutions.github.io/Suhler-Haushalt-/
-Features: Sankey, Treemap, Jahresvergleich, Detail-Ansicht, Personal-Tab
-(inkl. Personalquote-Zeitreihe), Stellenplan-Merkzettel, HSK-Tab +
-Konsolidierungs-Simulator, Vermoegen-Tab (Bilanz, Beteiligungen, Zweckverbaende).
+Seit 2026-12-04 nach Themen geordnet (fuenf Reiter, Direktlink = Adresse + Kuerzel):
+- Auf einen Blick (#blick): Kennzahlen, Themen-Kacheln, Haushaltslage, Entwicklung 2022-2029
+- Einnahmen: Herkunft (#einnahmen/herkunft), Entwicklung & Vergleich (#einnahmen/vergleich)
+- Ausgaben: Nach Bereichen (#ausgaben/bereiche), Im Detail (#ausgaben/details), Personal
+  (#ausgaben/personal), Investitionen (#ausgaben/investitionen), Foerderung & Vergabe
+  (#ausgaben/foerderung, Entwurf), Entwicklung & Vergleich (#ausgaben/vergleich)
+- Schulden & Vermoegen: Schulden & Kredite (#schulden/schulden), Bilanz (#schulden/bilanz),
+  Staedtische Unternehmen (#schulden/unternehmen: Beteiligungen, EB KDS, Zweckverbaende)
+- Sparen & Konsolidieren: HSK-Massnahmen (#sparen/hsk), Simulator (#sparen/simulator)
+- Pruefbericht: gruener Hinweis "Datenbasis geprueft ..." unter dem Titel (#pruefbericht)
+Fragen "Wo finde ich ... im Dashboard?" beantwortet der Skill (budget-suhl "Wo finde ich ... im Dashboard?").
 
 ## Aktualisiert
 
