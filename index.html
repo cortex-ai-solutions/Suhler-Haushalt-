@@ -5209,6 +5209,13 @@ function fvTedTabelle() {
 <script>
 var HC_AGENT = 'j2SJFFWtc1Y8a8r8uuPRm';
 var HC_ZUSTIMMUNG = 'haushalt_chat_zustimmung';
+// Schalter fuer Zeiten, in denen der Chatbase-Agent anderweitig genutzt wird
+// (patch_chat_pause.py an|aus). true = Knopf ausgeblendet, Chatbase wird nicht geladen.
+var HC_PAUSE = true;
+if (HC_PAUSE) {
+  document.getElementById('hc-launcher').style.display = 'none';
+  document.getElementById('hc-panel').classList.add('hidden');
+}
 window.hcGeladen = false;
 
 function hcZugestimmt() {
@@ -5216,6 +5223,7 @@ function hcZugestimmt() {
 }
 
 function hcToggle() {
+  if (HC_PAUSE) { return; }
   if (window.hcGeladen) { hcOeffnen(); return; }
   if (hcZugestimmt()) { hcStart(); return; }
   document.getElementById('hc-panel').classList.toggle('hidden');
@@ -5238,6 +5246,7 @@ function hcOeffnen() {
 }
 
 function hcStart() {
+  if (HC_PAUSE) { return; }
   try { localStorage.setItem(HC_ZUSTIMMUNG, 'ja'); } catch (e) {}
   hcClose();
   if (window.hcGeladen) { hcOeffnen(); return; }

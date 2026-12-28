@@ -4,11 +4,14 @@
 ## Meta
 id: haushalt-suhl
 status: dev
-lastUpdate: 2026-12-04
+lastUpdate: 2026-12-28
 monthlyRevenue: 0
 monthlyRunningCost: 0
 
 ## Nächste Aktionen
+- [ ] Haushaltsbot wieder aufschalten, sobald reer den Chatbase-Agenten nicht mehr braucht: Rückweg in sechs Schritten in `chatbase/sicherung_20261226/README.md` (lokal); danach `patch_chat_pause.py an` und pushen
+- [ ] Chat-Auswertung: Die reer-Testgespräche ab 26.12. hängen noch am Haushalts-Einsatz. Einsatz umwidmen und die 24 Gespräche umhängen (Rückfrage Tobias)
+- [x] **Chat im Dashboard pausiert (2026-12-28):** Der Chatbase-Agent dient seit dem 26.12. vorübergehend reer. Der Knopf „Fragen zum Haushalt“ ist ausgeblendet, Chatbase wird nicht geladen (`patch_chat_pause.py aus`, Schalter `HC_PAUSE`, mit `an` umkehrbar, getestet). Der Stand des Haushaltsbots ist vollständig gesichert (26.12.); Prüfskript `chatbase/haushaltsbot_pruefen.py` zeigt, ob der Agent wieder dem Haushalts-Stand entspricht
 - [x] Orsi-Skill `budget_query.py` repariert und erweitert (2026-12-01, deployed am selben Tag): Zeitreihen („Entwicklung der letzten 4 Jahre“), Aufgabenbereiche nach Produktrahmen (Feuerwehr, Kitas, HzE, KdU, Bibliothek, ÖPNV …), einzelne Konten (Grundsteuer, Gewerbesteuer, Schlüsselzuweisungen …), Investitionsmaßnahmen (Förderung/Eigenanteil/Kostenentwicklung), Schuldenstand; deutsches Zahlenformat (vorher „35.281 Mio. €“); ehrliches „nichts gefunden“ statt stillem Gesamtüberblick; HH-Plan 2026 als Ground Truth. Bugfixes: Finanzplanungsjahre wurden über mehrere HH-Pläne aufsummiert (2027 ≈ dreifach); Finanzhaushalt je Teilplan war falsch beschriftet (nur Investitionskonten); Fehlrouting „Suhler …“/„städtische …“ → Beteiligungen, „darstellen“ → Stellenplan, „Hilfen zur Erziehung“ → Hilfe-Seite
 - [x] Skill + SKILL.md + Orsi-Memory + aktuelle DB auf Elestio deployed, Orsi neu gestartet (2026-12-01)
 - [x] **Root Cause KK5-Abweichung 2025 gefunden und im Dashboard behoben (2026-12-01, Commit 12e770f):** Die ETL des HH-Plans 2025 (`pipeline.py`) hat in der Plan-Spalte auf Produktebene vertauschte Werte (z. B. 365500: 12,37 Mio. € statt 0,2 Mio. €). Der Ansatz 2025 aus dem HH-Plan 2026 (`ANSATZ_VORJAHR`) trifft die Satzung (KK4 exakt, KK5 −8.970 €). Skill und Dashboard (`generate_json.py`, `PLAN_QUELLE`) nutzen ihn (Personalquote 2025 jetzt 25,2 % statt 24,2 %)
@@ -35,7 +38,7 @@ monthlyRunningCost: 0
 - [x] Verbesserungsliste aus der Chat-Auswertung abgearbeitet (2026-12-03, deployed): SNG-Entwicklung (Kürzel schlägt Stichwort „Beteiligung“, Hinweis auf fehlende Jahre, EAV-Erklärung) und Entwicklung/Vergleich der freiwilligen Leistungen (neuer Scope Steuerungskategorie). 89/89 Tests lokal und live
 - [ ] Datenschutzerklärung auf cortex-ai.de um Chatbase ergänzen (erwähnt es bisher nicht); dabei die lokale Archivierung der Chatverläufe (12 Monate) nennen
 - [x] Chatbase: Temperatur auf 0 gesetzt (Tobias, 2026-12-04)
-- [ ] Chatbase: Credit-Limit je Agent setzen (Tobias)
+- [x] Chatbase-Credits (Entscheidung Tobias, 2026-12-04): kein eigenes Limit je Agent; der Haushalts-Agent nutzt den Rest des gemeinsamen Monatskontingents, der nach Union-Wissen übrig bleibt
 - [x] Investitionsplan-Drilldown: 9. Tab "Investitionen" — Projekt-Ebene Eigenanteil vs.
       Fördermittel + Kostenentwicklungs-Ranking (Jahres-Prognose-Drift 2023–2026), auf
       Stadtrats-Anfrage. Committet + gepusht (445e070, 23525eb). Umfassender Validitäts-Pruflauf
